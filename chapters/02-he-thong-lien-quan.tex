@@ -1,0 +1,49 @@
+\section{CÁC HỆ THỐNG LIÊN QUAN VÀ HƯỚNG TIẾP CẬN}
+\label{ch:hethonglienquan}
+
+\subsection{Các trình biên tập engine hiện có}
+\TODO{kiểm tra lại từng nhận xét với tài liệu chính thức trước khi nộp; phần này viết theo hiểu biết chung}
+
+\textbf{Unity} \cite{unitydocs} dùng mô hình GameObject--Component. Editor có Hierarchy, Inspector, Scene view với gizmo và Project window. Engine lõi không công khai mã nguồn cho người dùng thông thường.
+
+\textbf{Godot} \cite{godotdocs} dùng cây \textit{node} làm đơn vị dựng cảnh; mỗi node có một vai trò, ghép các node thành cảnh. Mã nguồn mở nên người học đọc được, nhưng quy mô lớn.
+
+\textbf{Unreal Engine} \cite{unrealdocs} cung cấp trình biên tập mạnh nhất về đồ họa nhưng khối lượng mã và yêu cầu phần cứng cao, khó dùng làm tài liệu học.
+
+Điểm chung: cả ba đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport. Đây chính là tập chức năng mà Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều.
+
+\subsection{Tài liệu học và tham khảo kiến trúc}
+Sách \textit{Game Engine Architecture} \cite{gea3} mô tả cấu trúc tổng thể của một engine (vòng lặp, quản lý tài nguyên, quản lý bộ nhớ, hệ thống cảnh). \textit{Real-Time Rendering} \cite{rtr4} là tài liệu tham khảo cho đồ họa thời gian thực. Tài liệu \textit{LearnOpenGL} \cite{learnopengl} được dùng làm nền cho phần hiển thị. Các nguồn này giải thích khái niệm nhưng không đưa ra một thiết kế hoàn chỉnh để làm theo, nên nhóm phải tự quyết định ở nhiều điểm (xem chương \ref{ch:thietke}).
+
+\subsection{Ba hướng tiếp cận}
+Trước khi bắt đầu, nhóm cân nhắc ba hướng:
+
+\begin{enumerate}
+    \item \textbf{Dùng lại engine có sẵn} (Unity, Godot) và viết thêm công cụ. Nhanh ra sản phẩm, nhưng không đạt mục đích học kiến trúc bên trong engine.
+    \item \textbf{Viết một trình xem mô hình đơn giản}, gọi OpenGL trực tiếp trong một vài lớp. Dễ làm, nhưng khó mở rộng thành editor vì logic cảnh, hiển thị và giao diện dính vào nhau.
+    \item \textbf{Tự xây engine phân tầng kèm Editor} với giao diện trừu tượng cho nền tảng. Tốn công hơn, nhưng cho phép trình bày và kiểm chứng từng quyết định thiết kế.
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|X|c|c|c|}
+        \hline
+        \textbf{Tiêu chí} & \textbf{Hướng 1} & \textbf{Hướng 2} & \textbf{Hướng 3} \\
+        \hline
+        Hiểu được kiến trúc bên trong & Thấp & Trung bình & Cao \\
+        \hline
+        Khả năng mở rộng sang editor & Cao & Thấp & Cao \\
+        \hline
+        Chi phí thực hiện & Thấp & Thấp & Cao \\
+        \hline
+        Kiểm thử không cần GPU & Khó & Khó & Làm được \\
+        \hline
+        Phù hợp mục tiêu môn học & Thấp & Trung bình & Cao \\
+        \hline
+    \end{tabularx}
+    \caption{So sánh ba hướng tiếp cận}
+    \label{tab:sosanhhuong}
+\end{table}
+
+\textbf{Kết luận.} Nhóm chọn hướng 3 vì phù hợp mục tiêu học kiến trúc và kiểm chứng được; chi phí cao hơn được chấp nhận bằng cách giới hạn phạm vi (mục 1.4).

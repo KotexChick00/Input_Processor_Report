@@ -1,0 +1,104 @@
+\section{THIẾT KẾ GIẢI PHÁP}
+\label{ch:thietke}
+
+\TODO{phần ``lý do chọn'' của từng quyết định D1--D8 được soạn từ mã nguồn và lịch sử git; cả nhóm cần đọc lại và sửa cho đúng với lý do thực tế đã cân nhắc}
+
+\subsection{Kiến trúc tổng thể}
+Hệ thống chia ba tầng với quy tắc phụ thuộc một chiều: tầng trên được dùng tầng dưới, không ngược lại (hình \ref{fig:tang}).
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=1.0cm, every node/.style={font=\small},
+        box/.style={draw, rounded corners, minimum width=9cm, minimum height=1.3cm, align=center, fill=blue!6}]
+        \node[box] (editor) {\textbf{Editor}\\wxWidgets, AUI, wxPropertyGrid, gizmo, picking};
+        \node[box, below=of editor] (domain) {\textbf{Domain}\\Nhập model (ImportedScene, ModelNodeBuilder), OrbitCamera};
+        \node[box, below=of domain] (core) {\textbf{Core}\\ECS, Node, Renderer, Window, Input, Event, Memory};
+        \draw[->, thick] (editor) -- node[right]{dùng} (domain);
+        \draw[->, thick] (domain) -- node[right]{dùng} (core);
+    \end{tikzpicture}
+    \caption{Ba tầng và hướng phụ thuộc}
+    \label{fig:tang}
+\end{figure}
+
+\textbf{Tầng \code{Core}} là phần lõi của engine: ECS, cây \code{Node}, các system (Transform, Script, Renderer), cửa sổ, đầu vào, sự kiện và bộ nhớ; \code{Core} không biết \code{Domain} hay \code{Editor}. Client chỉ thấy lớp \code{Application}, không thấy các system. \textbf{Tầng \code{Domain}} chứa các chức năng dựng trên lõi: nhập model (\code{ImportedScene}, \code{ModelNodeBuilder}) và camera (\code{OrbitCamera}, \code{FreeCamera}). \textbf{Tầng \code{Editor}} là ứng dụng wxWidgets; theo tài liệu thiết kế, Editor chỉ dùng \code{Domain} để nhập model.
+
+\subsection{Các quyết định thiết kế}
+Mỗi quyết định ghi: vấn đề, các phương án, lựa chọn, đánh đổi.
+
+\subsubsection{D1 -- ECS kết hợp cây \code{Node}, bỏ lớp viewer}
+\textbf{Vấn đề.} Giai đoạn đầu có một lớp \textit{viewer} đơn giản để xem mô hình; khi thêm Editor, lớp này không biểu diễn được quan hệ cha--con và nhiều loại thành phần.
+
+\textbf{Phương án.} (a) giữ viewer và mở rộng dần; (b) ECS thuần, không có cây; (c) ECS kết hợp cây \code{Node}.
+
+\textbf{Lựa chọn: (c).} Cây cho biết quan hệ không gian (hiển thị, biến đổi theo cha), ECS cho phép gắn dữ liệu và hành vi linh hoạt. Lớp viewer được gỡ khỏi \code{master} (còn trong lịch sử git).
+
+\textbf{Đánh đổi.} Phải duy trì hai cấu trúc song song (cây và kho component), phức tạp hơn viewer ban đầu.
+
+\subsubsection{D2 -- Chỉ dùng wxWidgets cho cửa sổ}
+\textbf{Vấn đề.} Giai đoạn đầu dùng GLFW cho cửa sổ; Editor cần cửa sổ có menu, dock và bảng thuộc tính.
+
+\textbf{Phương án.} (a) GLFW cho viewport, giao diện khác cho bảng; (b) wxWidgets cho toàn bộ.
+
+\textbf{Lựa chọn: (b).} Một thư viện cho cả cửa sổ và giao diện, tránh ghép hai vòng sự kiện. Cửa sổ vẫn nằm sau \code{IWindow} và \code{WindowPlatformFactory}.
+
+\textbf{Đánh đổi.} Hiện chỉ có triển khai wxWidgets; thêm nền tảng khác cần viết triển khai mới của \code{IWindow}.
+
+\subsubsection{D3 -- Importer hai bước: \code{ImportedScene} rồi \code{ModelNodeBuilder}}
+\textbf{Vấn đề.} Importer cũ (\code{AssimpModelImporter}) đọc và dựng đối tượng engine trong một bước.
+
+\textbf{Lựa chọn.} Tách thành \code{AssimpSceneImporter} (đọc tệp thành \code{ImportedScene}, dữ liệu thuần) và \code{ModelNodeBuilder} (dựng cây \code{Node}). Bước đọc không phụ thuộc OpenGL nên kiểm thử được mà không cần GPU. Không dùng \code{FlipUVs} của Assimp; có hàm \code{ResolveTexturePath} tìm đường dẫn dự phòng khi texture không ở vị trí khai báo. Importer cũ được đánh dấu lỗi thời.
+
+\textbf{Đánh đổi.} Thêm một lớp dữ liệu trung gian và phải sao chép dữ liệu một lần.
+
+\subsubsection{D4 -- Phong thay vì PBR}
+\textbf{Phương án.} Phong (đơn giản, ít tham số); PBR (chân thực, cần nhiều texture và chuẩn hóa năng lượng).
+
+\textbf{Lựa chọn.} Phong, vì đủ cho mục tiêu xem và chỉnh cảnh, và ít rủi ro hơn trong thời gian của học phần. Ánh sáng đưa vào shader qua một \code{LightBlock} theo bố cục std140.
+
+\textbf{Đánh đổi.} Không bảo toàn năng lượng; model dùng metallic/roughness hiển thị không như thiết kế gốc. PBR được đưa vào kế hoạch tiếp theo.
+
+\subsubsection{D5 -- Chọn vật thể bằng hộp bao AABB}
+\textbf{Phương án.} Kiểm tra giao tia--tam giác (chính xác, chậm với model lớn); tia--AABB (nhanh, thô); chọn bằng ID vẽ ra framebuffer.
+
+\textbf{Lựa chọn.} Tia--AABB (phương pháp slab), đủ cho thao tác chọn node trong Editor và không cần thêm pass vẽ.
+
+\textbf{Đánh đổi.} Có thể chọn nhầm node có hộp bao chồng lên nhau; vật thể lõm hoặc dài chéo bị chọn cả khi bấm vào chỗ trống trong hộp.
+
+\subsubsection{D6 -- Thứ tự system bằng sắp xếp topo}
+\textbf{Vấn đề.} \code{ScriptSystem} phải chạy trước \code{RendererSystem}; sau này sẽ có thêm system.
+
+\textbf{Lựa chọn.} Mỗi system khai báo độ ưu tiên và phụ thuộc; \code{SystemManager} sắp xếp bằng thuật toán Kahn và báo lỗi khi có chu trình, thay vì đánh số thứ tự cố định bằng tay.
+
+\textbf{Đánh đổi.} Phức tạp hơn một mảng có thứ tự cố định, đổi lại thêm system không phải sửa chỗ khác.
+
+\subsubsection{D7 -- Bộ cấp phát bộ nhớ chuyên dụng}
+Engine có các bộ cấp phát Linear, Stack, Pool và \code{ChunkManager} cho dữ liệu có vòng đời khác nhau. \TODO{ghi rõ nơi nào thật sự dùng và có đo hiệu quả không; nếu chưa đo thì nói thẳng là chưa đo}
+
+\subsubsection{D8 -- Giao diện và factory cho nền tảng}
+Cửa sổ và renderer được trừu tượng qua \code{IWindow}, \code{IRendererPlatform}, tạo bởi \code{WindowPlatformFactory}, \code{RendererPlatformFactory}. Mã engine phụ thuộc giao diện, nên có thể thay bằng bản giả (mock) khi kiểm thử, đó là lý do ba bộ test chạy được không cần màn hình.
+
+\subsection{Thiết kế các mô-đun chính}
+\subsubsection{Vòng lặp và hệ thống}
+Khung hình chạy \code{BeginLoop}, \code{OnLoopClient}, \code{SystemManager::Update}, \code{EndLoop}. Trong \code{Update}, \code{ScriptSystem} chạy trước \code{RendererSystem}.
+
+\hinhcho{Trình tự một khung hình}{fig:sequence}{Sơ đồ tuần tự: Application -> SystemManager -> ScriptSystem -> RendererSystem}
+
+\subsubsection{Cây cảnh và component}
+Mỗi \code{Node} giữ danh sách con, tham chiếu cha và các component. Ma trận thế giới tính theo công thức (\ref{eq:world}).
+
+\hinhcho{Cây cảnh và component}{fig:scenetree}{Vẽ cây Node mẫu (gốc, mô hình, mesh, đèn) bằng TikZ}
+
+\subsubsection{Renderer}
+\code{RendererSystem} thu thập các node có mesh, sắp xếp theo chế độ alpha và \code{RenderOrder}, rồi vẽ: vật thể đặc trước, vật thể trộn sau theo thứ tự xa đến gần.
+
+\subsubsection{Editor}
+\begin{itemize}
+    \item \code{EditorApplication}: khởi tạo cửa sổ, bố cục AUI.
+    \item \code{HierarchyPanel}, \code{InspectorPanel}: Inspector dùng một bộ kiểm tra riêng cho từng loại component qua \code{IComponentInspector}, thêm loại component mới không phải sửa Inspector.
+    \item Gizmo: \code{TransformGizmo}, \code{LightGizmo}, \code{SelectionBoundsGizmo}, \code{GridGizmo}.
+    \item \code{ViewportPicker}: tia và AABB (quyết định D5).
+    \item \code{EditorCameraScript}: camera quỹ đạo theo công thức (\ref{eq:orbit}).
+    \item \code{NodePresets}, \code{TextureLibrary}, chức năng nhập mô hình (Ctrl+O).
+\end{itemize}
+
+\hinhcho{Giao diện Editor}{fig:editor}{Ảnh chụp Editor có Hierarchy, Inspector, viewport}

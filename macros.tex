@@ -1,0 +1,37 @@
+% =============================================================================
+% macros.tex — macro bổ sung cho báo cáo (KHÔNG thuộc template gốc)
+% =============================================================================
+
+% Đánh dấu chỗ còn phải điền: chữ đỏ, đậm. Tìm tất cả bằng cách tìm "CẦN" trong file .tex
+\newcommand{\TODO}[1]{\textcolor{red}{\textbf{[CẦN: #1]}}}
+
+% Tên lớp / hàm / đường dẫn trong mã nguồn (chữ đánh máy; dấu _ không cần thoát)
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+
+% Khung hình giữ chỗ: caption, nhãn, gợi ý nội dung cần chèn.
+% Khi có ảnh thật, thay bằng:
+%   \begin{figure}[H]\centering\includegraphics[width=0.9\textwidth]{ten-anh}
+%   \caption{...}\label{...}\end{figure}
+\newcommand{\hinhcho}[3]{%
+  \begin{figure}[H]
+    \centering
+    \fbox{\parbox{0.85\textwidth}{\centering\vspace{2.2cm}\TODO{#3}\vspace{2.2cm}}}
+    \caption{#1}\label{#2}
+  \end{figure}}
+
+% Cột X căn trái (tránh dãn chữ xấu trong bảng hẹp)
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+
+% Giảm cảnh dòng tràn lề khi có tên lớp dài
+\emergencystretch=3em
+
+% Mục lục tới mức mục (x.y); đánh số tới mức x.y.z
+\setcounter{tocdepth}{2}
+\setcounter{secnumdepth}{3}
+
+% Tiêu đề mục con cấp 3 (x.y.z): đậm nghiêng, cùng cỡ chữ
+\titleformat{\subsubsection}[hang]
+  {\normalfont\normalsize\bfseries\itshape}
+  {\thesubsubsection}
+  {0.5em}
+  {}

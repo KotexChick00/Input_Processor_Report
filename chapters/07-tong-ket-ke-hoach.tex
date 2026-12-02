@@ -1,0 +1,109 @@
+\section{TỔNG KẾT VÀ KẾ HOẠCH TIẾP THEO}
+\label{ch:tongket}
+
+\subsection{Đối chiếu kết quả với mục tiêu}
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|c|X|c|}
+        \hline
+        \textbf{Mã} & \textbf{Kết quả đạt được} & \textbf{Mức đạt} \\
+        \hline
+        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn & \TODO{đạt/một phần} \\
+        \hline
+        M2 & Hiển thị OpenGL 4.1, Phong, ba chế độ alpha & \TODO{đạt/một phần} \\
+        \hline
+        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp & \TODO{đạt/một phần} \\
+        \hline
+        M4 & Editor có Hierarchy, Inspector, gizmo, picking & \TODO{đạt/một phần} \\
+        \hline
+        M5 & Phân tầng Core--Domain--Editor, giao diện và factory & \TODO{đạt/một phần} \\
+        \hline
+        M6 & Bốn bộ kiểm thử, ba tài liệu kỹ thuật & \TODO{đạt/một phần} \\
+        \hline
+    \end{tabularx}
+    \caption{Đối chiếu với mục tiêu ở bảng \ref{tab:muctieu}}
+    \label{tab:doichieu}
+\end{table}
+
+\subsection{Giới hạn hiện tại}
+\label{sec:gioihan}
+\begin{itemize}
+    \item Chưa có animation và xương (skin).
+    \item Chưa hỗ trợ normal map, emissive map, opacity map.
+    \item Dùng Phong, chưa có PBR.
+    \item Vật thể trong suốt sắp xếp theo từng mesh, không theo tam giác.
+    \item Không chuẩn hóa đơn vị của model nhập vào (kích thước có thể rất khác nhau).
+    \item Chọn vật thể theo hộp bao, không theo tam giác.
+    \item Chỉ có OpenGL 4.1 và wxWidgets.
+    \item Chưa có bản Release và tích hợp liên tục.
+\end{itemize}
+
+\subsection{Quá trình thực hiện}
+Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng: tháng 9 có 45, tháng 10 có 6, tháng 11 có 43, tháng 12 có 34 (số liệu từ \code{git log}, tính đến thời điểm viết). \TODO{vẽ biểu đồ hoặc bảng mốc theo tuần; giải thích vì sao tháng 10 ít commit}
+
+\subsection{Kế hoạch giai đoạn tiếp theo}
+Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên. \TODO{cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|c|X|X|}
+        \hline
+        \textbf{Tuần} & \textbf{Công việc} & \textbf{Kết quả cần có} \\
+        \hline
+        1--2 & Normal map và emissive map trong shader & Model mẫu hiển thị chi tiết bề mặt \\
+        \hline
+        3--6 & Chuyển sang PBR metallic/roughness & Model glTF hiển thị gần với bản gốc \\
+        \hline
+        7--10 & Animation và xương cơ bản & Phát được một clip skeletal \\
+        \hline
+        11--12 & Chọn vật thể bằng tam giác hoặc ID & Giảm chọn nhầm \\
+        \hline
+        13 & Đóng gói Release và CI & Bản build tự động \\
+        \hline
+        14--15 & Kiểm thử, hoàn thiện báo cáo & Bộ test đầy đủ, báo cáo cuối \\
+        \hline
+    \end{tabularx}
+    \caption{Kế hoạch 15 tuần}
+    \label{tab:kehoach}
+\end{table}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=0.55cm, y=0.7cm, font=\small]
+        \foreach \i in {1,...,15} { \node at (\i-0.5,0.6) {\i}; }
+        \draw[gray!50] (0,0.3) -- (15,0.3);
+        \fill[blue!50] (0,-0.3) rectangle (2,0.1);   \node[left] at (0,-0.1) {Normal/emissive};
+        \fill[blue!50] (2,-1.1) rectangle (6,-0.7);  \node[left] at (0,-0.9) {PBR};
+        \fill[blue!50] (6,-1.9) rectangle (10,-1.5); \node[left] at (0,-1.7) {Animation};
+        \fill[blue!50] (10,-2.7) rectangle (12,-2.3);\node[left] at (0,-2.5) {Picking};
+        \fill[blue!50] (12,-3.5) rectangle (13,-3.1);\node[left] at (0,-3.3) {Release/CI};
+        \fill[blue!50] (13,-4.3) rectangle (15,-3.9);\node[left] at (0,-4.1) {Hoàn thiện};
+    \end{tikzpicture}
+    \caption{Biểu đồ Gantt của kế hoạch 15 tuần}
+    \label{fig:gantt}
+\end{figure}
+
+\subsection{Phân công và rủi ro}
+\TODO{ghi phân công theo thành viên sau khi cả nhóm thống nhất}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|X|X|}
+        \hline
+        \textbf{Rủi ro} & \textbf{Biện pháp} \\
+        \hline
+        Animation và PBR tốn thời gian hơn dự kiến & Làm PBR trước, animation cắt xuống mức cơ bản nếu chậm \\
+        \hline
+        Thay đổi renderer làm hỏng hiển thị cũ & Giữ bộ test và chụp ảnh đối chiếu trước khi đổi \\
+        \hline
+        Thiếu máy có GPU để chạy test tích hợp & Chạy test tích hợp trên máy cá nhân, ghi kết quả \\
+        \hline
+    \end{tabularx}
+    \caption{Rủi ro và biện pháp}
+\end{table}
+
+\subsection{Kết luận}
+\TODO{viết sau cùng, 1--2 đoạn: đề tài đạt gì, học được gì, hướng tiếp theo}

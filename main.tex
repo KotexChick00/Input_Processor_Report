@@ -1,0 +1,187 @@
+% !TeX program = pdflatex
+% !TeX root = main.tex
+\documentclass[12pt, a4paper, oneside]{article}
+\usepackage[utf8]{vietnam}
+\usepackage[utf8]{inputenc}
+\usepackage[left=40mm, right=25mm, top=40mm, bottom=25mm]{geometry}
+\usepackage{amsmath,amsfonts,amssymb}
+\usepackage{indentfirst,enumitem}
+\usepackage{graphicx}
+\usepackage{multicol}
+\usepackage{multirow}
+\usepackage{setspace}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{scrextend}
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{tipa}
+\usepackage{subcaption}
+\usepackage{caption}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{fancyhdr}
+\usepackage{algorithm2e}
+\usepackage{float}
+\usepackage[most]{tcolorbox}
+\usepackage{pdfpages}
+\usepackage{import}
+\usepackage{circuitikz}
+\usepackage{siunitx}
+%\usepackage{tocbibind}
+\usepackage[T5]{fontenc} % Hỗ trợ tiếng Việt
+\usepackage{mathptmx} % Gói Times Roman
+\graphicspath{ {figures/} }
+\usepackage{titlesec}
+\usepackage{tikz}
+\usepackage[backend=biber, style=ieee]{biblatex}
+\addbibresource{references.bib}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc}
+% Cấu hình Tiêu đề Chương (Section): Canh giữa, in hoa, đậm, cỡ 14
+\titleformat{\section}[block]
+  {\centering\normalfont\fontsize{14pt}{16.8pt}\bfseries\MakeUppercase}
+  {\thesection}
+  {0.5em}
+  {}
+% Cấu hình Tiêu đề Mục (Subsection): Đậm, chữ thường
+\titleformat{\subsection}[hang]
+  {\normalfont\normalsize\bfseries}
+  {\thesubsection}
+  {0.5em}
+  {}
+
+\captionsetup[table]{position=top, labelfont=bf, textfont=it, font=small, skip=5pt}
+\captionsetup[figure]{position=bottom, labelfont=bf, textfont=it, font=small, skip=5pt}
+\captionsetup[lstlisting]{labelformat=empty, labelsep=none, textfont=it, font=small}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    filecolor=magenta,      
+    urlcolor=black,
+    pdftitle={Do an chuyen nganh CO4029},
+    pdfpagemode=FullScreen,
+}
+
+\changefontsizes{13pt}
+\renewcommand\thesection{\arabic{section}.}
+\renewcommand\thesubsection{\arabic{section}.\arabic{subsection}}
+\setlength{\parindent}{1.25cm}
+
+\pagestyle{fancy}
+\renewcommand{\headrulewidth}{0pt}
+\fancyhf{} % Xóa cấu hình mặc định
+\cfoot{\thepage} % Số trang ở giữa dưới
+
+\def\mathrlap{\mathpalette\mathrlapinternal} 
+\def\mathclap{\mathpalette\mathclapinternal}
+\def\mathllapinternal#1#2{\llap{$\mathsurround=0pt#1{#2}$}}
+\def\mathrlapinternal#1#2{\rlap{$\mathsurround=0pt#1{#2}$}}
+
+%CHÈN ẢNH
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.15}
+\usepackage{mathrsfs}
+\usetikzlibrary{arrows}
+\usetikzlibrary[patterns]
+
+%New colors defined below
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+%Code listing style named "mystyle"
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{backcolour},   commentstyle=\color{codegreen},
+  keywordstyle=\color{blue},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,         
+  breaklines=true,                 
+  captionpos=b,                    
+  keepspaces=true,                 
+  numbers=left,                    
+  numbersep=5pt,                  
+  showspaces=false,                
+  showstringspaces=false,
+  showtabs=false,                  
+  tabsize=2
+}
+
+\lstset{style=mystyle}
+\input{verilogstyle}
+\input{styles}
+\setlength{\headheight}{14.94pt}
+
+% ---------------------------------------------------------------------------
+% PHẦN BỔ SUNG SO VỚI TEMPLATE GỐC (preamble phía trên giữ nguyên)
+% ---------------------------------------------------------------------------
+\input{macros}     % macro \TODO, \code, \hinhcho, ...
+\input{thongtin}   % tên đề tài, thành viên, GVHD: ĐIỀN Ở FILE NÀY
+
+\begin{document}
+
+% ---------------------------------------------------------------------------
+% PHẦN ĐẦU (không đánh số trang / số La Mã)
+% ---------------------------------------------------------------------------
+\input{front/bia}
+\input{front/phancong}
+
+\newpage
+\pagenumbering{roman}
+\input{front/loicamon}
+\input{front/loicamdoan}
+\input{front/tomtat}
+
+\newpage
+\renewcommand{\contentsname}{\centering {MỤC LỤC}}
+\tableofcontents
+
+\newpage
+\renewcommand{\listfigurename}{\centering DANH SÁCH HÌNH MINH HỌA}
+\listoffigures
+\newpage
+\renewcommand{\listtablename}{\centering DANH SÁCH BẢNG SỐ LIỆU}
+\listoftables
+
+% ---------------------------------------------------------------------------
+% NỘI DUNG CHÍNH (đánh số trang Ả Rập từ Chương 1)
+% ---------------------------------------------------------------------------
+\clearpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\input{chapters/01-gioi-thieu}
+\newpage
+\input{chapters/02-he-thong-lien-quan}
+\newpage
+\input{chapters/03-co-so-ly-thuyet}
+\newpage
+\input{chapters/04-phan-tich-yeu-cau}
+\newpage
+\input{chapters/05-thiet-ke-giai-phap}
+\newpage
+\input{chapters/06-hien-thuc-kiem-thu}
+\newpage
+\input{chapters/07-tong-ket-ke-hoach}
+
+% ---------------------------------------------------------------------------
+% TÀI LIỆU THAM KHẢO
+% Template gốc dùng \nocite{*} (in mọi mục trong .bib). Ở đây chỉ in các mục
+% đã được \cite trong bài; muốn in tất cả, thêm lại dòng \nocite{*}.
+% ---------------------------------------------------------------------------
+\newpage
+\phantomsection
+\printbibliography[title={\centering TÀI LIỆU THAM KHẢO}, heading=bibintoc]
+
+% ---------------------------------------------------------------------------
+% PHỤ LỤC
+% ---------------------------------------------------------------------------
+\newpage
+\input{chapters/phuluc}
+
+\end{document}

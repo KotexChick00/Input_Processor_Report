@@ -1,0 +1,40 @@
+% Bảng phân công nhiệm vụ (dành cho nhóm sinh viên). Nếu GVHD có form riêng thì xuất PDF
+% rồi chèn trang mẫu của GVHD vào thay trang này.
+\newpage
+\section*{BẢNG PHÂN CÔNG NHIỆM VỤ VÀ ĐÁNH GIÁ THÀNH VIÊN}
+\addcontentsline{toc}{section}{BẢNG PHÂN CÔNG NHIỆM VỤ VÀ ĐÁNH GIÁ THÀNH VIÊN}
+
+Dưới đây là bảng chi tiết phân công công việc và đánh giá mức độ hoàn thành của các thành viên trong nhóm \NhomLop.
+
+\vspace{0.5cm}
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.8}
+    \renewcommand{\tabularxcolumn}[1]{m{#1}}
+    \begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}m{2.2cm}|>{\raggedright\arraybackslash}m{3cm}|X|>{\centering\arraybackslash}m{1.5cm}|>{\centering\arraybackslash}m{2cm}|}
+        \hline
+        \textbf{MSSV} & \textbf{Họ và tên} & \multicolumn{1}{c|}{\textbf{Phân công công việc}} & \textbf{Tỉ lệ} & \textbf{Chữ ký} \\
+        \hline
+        \MSSVa & \SVa &
+        \TODO{liệt kê đầu việc, ví dụ: mô-đun Core/Renderer, viết chương 3, 5} &
+        \TODO{\%} &
+         \\
+        \hline
+        \MSSVb & \SVb &
+        \TODO{liệt kê đầu việc, ví dụ: Editor, nhập model, viết chương 4, 6} &
+        \TODO{\%} &
+         \\
+        \hline
+        \MSSVc & \SVc &
+        \TODO{liệt kê đầu việc, hoặc xoá hàng này nếu chỉ có 2 sinh viên} &
+        \TODO{\%} &
+         \\
+        \hline
+    \end{tabularx}
+\end{table}
+
+\vspace{1cm}
+\begin{flushright}
+    \textit{Thành phố Hồ Chí Minh, ngày \TODO{..} tháng 12 năm 2026}
+\end{flushright}

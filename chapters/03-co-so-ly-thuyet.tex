@@ -1,0 +1,83 @@
+\section{CƠ SỞ LÝ THUYẾT}
+\label{ch:cosolythuyet}
+
+\subsection{Vòng lặp chính của engine}
+Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite{gea3}. Engine của đề tài tách vòng lặp thành bốn pha: \code{BeginLoop}, \code{OnLoopClient} (mã của ứng dụng), \code{SystemManager::Update} (các hệ thống), \code{EndLoop}. Tách như vậy giúp ứng dụng chèn logic riêng mà không biết hệ thống nào đang chạy.
+
+\hinhcho{Vòng lặp khung hình của engine}{fig:vonglap}{Vẽ lại sơ đồ 4 pha bằng TikZ từ docs/02}
+
+\subsection{Entity--Component--System}
+ECS tách dữ liệu và hành vi: \textit{entity} chỉ là định danh, \textit{component} là dữ liệu thuần, \textit{system} là logic chạy trên các entity có component phù hợp. So với kế thừa sâu, ECS giảm ràng buộc giữa các loại vật thể và dễ thêm hành vi mới \cite{gea3}.
+
+\textbf{Thứ tự chạy các system.} Mỗi system có độ ưu tiên (\code{ESystemPriority}: High 100, Medium 200, Low 300, Last 1000) và có thể khai báo phụ thuộc. Engine sắp xếp bằng thuật toán Kahn \cite{kahn1962}: lặp lại việc lấy ra một đỉnh chưa có cạnh vào, ưu tiên theo độ ưu tiên khi có nhiều lựa chọn; nếu không lấy hết được đỉnh nào thì đồ thị có chu trình và hệ thống báo lỗi. Độ phức tạp $O(V+E)$ với $V$ là số system, $E$ là số phụ thuộc.
+
+\subsection{Cây cảnh và phép biến đổi}
+Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cục bộ $M_{local}$ dựng từ vị trí, góc quay và tỉ lệ. Ma trận thế giới được tính đệ quy:
+\begin{equation}
+    M_{world} = M_{parent} \cdot M_{local}
+    \label{eq:world}
+\end{equation}
+Đỉnh trong không gian mô hình được đưa tới màn hình bằng ma trận MVP:
+\begin{equation}
+    p_{clip} = P \cdot V \cdot M_{world} \cdot p_{model}
+    \label{eq:mvp}
+\end{equation}
+trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite{rtr4}.
+
+\subsection{Pipeline OpenGL}
+OpenGL core profile \cite{opengl33} dùng pipeline lập trình được: vertex shader biến đổi đỉnh, rasterizer sinh mảnh, fragment shader tính màu. Dữ liệu dùng chung (ánh sáng) đưa vào bằng \textit{uniform block} theo bố cục std140. Dữ liệu đỉnh nằm trong VAO/VBO/EBO. Cách dùng cụ thể tham khảo \cite{learnopengl}.
+
+\subsection{Mô hình chiếu sáng Phong}
+Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
+\begin{equation}
+    I = k_a I_a + k_d \max(0, \hat{n}\cdot\hat{l})\, I_l + k_s \max(0, \hat{r}\cdot\hat{v})^{\alpha} I_l
+    \label{eq:phong}
+\end{equation}
+với $\hat{n}$ là pháp tuyến, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Engine hỗ trợ ba loại nguồn sáng: có hướng, điểm, và đèn chiếu (có suy giảm theo khoảng cách và góc nón). Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; mô hình dựa trên vật lý (PBR) \cite{pbrbook} nằm ngoài phạm vi hiện tại.
+
+\subsection{Trong suốt và thứ tự vẽ}
+glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ qua alpha), \textit{Mask} (loại mảnh có alpha dưới ngưỡng) và \textit{Blend} (trộn màu). Vật thể \textit{Blend} phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng. Engine sắp xếp theo \code{RenderOrder} rồi theo khoảng cách. Sắp xếp theo từng mesh chứ không theo từng tam giác, nên có thể sai khi các mesh trong suốt cắt nhau (một giới hạn đã biết).
+
+\subsection{Tọa độ kết cấu và camera}
+Tọa độ UV ánh xạ điểm trên bề mặt vào ảnh. glTF đặt gốc UV ở góc trên-trái, còn OpenGL ở góc dưới-trái, nên cần xử lý lật ở một nơi duy nhất để tránh lật hai lần. \TODO{ghi quyết định cụ thể của nhóm: không dùng FlipUVs ở Assimp; kiểm tra lại với model mẫu}
+
+Camera trong Editor là camera quỹ đạo: vị trí được tính từ góc \textit{yaw}, \textit{pitch}, khoảng cách và một điểm trục (\textit{pivot}):
+\begin{equation}
+    c = pivot + d\cdot(\cos\varphi\sin\theta,\ \sin\varphi,\ \cos\varphi\cos\theta)
+    \label{eq:orbit}
+\end{equation}
+với $\theta$ là yaw, $\varphi$ là pitch, $d$ là khoảng cách.
+
+\subsection{Chọn vật thể bằng tia}
+Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới (qua nghịch đảo của $P\cdot V$). Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
+
+\subsection{Nhập mô hình}
+glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}.
+
+\subsection{Mẫu thiết kế được dùng}
+Các mẫu thiết kế \cite{gof} xuất hiện trong mã nguồn:
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|X|}
+        \hline
+        \textbf{Mẫu} & \textbf{Nơi dùng} \\
+        \hline
+        Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}) \\
+        \hline
+        Strategy & Giao diện \code{IWindow}, \code{IRendererPlatform} cho phép thay triển khai \\
+        \hline
+        Observer & \code{EventDispatcher} và callback của \code{IWindow}: tách bên phát sự kiện khỏi bên nghe \\
+        \hline
+        Visitor & \code{IWindowVisitor}: lớp giao diện chạm tới cửa sổ cụ thể mà không ép kiểu \\
+        \hline
+        Template Method & \code{Script} (\code{OnCreate/OnUpdate/OnDestroy}) và \code{ISystem}: khung vòng đời cố định, client điền phần thân \\
+        \hline
+        State & \code{OrbitCamera} với các trạng thái \code{Idle}, \code{Orbiting}, \code{Panning}, \code{Dollying} \\
+        \hline
+        Dependency Injection & Truyền phụ thuộc qua hàm khởi tạo thay vì singleton \\
+        \hline
+    \end{tabularx}
+    \caption{Các mẫu thiết kế trong mã nguồn}
+    \label{tab:mauthietke}
+\end{table}
