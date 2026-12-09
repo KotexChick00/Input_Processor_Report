@@ -3,10 +3,85 @@
 \addcontentsline{toc}{section}{PHỤ LỤC}
 
 \subsection*{Phụ lục A -- Cấu trúc thư mục mã nguồn}
-\TODO{chép cây thư mục thật của repo (Core, Domain, Editor, tests, docs)}
+Cây thư mục chính của repo mã nguồn (đọc từ nhánh tích hợp ngày 10/12/2026, chỉ liệt kê mức thư mục chính):
+
+\begingroup\footnotesize
+\begin{verbatim}
+InputProcessor/
+|-- Core/                  lõi engine, namespace CoreEngine
+|   |-- Application/       Application, cấu hình, vòng lặp
+|   |-- ECS/               entity, component, system, SystemManager
+|   |-- Scene/             cây Node
+|   |-- Systems/
+|   |   |-- Renderer/      RendererSystem, OpenGL, shadow, resource
+|   |   |-- Script/        ScriptSystem, Script
+|   |   `-- Transform/     TransformComponent
+|   |-- Window/  Input/  Event/   cửa sổ, đầu vào, sự kiện
+|   |-- Memory/  Logger/  Time/  UI/
+|   `-- pch.h
+|-- Domain/                chức năng dựng trên Core
+|   |-- Model/             AssimpSceneImporter, ModelNodeBuilder
+|   `-- Camera/            OrbitCamera và các trạng thái
+|-- Editor/                ứng dụng Editor, namespace Editor
+|   |-- Window/            WxEditorWindow, nhập liệu wx
+|   |-- Panels/            Hierarchy, Inspector, Lighting
+|   |-- Inspectors/        bộ kiểm tra từng loại component
+|   |-- Gizmo/             Transform, Light, SelectionBounds, Grid
+|   |-- Viewport/          ViewportPicker
+|   |-- Scene/             ModelImport, NodePresets, NodeBounds
+|   |-- Assets/            TextureLibrary
+|   `-- Camera/            EditorCameraScript
+|-- tests/                 test_core, test_engine_logic,
+|                          test_editor, test_wx_integration, assets/
+|-- docs/                  ba tài liệu kỹ thuật (phụ lục C)
+|-- msvc/                  project Visual Studio (sinh tự động)
+|-- main.cpp               DomainDemo
+|-- CMakeLists.txt  CMakePresets.json  vcpkg.json
+`-- CLAUDE.md  README.md   quy tắc kiến trúc, hướng dẫn
+\end{verbatim}
+\endgroup
 
 \subsection*{Phụ lục B -- Hướng dẫn sử dụng Editor}
-\TODO{phím tắt (Ctrl+O, các phím gizmo, điều khiển camera) lấy từ README, kèm ảnh chụp}
+Editor khởi động với cảnh trống. Phím tắt và thao tác chuột lấy từ mã nguồn Editor (\code{WxEditorWindow}, \code{EditorApplication}, \code{EditorCameraScript}); phím của viewport chỉ nhận khi viewport đang có tiêu điểm.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|Y|Y|}
+        \hline
+        \textbf{Thao tác} & \textbf{Tác dụng} \\
+        \hline
+        Ctrl+N & Tạo cảnh mới \\
+        \hline
+        Ctrl+O & Mở model (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY); có thể thả tệp lên cửa sổ \\
+        \hline
+        W / E / R & Chọn công cụ Move / Rotate / Scale \\
+        \hline
+        F & Căn camera vào node đang chọn \\
+        \hline
+        Delete & Xóa node đang chọn \\
+        \hline
+        Esc & Bỏ chọn \\
+        \hline
+        F2 (trong Hierarchy) & Đổi tên node \\
+        \hline
+        Nhấp chuột trái & Chọn node dưới con trỏ (hộp bao AABB) \\
+        \hline
+        Kéo tay cầm gizmo & Di chuyển, xoay hoặc co giãn; giữ Ctrl để làm tròn bước \\
+        \hline
+        Giữ chuột phải + W A S D, Q E & Bay: tiến lùi, trái phải, xuống lên; lăn chuột đổi tốc độ, giữ Shift nhanh gấp ba \\
+        \hline
+        Giữ chuột giữa & Xoay quanh điểm nhìn \\
+        \hline
+        Chuột giữa + Shift & Dịch camera ngang \\
+        \hline
+        Lăn chuột & Thu phóng \\
+        \hline
+    \end{tabularx}
+    \caption{Phím tắt và thao tác chuột trong Editor}
+\end{table}
+
+Menu \textit{Create} thêm nhanh các node mẫu; menu \textit{View} bật tắt lưới, bảng Lighting, đặt lại camera. \TODO{chèn ảnh chụp Editor khi đã có (xem hình \ref{fig:editor})}
 
 \subsection*{Phụ lục C -- Tài liệu kỹ thuật đi kèm}
 Ba tài liệu trong thư mục \code{docs} của repo:

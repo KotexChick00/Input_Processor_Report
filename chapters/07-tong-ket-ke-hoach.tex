@@ -5,26 +5,28 @@
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|c|X|c|}
+    \begin{tabularx}{\textwidth}{|c|Y|Y|}
         \hline
         \textbf{Mã} & \textbf{Kết quả đạt được} & \textbf{Mức đạt} \\
         \hline
-        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn & \TODO{đạt/một phần} \\
+        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn & Đạt: có \code{SystemManager} sắp xếp theo phụ thuộc và báo lỗi khi có chu trình, có bài test vòng đời \code{TestSystemManagerLifecycle} \\
         \hline
-        M2 & Hiển thị OpenGL 4.1, Phong, ba chế độ alpha & \TODO{đạt/một phần} \\
+        M2 & Hiển thị OpenGL 4.1, Phong, ba chế độ alpha & Đạt cho phạm vi đã đặt (Phong, không PBR); ba chế độ alpha có trong importer và renderer \\
         \hline
-        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp & \TODO{đạt/một phần} \\
+        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp & Đạt: ngoài bốn định dạng này Editor còn mở \code{.dae}, \code{.3ds}, \code{.stl}, \code{.ply}; đường dẫn texture gãy được tìm lại \\
         \hline
-        M4 & Editor có Hierarchy, Inspector, gizmo, picking & \TODO{đạt/một phần} \\
+        M4 & Editor có Hierarchy, Inspector, gizmo, picking & Đạt về chức năng; chọn bằng hộp bao nên còn chọn nhầm (mục \ref{sec:gioihan}) \\
         \hline
-        M5 & Phân tầng Core--Domain--Editor, giao diện và factory & \TODO{đạt/một phần} \\
+        M5 & Phân tầng Core--Domain--Editor, giao diện và factory & Đạt, có hai ngoại lệ đã ghi trong thiết kế: \code{TextureLibrary} và \code{GridGizmo} lấy resource manager của renderer \\
         \hline
-        M6 & Bốn bộ kiểm thử, ba tài liệu kỹ thuật & \TODO{đạt/một phần} \\
+        M6 & Bốn bộ kiểm thử, ba tài liệu kỹ thuật & Đạt: có đủ bốn bộ test, cả bốn đạt khi chạy ngày 10/12/2026 (chương \ref{ch:hienthuc}), và ba tài liệu kỹ thuật \\
         \hline
     \end{tabularx}
     \caption{Đối chiếu với mục tiêu ở bảng \ref{tab:muctieu}}
     \label{tab:doichieu}
 \end{table}
+
+Cột "Mức đạt" dựa trên đối chiếu mã nguồn, quy tắc kiến trúc và lần chạy kiểm thử ngày 10/12/2026; số đo hiệu năng (NFR5) chưa có.
 
 \subsection{Giới hạn hiện tại}
 \label{sec:gioihan}
@@ -40,7 +42,29 @@
 \end{itemize}
 
 \subsection{Quá trình thực hiện}
-Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng: tháng 9 có 45, tháng 10 có 6, tháng 11 có 43, tháng 12 có 34 (số liệu từ \code{git log}, tính đến thời điểm viết). \TODO{vẽ biểu đồ hoặc bảng mốc theo tuần; giải thích vì sao tháng 10 ít commit}
+Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhánh tích hợp \code{integration/merge-AnTruong-Claude}, đếm bằng \code{git log} ngày 10/12/2026 (tổng 160 commit), ở bảng \ref{tab:commit}. Số commit chỉ phản ánh số lần ghi lại thay đổi, không phản ánh khối lượng công việc.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabular}{|c|c|}
+        \hline
+        \textbf{Tháng} & \textbf{Số commit} \\
+        \hline
+        9/2026 & 45 \\
+        \hline
+        10/2026 & 6 \\
+        \hline
+        11/2026 & 43 \\
+        \hline
+        12/2026 (đến ngày 10) & 66 \\
+        \hline
+    \end{tabular}
+    \caption{Số commit theo tháng}
+    \label{tab:commit}
+\end{table}
+
+\TODO{giải thích vì sao tháng 10 chỉ có 6 commit (lịch thi, nghỉ, hay làm ngoài nhánh này); thêm mốc theo tuần nếu GVHD yêu cầu}
 
 \subsection{Kế hoạch giai đoạn tiếp theo}
 Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên. \TODO{cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
@@ -48,21 +72,22 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|c|X|X|}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{|c|p{2.6cm}|Y|p{1.9cm}|p{2.6cm}|}
         \hline
-        \textbf{Tuần} & \textbf{Công việc} & \textbf{Kết quả cần có} \\
+        \textbf{Tuần} & \textbf{Công việc} & \textbf{Chi tiết} & \textbf{Nhân sự} & \textbf{Kết quả cần có} \\
         \hline
-        1--2 & Normal map và emissive map trong shader & Model mẫu hiển thị chi tiết bề mặt \\
+        1--2 & Normal map và emissive map trong shader & Đọc texture normal và emissive trong importer; thêm sampler và uniform trong shader Phong; tính không gian tiếp tuyến & \TODO{tên} & Model mẫu hiển thị chi tiết bề mặt \\
         \hline
-        3--6 & Chuyển sang PBR metallic/roughness & Model glTF hiển thị gần với bản gốc \\
+        3--6 & Chuyển sang PBR metallic/roughness & Thêm shader PBR, đọc tham số vật liệu glTF, giữ Phong làm lựa chọn song song & \TODO{tên} & Model glTF hiển thị gần với bản gốc \\
         \hline
-        7--10 & Animation và xương cơ bản & Phát được một clip skeletal \\
+        7--10 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system hoạt ảnh vào \code{SystemManager}, skinning ở vertex shader & \TODO{tên} & Phát được một clip skeletal \\
         \hline
-        11--12 & Chọn vật thể bằng tam giác hoặc ID & Giảm chọn nhầm \\
+        11--12 & Chọn vật thể bằng tam giác hoặc ID & Giao tia--tam giác trên các node đã lọc bằng AABB, hoặc vẽ ID ra framebuffer & \TODO{tên} & Giảm chọn nhầm \\
         \hline
-        13 & Đóng gói Release và CI & Bản build tự động \\
+        13 & Đóng gói Release và CI & Thêm preset Release; CI dựng và chạy ba bộ test không cần GPU & \TODO{tên} & Bản build tự động \\
         \hline
-        14--15 & Kiểm thử, hoàn thiện báo cáo & Bộ test đầy đủ, báo cáo cuối \\
+        14--15 & Kiểm thử, hoàn thiện báo cáo & Chạy và ghi lại kết quả mọi bộ test, đo hiệu năng, bổ sung ảnh chụp & \TODO{tên} & Bộ test đầy đủ, báo cáo cuối \\
         \hline
     \end{tabularx}
     \caption{Kế hoạch 15 tuần}
@@ -106,4 +131,9 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
 \end{table}
 
 \subsection{Kết luận}
-\TODO{viết sau cùng, 1--2 đoạn: đề tài đạt gì, học được gì, hướng tiếp theo}
+Đề tài đã xây dựng một engine 3D theo kiến trúc ECS kết hợp cây \code{Node}, phân thành ba tầng \code{Core}, \code{Domain}, \code{Editor}, cùng một Editor wxWidgets mở được model qua Assimp, hiển thị bằng OpenGL 4.1 với ánh sáng Phong, ba chế độ alpha và bóng đổ, và cho chọn, di chuyển, xoay, co giãn vật thể. Phần lõi tách khỏi nền tảng bằng giao diện và factory, nhờ đó ba trong bốn bộ kiểm thử chạy được không cần màn hình hay GPU.
+
+Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); số đo hiệu năng (NFR5) chưa được ghi lại. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
+
+\subsection{Kết chương}
+Chương này đối chiếu kết quả với sáu mục tiêu đã đặt, nêu các giới hạn, tóm tắt quá trình thực hiện và đề xuất kế hoạch 15 tuần cho giai đoạn tiếp theo.

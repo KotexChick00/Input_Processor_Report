@@ -72,7 +72,11 @@ Mỗi quyết định ghi: vấn đề, các phương án, lựa chọn, đánh 
 \textbf{Đánh đổi.} Phức tạp hơn một mảng có thứ tự cố định, đổi lại thêm system không phải sửa chỗ khác.
 
 \subsubsection{D7 -- Bộ cấp phát bộ nhớ chuyên dụng}
-Engine có các bộ cấp phát Linear, Stack, Pool và \code{ChunkManager} cho dữ liệu có vòng đời khác nhau. \TODO{ghi rõ nơi nào thật sự dùng và có đo hiệu quả không; nếu chưa đo thì nói thẳng là chưa đo}
+\textbf{Vấn đề.} Các đối tượng tài nguyên GPU (buffer, shader, texture, framebuffer) được tạo và hủy nhiều lần; cấp phát bằng \code{new}/\code{delete} rời rạc làm bộ nhớ phân mảnh và khó kiểm soát vòng đời.
+
+\textbf{Lựa chọn.} Engine có ba bộ cấp phát: \code{LinearAllocator} (cấp phát tuyến tính, chỉ xóa cả khối), \code{StackAllocator} (giải phóng theo thứ tự ngược) và \code{PoolAllocator} (khối kích thước cố định, giải phóng theo thứ tự bất kỳ). \code{MemoryManager} giữ một \code{LinearAllocator} cho từng khung hình (được xóa mỗi khung) và một \code{StackAllocator}. \code{MemoryChunkManager} cấp các khối cố định từ nhiều \code{MemoryChunk}, mỗi chunk bọc một \code{PoolAllocator}, và tạo chunk mới khi các chunk cũ đầy. Nơi dùng thực tế: các đối tượng tài nguyên OpenGL (\code{OpenglVertexBuffer}, \code{OpenglShader}, \code{OpenglTexture}, v.v.) lấy bộ nhớ từ một \code{MemoryChunkManager} riêng cho từng loại, thuộc \code{OpenglResourceManager}; các đối tượng framebuffer lấy từ các chunk của \code{OpenglFrameBufferManager}. Các lớp này nạp chồng \code{operator new}/\code{operator delete} nên dùng \code{delete} thường vẫn giải phóng đúng.
+
+\textbf{Đánh đổi.} Thêm một tầng quản lý bộ nhớ phải bảo trì. Nhóm \textbf{chưa đo} hiệu quả so với cấp phát hệ thống (chưa có benchmark trong \code{tests}); mục đích hiện tại là kiểm soát vòng đời và tính cục bộ của dữ liệu, không phải một con số tăng tốc. Các bộ cấp phát có nhóm kiểm thử riêng trong \code{test_core} (nhóm \code{Memory}).
 
 \subsubsection{D8 -- Giao diện và factory cho nền tảng}
 Cửa sổ và renderer được trừu tượng qua \code{IWindow}, \code{IRendererPlatform}, tạo bởi \code{WindowPlatformFactory}, \code{RendererPlatformFactory}. Mã engine phụ thuộc giao diện, nên có thể thay bằng bản giả (mock) khi kiểm thử, đó là lý do ba bộ test chạy được không cần màn hình.
@@ -81,12 +85,53 @@ Cửa sổ và renderer được trừu tượng qua \code{IWindow}, \code{IRend
 \subsubsection{Vòng lặp và hệ thống}
 Khung hình chạy \code{BeginLoop}, \code{OnLoopClient}, \code{SystemManager::Update}, \code{EndLoop}. Trong \code{Update}, \code{ScriptSystem} chạy trước \code{RendererSystem}.
 
-\hinhcho{Trình tự một khung hình}{fig:sequence}{Sơ đồ tuần tự: Application -> SystemManager -> ScriptSystem -> RendererSystem}
+Hình \ref{fig:sequence} cho thấy phần cập nhật các system trong một khung hình. Trước phần này, \code{BeginLoop} giới hạn tốc độ khung hình, cập nhật thời gian và thu nhận sự kiện cửa sổ, rồi \code{RunFixedUpdates} chạy các bước cập nhật cố định; \code{OnLoopClient} chạy logic của client. Sau phần này, \code{EndLoop} đặt lại trạng thái đầu vào của khung hình và hoán đổi bộ đệm.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[x=1cm, y=1cm]
+        \lifeline{app}{0}{Application}{6.2}
+        \lifeline{sm}{3.6}{System-\\Manager}{6.2}
+        \lifeline{ss}{7.2}{Script-\\System}{6.2}
+        \lifeline{rs}{10.8}{Renderer-\\System}{6.2}
+        \msg{-1.3}{0}{3.6}{\code{Update(dt)}}{solid}
+        \msg{-2.3}{3.6}{7.2}{\code{OnUpdate(dt)}}{solid}
+        \msg{-3.1}{7.2}{3.6}{xong}{dashed}
+        \msg{-4.1}{3.6}{10.8}{\code{OnUpdate(dt)}}{solid}
+        \msg{-4.9}{10.8}{3.6}{đã vẽ}{dashed}
+        \msg{-5.7}{3.6}{0}{xong}{dashed}
+    \end{tikzpicture}
+    \caption{Trình tự cập nhật system trong một khung hình}
+    \label{fig:sequence}
+\end{figure}
 
 \subsubsection{Cây cảnh và component}
 Mỗi \code{Node} giữ danh sách con, tham chiếu cha và các component. Ma trận thế giới tính theo công thức (\ref{eq:world}).
 
-\hinhcho{Cây cảnh và component}{fig:scenetree}{Vẽ cây Node mẫu (gốc, mô hình, mesh, đèn) bằng TikZ}
+Hình \ref{fig:scenetree} là một cảnh mẫu: gốc \code{Scene} có một đèn và một model nhập từ tệp (model là một cây con, mỗi node con giữ một mesh). Mỗi node nằm trong khung đậm, các component của nó nằm trong khung nhạt bên cạnh.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, node distance=0.9cm and 0.5cm,
+        n/.style={draw, thick, rounded corners, fill=blue!8, minimum width=2.2cm, minimum height=0.7cm, align=center},
+        c/.style={draw, fill=gray!8, align=left, font=\tiny, inner sep=2pt}]
+        \node[n] (root) {\code{Scene} (gốc)};
+        \node[n, below left=of root, xshift=-0.8cm] (light) {\code{Light}};
+        \node[n, below right=of root, xshift=0.8cm] (model) {\code{Model}};
+        \node[n, below left=of model, xshift=0.2cm] (a) {\code{Body}};
+        \node[n, below right=of model, xshift=-0.2cm] (b) {\code{Head}};
+        \draw (root) -- (light);
+        \draw (root) -- (model);
+        \draw (model) -- (a);
+        \draw (model) -- (b);
+        \node[c, left=0.2cm of light] {Transform\\DirectionalLight};
+        \node[c, right=0.2cm of model] {Transform};
+        \node[c, below=0.2cm of a] {Transform\\Mesh\\MeshMaterial};
+        \node[c, below=0.2cm of b] {Transform\\Mesh\\MeshMaterial};
+    \end{tikzpicture}
+    \caption{Cây \code{Node} và các component của một cảnh mẫu}
+    \label{fig:scenetree}
+\end{figure}
 
 \subsubsection{Renderer}
 \code{RendererSystem} thu thập các node có mesh, sắp xếp theo chế độ alpha và \code{RenderOrder}, rồi vẽ: vật thể đặc trước, vật thể trộn sau theo thứ tự xa đến gần.
@@ -101,4 +146,146 @@ Mỗi \code{Node} giữ danh sách con, tham chiếu cha và các component. Ma 
     \item \code{NodePresets}, \code{TextureLibrary}, chức năng nhập mô hình (Ctrl+O).
 \end{itemize}
 
-\hinhcho{Giao diện Editor}{fig:editor}{Ảnh chụp Editor có Hierarchy, Inspector, viewport}
+\subsection{Luồng xử lý chính}
+Hai luồng dưới đây là những tương tác người dùng đi qua nhiều lớp nhất, nên được vẽ riêng.
+
+\subsubsection{Mở một model}
+Người dùng chọn File $\rightarrow$ Open Model (Ctrl+O) hoặc thả tệp lên cửa sổ; cả hai cùng gọi \code{EditorApplication::ImportModel}. Hàm này kiểm tra còn chỗ cho thực thể (ECS có số lượng tối đa), lấy resource manager từ \code{TextureLibrary} rồi gọi \code{ModelImport::Load}. \code{Load} đọc tệp thành \code{ImportedScene} bằng \code{AssimpSceneImporter}, sau đó \code{ModelNodeBuilder} dựng cây \code{Node} và gắn vào gốc cảnh. Khi xong, Editor đăng ký các texture mà importer đã tạo vào \code{TextureLibrary} (để Inspector hiện nguồn của chúng), chọn node gốc của model, làm mới Hierarchy, căn camera vào model và ghi số node, mesh, đỉnh, tam giác lên thanh trạng thái. Nếu đọc lỗi, cảnh hiện tại được giữ nguyên và thanh trạng thái báo lỗi (hình \ref{fig:seqimport}).
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[x=1cm, y=1cm]
+        \lifeline{w}{0}{WxEditor-\\Window}{9.0}
+        \lifeline{e}{3.3}{Editor-\\Application}{9.0}
+        \lifeline{m}{6.6}{Model-\\Import}{9.0}
+        \lifeline{i}{9.9}{AssimpScene-\\Importer}{9.0}
+        \lifeline{b}{13.2}{ModelNode-\\Builder}{9.0}
+        \msg{-1.3}{0}{3.3}{\code{ImportModel(path)}}{solid}
+        \msg{-2.3}{3.3}{6.6}{\code{Load(path, ...)}}{solid}
+        \msg{-3.3}{6.6}{9.9}{\code{ImportScene(path)}}{solid}
+        \msg{-4.3}{9.9}{6.6}{\code{ImportedScene}}{dashed}
+        \msg{-5.3}{6.6}{13.2}{\code{Build(scene, ...)}}{solid}
+        \msg{-6.3}{13.2}{6.6}{\code{Node} gốc}{dashed}
+        \msg{-7.3}{6.6}{3.3}{\code{ModelImportResult}}{dashed}
+        \msg{-8.3}{3.3}{0}{\code{RefreshScene()}}{solid}
+    \end{tikzpicture}}
+    \caption{Trình tự mở một model}
+    \label{fig:seqimport}
+\end{figure}
+
+\subsubsection{Chọn và kéo gizmo}
+Mỗi khung hình, \code{EditorApplication::HandleViewportInput} xử lý chuột trong viewport. Khi nhấn nút trái, Editor hỏi \code{TransformGizmo::BeginDrag}: nếu con trỏ trúng một tay cầm thì bắt đầu kéo, các khung hình sau gọi \code{Drag} (giữ Ctrl để làm tròn bước) cho đến khi nhả chuột thì gọi \code{EndDrag} và làm mới Inspector. Nếu không trúng tay cầm, nhấn rồi nhả mà con trỏ không di chuyển quá ngưỡng thì được coi là một cú nhấp, và Editor gọi \code{ViewportPicker::Pick} để chọn node (hình \ref{fig:seqpick}). Việc chọn dùng hộp bao AABB, theo quyết định D5.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[x=1cm, y=1cm]
+        \lifeline{mo}{0}{Mouse-\\Input}{11.6}
+        \lifeline{ea}{4.2}{Editor-\\Application}{11.6}
+        \lifeline{tg}{8.4}{Transform-\\Gizmo}{11.6}
+        \lifeline{vp}{12.6}{Viewport-\\Picker}{11.6}
+        \node[font=\scriptsize\itshape, anchor=west] at (0,-1.0) {Trường hợp A: nhấp vào vật thể};
+        \msg{-1.8}{0}{4.2}{nhấn nút trái}{solid}
+        \msg{-2.6}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
+        \msg{-3.4}{8.4}{4.2}{\code{false}}{dashed}
+        \msg{-4.2}{0}{4.2}{nhả nút trái}{solid}
+        \msg{-5.0}{4.2}{12.6}{\code{Pick(root, camera, pos, size)}}{solid}
+        \msg{-5.8}{12.6}{4.2}{\code{Node*}}{dashed}
+        \draw[gray, dotted] (-1,-6.4) -- (13.8,-6.4);
+        \node[font=\scriptsize\itshape, anchor=west] at (0,-6.8) {Trường hợp B: kéo một tay cầm};
+        \msg{-7.6}{0}{4.2}{nhấn nút trái}{solid}
+        \msg{-8.4}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
+        \msg{-9.2}{8.4}{4.2}{\code{true}}{dashed}
+        \msg{-10.0}{4.2}{8.4}{\code{Drag(pos, snap)} mỗi khung}{solid}
+        \msg{-10.8}{4.2}{8.4}{\code{EndDrag()} khi nhả chuột}{solid}
+    \end{tikzpicture}}
+    \caption{Trình tự chọn node và kéo gizmo}
+    \label{fig:seqpick}
+\end{figure}
+
+\subsection{Sơ đồ thành phần}
+Hình \ref{fig:component} chi tiết hóa hình \ref{fig:tang} xuống mức thành phần. Mũi tên liền là quan hệ phụ thuộc, mũi tên đứt là quan hệ kế thừa hoặc cài đặt giao diện. \code{EditorApplication} kế thừa \code{Application} và nhận cửa sổ qua \code{ApplicationConfiguration::InjectedWindow}; \code{WxEditorWindow} cài đặt \code{IWindow} từ đầu, không dùng lại \code{WxWindow}. Editor chỉ chạm vào \code{Domain} ở \code{ModelImport}. Hai chỗ duy nhất Editor lấy trực tiếp một system là \code{TextureLibrary} và \code{GridGizmo}, cả hai chỉ để lấy resource manager của renderer.
+
+\begin{figure}[H]
+    \centering
+    \resizebox{\textwidth}{!}{%
+    \begin{tikzpicture}[font=\scriptsize,
+        comp/.style={draw, fill=white, rounded corners=1pt, minimum width=2.6cm, minimum height=0.75cm, align=center},
+        layer/.style={draw, thick, rounded corners, fill=#1, inner sep=0.3cm}]
+        % Editor
+        \node[comp] (ea) at (0,0) {EditorApplication};
+        \node[comp] (win) at (3.4,0) {WxEditorWindow};
+        \node[comp] (pan) at (6.8,0) {Hierarchy/Inspector/\\Lighting panels};
+        \node[comp] (giz) at (0,-1.3) {Gizmo\\(Transform, Light, ...)};
+        \node[comp] (pick) at (3.4,-1.3) {ViewportPicker};
+        \node[comp] (mi) at (6.8,-1.3) {ModelImport};
+        \node[comp] (tl) at (10.2,-1.3) {TextureLibrary};
+        \begin{scope}[on background layer]
+        \node[draw, thick, rounded corners, fill=blue!5, fit=(ea)(win)(pan)(giz)(pick)(mi)(tl), inner sep=0.3cm, label={[font=\small\bfseries]north west:Editor}] (editorbox) {};
+        \end{scope}
+        % Domain
+        \node[comp] (imp) at (5.1,-4.1) {AssimpSceneImporter};
+        \node[comp] (bld) at (8.5,-4.1) {ModelNodeBuilder};
+        \begin{scope}[on background layer]
+        \node[draw, thick, rounded corners, fill=green!5, fit=(imp)(bld), inner sep=0.3cm, label={[font=\small\bfseries]north west:Domain}] (domainbox) {};
+        \end{scope}
+        % Core
+        \node[comp] (app) at (0,-6.8) {Application};
+        \node[comp] (iw) at (3.4,-8.1) {IWindow};
+        \node[comp] (sm) at (5.1,-6.8) {SystemManager};
+        \node[comp] (rs) at (11.9,-6.8) {RendererSystem\\(ResourceManager)};
+        \node[comp] (nd) at (8.5,-8.1) {Node, ECS};
+        \begin{scope}[on background layer]
+        \node[draw, thick, rounded corners, fill=orange!5, fit=(app)(iw)(sm)(rs)(nd), inner sep=0.3cm, label={[font=\small\bfseries]north west:Core}] (corebox) {};
+        \end{scope}
+        % relations
+        \draw[->, dashed] (ea) to[out=180,in=180,looseness=1.3] (app);
+        \draw[->, dashed] (win) -- (iw);
+        \draw[->] (ea) -- (giz);
+        \draw[->] (ea) -- (pick);
+        \draw[->] (win) -- (pan);
+        \draw[->] (ea) -- (mi);
+        \draw[->] (mi) -- (imp);
+        \draw[->] (mi) -- (bld);
+        \draw[->] (tl) -- (rs);
+        \draw[->] (imp) -- (rs);
+        \draw[->] (bld) -- (nd);
+        \draw[->] (app) -- (sm);
+        \draw[->] (sm) -- (rs);
+    \end{tikzpicture}}
+    \caption{Sơ đồ thành phần của hệ thống}
+    \label{fig:component}
+\end{figure}
+
+\subsection{Thiết kế giao diện Editor}
+Cửa sổ Editor dùng wxWidgets với bố cục wxAUI. Hình \ref{fig:bocuc} là bố cục các vùng; các vùng dock có thể kéo thả.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize]
+        \draw[thick] (0,0) rectangle (13,7.2);
+        \draw[fill=gray!15] (0,6.6) rectangle (13,7.2) node[midway] {Menu: File, Edit, Create, Tools, View};
+        \draw[fill=gray!8] (0,6.0) rectangle (13,6.6) node[midway] {Thanh công cụ: Move (W), Rotate (E), Scale (R)};
+        \draw[fill=blue!6] (0,0.6) rectangle (3,6.0) node[midway, align=center] {Hierarchy\\cây \code{Node}};
+        \draw[fill=white] (3,0.6) rectangle (9,6.0) node[midway, align=center] {Viewport\\cảnh 3D, lưới, gizmo};
+        \draw[fill=green!6] (9,3.3) rectangle (13,6.0) node[midway, align=center] {Inspector\\thuộc tính component};
+        \draw[fill=orange!6] (9,0.6) rectangle (13,3.3) node[midway, align=center] {Lighting\\ánh sáng môi trường, bóng};
+        \draw[fill=gray!15] (0,0) rectangle (13,0.6) node[midway] {Thanh trạng thái};
+    \end{tikzpicture}
+    \caption{Bố cục giao diện Editor}
+    \label{fig:bocuc}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Menu.} \textit{File}: New Scene (Ctrl+N), Open Model (Ctrl+O), Exit. \textit{Edit}: Rename, Delete (Del). \textit{Create}: các node mẫu (Empty, Cube, Plane, Sphere, Cylinder, đèn hướng, đèn điểm, đèn rọi, Camera). \textit{Tools}: chọn Move, Rotate hoặc Scale. \textit{View}: Focus Selected (F), Reset Camera, bật tắt lưới và bảng Lighting.
+    \item \textbf{Hierarchy.} Hiện cây \code{Node}, cho đổi tên, xóa và kéo thả để đổi node cha.
+    \item \textbf{Inspector.} Hiện các component của node đang chọn dưới dạng bảng thuộc tính (Transform, Mesh, vật liệu, đèn, camera, skybox, cấu hình vẽ). Mỗi loại component có một bộ kiểm tra riêng (\code{IComponentInspector}).
+    \item \textbf{Lighting.} Chỉnh ánh sáng môi trường và cài đặt bóng đổ của cả cảnh, không thuộc riêng node nào.
+    \item \textbf{Viewport.} Phím W/E/R chọn Move/Rotate/Scale, F căn camera vào node đang chọn, Esc bỏ chọn. Giữ chuột phải để bay (WASD, Q/E lên xuống, lăn chuột đổi tốc độ, Shift nhanh gấp ba); giữ chuột giữa để xoay quanh điểm nhìn, thêm Shift để dịch ngang; lăn chuột để thu phóng.
+\end{itemize}
+
+\hinhcho{Giao diện Editor}{fig:editor}{Ảnh chụp Editor thật: Hierarchy bên trái, Inspector và Lighting bên phải, viewport ở giữa}
+
+\subsection{Kết chương}
+Chương này chọn kiến trúc ba tầng một chiều và ghi lại tám quyết định thiết kế cùng đánh đổi của chúng; các luồng mở model và chọn/kéo gizmo cho thấy mỗi thao tác của người dùng đi qua những lớp nào. Chương \ref{ch:hienthuc} trình bày cách hiện thực và kiểm thử các thiết kế này.

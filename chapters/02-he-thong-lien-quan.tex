@@ -2,15 +2,59 @@
 \label{ch:hethonglienquan}
 
 \subsection{Các trình biên tập engine hiện có}
-\TODO{kiểm tra lại từng nhận xét với tài liệu chính thức trước khi nộp; phần này viết theo hiểu biết chung}
+\TODO{đối chiếu các nhận xét ở mục này với tài liệu chính thức (số phiên bản, giấy phép, yêu cầu phần cứng) trước khi nộp; nhóm viết theo hiểu biết chung, chưa tra lại từng điểm}
 
-\textbf{Unity} \cite{unitydocs} dùng mô hình GameObject--Component. Editor có Hierarchy, Inspector, Scene view với gizmo và Project window. Engine lõi không công khai mã nguồn cho người dùng thông thường.
+Ba trình biên tập dưới đây được chọn vì phổ biến và cùng có tập chức năng mà Editor của đề tài hướng tới (cây phân cấp, bảng thuộc tính, gizmo, camera trong viewport). Mỗi mục nêu giới thiệu, ưu điểm và nhược điểm \textit{đối với mục tiêu của đề tài}, tức là học và trình bày kiến trúc bên trong một engine, không phải xếp hạng chung.
 
-\textbf{Godot} \cite{godotdocs} dùng cây \textit{node} làm đơn vị dựng cảnh; mỗi node có một vai trò, ghép các node thành cảnh. Mã nguồn mở nên người học đọc được, nhưng quy mô lớn.
+\subsubsection{Unity}
+\textbf{Giới thiệu.} Unity \cite{unitydocs} dùng mô hình GameObject--Component: một đối tượng trong cảnh là GameObject, hành vi và dữ liệu nằm ở các component gắn vào. Editor có Hierarchy, Inspector, Scene view với gizmo và cửa sổ Project.
 
-\textbf{Unreal Engine} \cite{unrealdocs} cung cấp trình biên tập mạnh nhất về đồ họa nhưng khối lượng mã và yêu cầu phần cứng cao, khó dùng làm tài liệu học.
+\textbf{Ưu điểm.} Mô hình component quen thuộc, tài liệu và cộng đồng lớn, Editor hoàn chỉnh.
 
-Điểm chung: cả ba đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport. Đây chính là tập chức năng mà Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều.
+\textbf{Nhược điểm.} Phần lõi của engine không công khai cho người dùng thông thường, nên người học chỉ dùng được giao diện lập trình mà không đọc được cách engine hoạt động bên trong.
+
+\subsubsection{Godot}
+\textbf{Giới thiệu.} Godot \cite{godotdocs} lấy cây \textit{node} làm đơn vị dựng cảnh: mỗi node có một vai trò, ghép các node thành cảnh, và một cảnh có thể được dùng lại như một node trong cảnh khác. Editor có các bảng cho cây cảnh, thuộc tính và viewport.
+
+\textbf{Ưu điểm.} Mã nguồn mở nên người học đọc được toàn bộ engine; mô hình cây node gần với cây \code{Node} của đề tài.
+
+\textbf{Nhược điểm.} Quy mô mã lớn so với thời gian của một học phần; khó trích ra một phần nhỏ để trình bày và kiểm chứng từng quyết định thiết kế.
+
+\subsubsection{Unreal Engine}
+\textbf{Giới thiệu.} Unreal Engine \cite{unrealdocs} cung cấp trình biên tập mạnh nhất về đồ họa trong ba sản phẩm, viết bằng C++ và có hệ thống kịch bản trực quan đi kèm.
+
+\textbf{Ưu điểm.} Chất lượng hiển thị và công cụ đầy đủ cho sản phẩm lớn.
+
+\textbf{Nhược điểm.} Khối lượng mã và yêu cầu phần cứng cao, độ phức tạp vượt xa phạm vi một đồ án; khó dùng làm tài liệu học cho người mới.
+
+\subsubsection{So sánh}
+Bảng \ref{tab:sosanhengine} đặt ba trình biên tập cạnh Editor của đề tài theo các tiêu chí liên quan đến mục tiêu học kiến trúc.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|Y|Y|Y|Y|Y|}
+        \hline
+        \textbf{Tiêu chí} & \textbf{Unity} & \textbf{Godot} & \textbf{Unreal} & \textbf{Editor của đề tài} \\
+        \hline
+        Mô hình cảnh & GameObject--Component & Cây node & Actor--Component & Cây \code{Node} cộng ECS \\
+        \hline
+        Đọc được mã lõi & Không (với người dùng thông thường) & Có & Có (theo điều khoản của hãng) & Có, nhóm tự viết \\
+        \hline
+        Quy mô mã & Lớn & Lớn & Rất lớn & Nhỏ \\
+        \hline
+        Cây phân cấp, Inspector, gizmo & Có & Có & Có & Có \\
+        \hline
+        Hiển thị nâng cao (PBR, animation) & Có & Có & Có & Chưa (Phong, mô hình tĩnh) \\
+        \hline
+        Phù hợp để học và trình bày kiến trúc & Thấp & Trung bình & Thấp & Cao \\
+        \hline
+    \end{tabularx}
+    \caption{So sánh các trình biên tập engine}
+    \label{tab:sosanhengine}
+\end{table}
+
+Điểm chung: cả ba đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport. Đây chính là tập chức năng mà Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều; đổi lại, Editor của đề tài chưa có hiển thị nâng cao như các sản phẩm trên (xem mục \ref{sec:gioihan}).
 
 \subsection{Tài liệu học và tham khảo kiến trúc}
 Sách \textit{Game Engine Architecture} \cite{gea3} mô tả cấu trúc tổng thể của một engine (vòng lặp, quản lý tài nguyên, quản lý bộ nhớ, hệ thống cảnh). \textit{Real-Time Rendering} \cite{rtr4} là tài liệu tham khảo cho đồ họa thời gian thực. Tài liệu \textit{LearnOpenGL} \cite{learnopengl} được dùng làm nền cho phần hiển thị. Các nguồn này giải thích khái niệm nhưng không đưa ra một thiết kế hoàn chỉnh để làm theo, nên nhóm phải tự quyết định ở nhiều điểm (xem chương \ref{ch:thietke}).
@@ -47,3 +91,6 @@ Trước khi bắt đầu, nhóm cân nhắc ba hướng:
 \end{table}
 
 \textbf{Kết luận.} Nhóm chọn hướng 3 vì phù hợp mục tiêu học kiến trúc và kiểm chứng được; chi phí cao hơn được chấp nhận bằng cách giới hạn phạm vi (mục 1.4).
+
+\subsection{Kết chương}
+Ba trình biên tập hiện có đều cung cấp tập chức năng mà đề tài cần, nhưng không cho phép người học đọc và trình bày toàn bộ kiến trúc bên trong ở quy mô một học phần. Nhóm vì vậy chọn hướng tự xây một engine phân tầng kèm Editor nhỏ. Chương \ref{ch:cosolythuyet} trình bày nền tảng lý thuyết cần cho hướng này.

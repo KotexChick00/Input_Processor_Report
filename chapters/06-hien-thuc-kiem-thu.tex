@@ -30,10 +30,26 @@
     \label{tab:congnghe}
 \end{table}
 
-\TODO{ghi phiên bản cụ thể của từng thư viện (lấy từ vcpkg.json) và cấu hình máy dùng để đo}
+Các thư viện được khai báo trong \code{vcpkg.json} (assimp, glm, spdlog, stb, wxwidgets, glad); phiên bản được khóa bằng baseline trong \code{vcpkg-configuration.json}. Bản đã cài trên máy dựng của nhóm (đọc từ thư mục \code{vcpkg_installed} ngày 05/12/2026): Assimp 6.0.4, GLM 1.0.3, spdlog 1.17.0, stb 2024-07-29, wxWidgets 3.3.3, GLAD 0.1.36; trình biên dịch MSVC 14.52 (Visual Studio 2026, bản Community). \TODO{ghi cấu hình máy dùng để đo: CPU, GPU, RAM, hệ điều hành, phiên bản OpenGL thật; chỉ cần khi có số đo hiệu năng}
 
 \subsection{Cách biên dịch và chạy}
-\TODO{chép đúng các lệnh cấu hình/biên dịch/chạy từ README của repo; kiểm tra lại bằng cách chạy thử}
+Các lệnh dưới đây lấy từ tệp \code{README.md} và \code{CLAUDE.md} của repo mã nguồn, dùng bộ preset trong \code{CMakePresets.json}. Trên Windows, chạy trong Developer PowerShell (preset dùng \code{cl.exe} và Ninja) và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg; lần cấu hình đầu tiên cần internet vì vcpkg cài các thư viện theo manifest.
+
+\begin{verbatim}
+cmake --preset vcpkg-debug
+cmake --build --preset vcpkg-debug
+ctest --preset vcpkg-debug
+\end{verbatim}
+
+Chạy Editor bằng tệp \code{Editor.exe} trong thư mục \code{build/vcpkg-debug} (chương trình không nhận đối số; mở model bằng Ctrl+O). Chạy riêng từng bộ test, có thể kèm tên nhóm để lọc:
+
+\begin{verbatim}
+ctest --preset vcpkg-debug -R core
+ctest --preset vcpkg-debug -R editor
+build/vcpkg-debug/test_core Memory
+\end{verbatim}
+
+Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 10/12/2026 nhóm chạy \code{ctest --preset vcpkg-debug} với preset \code{vcpkg-debug}: ba bộ không cần màn hình (\code{core}, \code{engine_logic}, \code{editor}) đạt 3/3 trong 0,72 giây, bộ \code{wx_integration} đạt 1/1 trong 0,90 giây. \TODO{ghi cấu hình máy chạy, và xác nhận các tệp thực thi được dựng lại từ mã của commit đang báo cáo trước khi chạy}
 
 \subsection{Kết quả hiện thực}
 \subsubsection{Nhập mô hình}
@@ -68,7 +84,7 @@ Dự án không dùng framework kiểm thử; mỗi bộ là một chương trì
     \label{tab:test}
 \end{table}
 
-Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. \TODO{chạy từng bộ, ghi số kiểm tra đạt/tổng, ngày chạy, máy chạy}
+Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. Kết quả chạy chỉ cho biết mỗi bộ đạt hay không (mã thoát bằng 0), không cho số kiểm tra đạt trên tổng.
 
 \begin{table}[H]
     \centering
@@ -77,13 +93,13 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
         \hline
         \textbf{Yêu cầu} & \textbf{Kiểm chứng bằng} & \textbf{Kết quả} \\
         \hline
-        FR1 & \code{test_engine_logic} (importer) & \TODO{đạt/không} \\
+        FR1 & \code{test_engine_logic} (importer) & Đạt (bộ \code{engine_logic} đạt ngày 10/12/2026) \\
         \hline
-        FR6, FR7 & \code{test_editor} (picking) & \TODO{đạt/không} \\
+        FR6, FR7 & \code{test_editor} (picking) & Đạt (bộ \code{editor} đạt ngày 10/12/2026) \\
         \hline
-        FR8 & \code{test_editor} (camera) & \TODO{đạt/không} \\
+        FR8 & \code{test_editor} (camera) & Đạt (bộ \code{editor} đạt ngày 10/12/2026) \\
         \hline
-        NFR1 & Quy tắc include giữa tầng & \TODO{cách kiểm: script hay đọc mã} \\
+        NFR1 & Tìm lệnh \texttt{\#include} ngược tầng bằng \code{grep} trong \code{Core} và \code{Domain} & Đạt: ngày 10/12/2026 không có lệnh \texttt{\#include} nào từ \code{Core} sang \code{Editor} hay \code{Model}, hay từ \code{Domain} sang \code{Editor}. Chưa có script tự động \\
         \hline
         NFR5 & Đo FPS với cảnh mẫu & \TODO{số đo} \\
         \hline
@@ -93,4 +109,13 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
 \end{table}
 
 \subsection{Khó khăn và cách xử lý}
-\TODO{chọn 2--3 sự cố thật trong lịch sử git/CHANGES.md (ví dụ texture lật hoặc đen, alpha sai) và mô tả: triệu chứng, nguyên nhân gốc, cách sửa, kiểm chứng}
+Ba sự cố dưới đây được ghi trong quy tắc thiết kế của repo (\code{CLAUDE.md}); \TODO{đối chiếu với lịch sử git và \code{CHANGES.md}, ghi mã commit sửa lỗi cho từng sự cố}
+
+\textbf{Thân model glTF bị đen do lật tọa độ kết cấu hai lần.} Triệu chứng: model glTF hiển thị màu đen. Nguyên nhân gốc: importer dùng cờ lật V của Assimp (\code{aiProcess_FlipUVs}) trong khi bộ nhập glTF của Assimp đã lật V, và \code{OpenglTexture::FromFile} lại lật ảnh theo chiều dọc khi nạp; lật thêm một lần làm sai tọa độ. Cách sửa: giữ tọa độ kết cấu theo quy ước của Assimp (gốc ở góc dưới trái) và không dùng \code{FlipUVs}. Kiểm chứng: các bài test \code{SceneImportTextureCoordinates} và \code{SceneImportTextureFallback}, và mở thử một model glTF và một model FBX.
+
+\textbf{Đường dẫn texture của FBX không tìm thấy.} Triệu chứng: model FBX mất texture. Nguyên nhân gốc: FBX thường lưu đường dẫn tuyệt đối trên máy của tác giả. Cách sửa: hàm \code{ResolveTexturePath} thử lần lượt đường dẫn khai báo, tên tệp cạnh model rồi thư mục \code{textures} cạnh model. Kiểm chứng: bài test \code{SceneImportTextureFallback}.
+
+\textbf{Bóng của vật thể dạng MASK có hình vuông.} Triệu chứng: đĩa có alpha cắt đổ bóng hình vuông thay vì hình đĩa. Nguyên nhân gốc: shader độ sâu của bóng không loại bỏ các điểm ảnh dưới ngưỡng alpha. Cách sửa: shader bóng nhận ngưỡng cắt alpha của vật liệu (\code{PhongMaterialData} đặt các uniform \code{SHADER_UNIFORM_SHADOW_ALPHA_*}), nên vật thể MASK chỉ đổ bóng phần đặc. Kiểm chứng: các kiểm tra ngưỡng alpha của \code{ShadowApplication} trong \code{test_wx_integration}, và xem bóng của \code{alpha_modes_mask.gltf} trong Editor.
+
+\subsection{Kết chương}
+Chương này trình bày môi trường, cách dựng và chạy, các kết quả hiện thực, bốn bộ kiểm thử và ba sự cố điển hình. Số đo hiệu năng, ảnh chụp và cấu hình máy chạy còn phải bổ sung trước khi nộp (các chỗ đánh dấu ở trên). Chương \ref{ch:tongket} tổng kết và đề xuất kế hoạch tiếp theo.

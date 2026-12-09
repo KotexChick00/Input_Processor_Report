@@ -25,7 +25,7 @@ Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cụ
 trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite{rtr4}.
 
 \subsection{Pipeline OpenGL}
-OpenGL core profile \cite{opengl33} dùng pipeline lập trình được: vertex shader biến đổi đỉnh, rasterizer sinh mảnh, fragment shader tính màu. Dữ liệu dùng chung (ánh sáng) đưa vào bằng \textit{uniform block} theo bố cục std140. Dữ liệu đỉnh nằm trong VAO/VBO/EBO. Cách dùng cụ thể tham khảo \cite{learnopengl}.
+OpenGL core profile \cite{opengl41} dùng pipeline lập trình được: vertex shader biến đổi đỉnh, rasterizer sinh mảnh, fragment shader tính màu. Dữ liệu dùng chung (ánh sáng) đưa vào bằng \textit{uniform block} theo bố cục std140. Dữ liệu đỉnh nằm trong VAO/VBO/EBO. Cách dùng cụ thể tham khảo \cite{learnopengl}.
 
 \subsection{Mô hình chiếu sáng Phong}
 Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
@@ -81,3 +81,6 @@ Các mẫu thiết kế \cite{gof} xuất hiện trong mã nguồn:
     \caption{Các mẫu thiết kế trong mã nguồn}
     \label{tab:mauthietke}
 \end{table}
+
+\subsection{Kết chương}
+Chương này trình bày các kiến thức nền tảng mà engine dựa vào: vòng lặp chính, ECS, cây cảnh và phép biến đổi, pipeline OpenGL, mô hình Phong, trong suốt, camera, chọn bằng tia, nhập mô hình và các mẫu thiết kế. Chương \ref{ch:phantich} dùng nền tảng này để đặt ra các yêu cầu cho hệ thống.
