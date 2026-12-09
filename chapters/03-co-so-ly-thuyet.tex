@@ -1,15 +1,47 @@
 \section{CƠ SỞ LÝ THUYẾT}
 \label{ch:cosolythuyet}
 
-\subsection{Vòng lặp chính của engine}
-Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite{gea3}. Engine của đề tài tách vòng lặp thành bốn pha: \code{BeginLoop}, \code{OnLoopClient} (mã của ứng dụng), \code{SystemManager::Update} (các hệ thống), \code{EndLoop}. Tách như vậy giúp ứng dụng chèn logic riêng mà không biết hệ thống nào đang chạy.
+Chương này trình bày các kiến thức và công nghệ nền tảng mà engine và Editor của đề tài dựa vào: vòng lặp chính, mô hình ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, các mẫu thiết kế và các thư viện hỗ trợ. Mỗi mục kết thúc bằng phần nói rõ kiến thức đó được dùng ở đâu trong mã nguồn, để chương \ref{ch:phantich} và chương \ref{ch:thietke} có thể dựa vào mà không phải giải thích lại.
 
-\hinhcho{Vòng lặp khung hình của engine}{fig:vonglap}{Vẽ lại sơ đồ 4 pha bằng TikZ từ docs/02}
+\subsection{Vòng lặp chính của engine}
+Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite{gea3}. Có hai cách cập nhật. Cập nhật theo khung hình chạy một lần mỗi khung với khoảng thời gian thật của khung đó; khoảng này thay đổi theo tải, nên mô phỏng vật lý hoặc di chuyển phụ thuộc vào nó sẽ cho kết quả khác nhau giữa các máy. Cập nhật theo \textit{bước cố định} (\textit{fixed timestep}) chạy với bước không đổi, nên kết quả lặp lại được. Để làm vậy, engine cộng dồn thời gian đã trôi qua và chạy một bước cố định cho mỗi phần thời gian đủ một bước; phần dư được giữ lại cho khung sau. Khi một khung quá dài, số bước phải chạy bù bị chặn lại để vòng lặp không đuổi theo mãi.
+
+Engine của đề tài tách mỗi khung thành năm pha, như hình \ref{fig:vonglap}: \code{BeginLoop}, \code{RunFixedUpdates}, \code{OnLoopClient} (mã của ứng dụng), \code{SystemManager::Update} (các hệ thống) và \code{EndLoop}. Bước cố định mặc định là 0{,}02 s (50 lần mỗi giây); thời gian một khung bị chặn ở 0{,}3333 s, tức tối đa khoảng 16 bước bù mỗi khung (\code{ApplicationConfiguration}). Cách tách này giúp ứng dụng chèn logic riêng mà không cần biết hệ thống nào đang chạy.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.5cm, every node/.style={font=\small},
+        pha/.style={draw, rounded corners=2pt, fill=blue!6, text width=6.2cm, minimum height=0.8cm, align=center},
+        ghichu/.style={font=\scriptsize, text=black!70, align=left, anchor=west},
+        mui/.style={-{Stealth[length=2mm]}}]
+        \node[pha] (p1) {\code{BeginLoop}: sự kiện cửa sổ, thời gian};
+        \node[pha, below=of p1] (p2) {\code{RunFixedUpdates}: không hoặc nhiều lần};
+        \node[pha, below=of p2] (p3) {\code{OnLoopClient}: mã ứng dụng};
+        \node[pha, below=of p3] (p4) {\code{SystemManager::Update}};
+        \node[pha, below=of p4] (p5) {\code{EndLoop}: hoàn tất khung};
+        \draw[mui] (p1) -- (p2);
+        \draw[mui] (p2) -- (p3);
+        \draw[mui] (p3) -- (p4);
+        \draw[mui] (p4) -- (p5);
+        \draw[mui] (p5.west) -- ++(-0.7,0) |- (p1.west);
+        \node[ghichu, rotate=90, anchor=south] at ([xshift=-0.8cm]$(p1.west)!0.5!(p5.west)$) {khung kế tiếp};
+        \node[ghichu] at ([xshift=0.3cm]p2.east) {bước cố định 0,02 s;\\\code{OnFixedUpdate} của script};
+        \node[ghichu] at ([xshift=0.3cm]p4.east) {\code{ScriptSystem}, rồi\\\code{RendererSystem} vẽ khung};
+    \end{tikzpicture}
+    \caption{Vòng lặp khung hình của engine}
+    \label{fig:vonglap}
+\end{figure}
+
+\textbf{Trong đề tài.} Script chạy \code{OnFixedUpdate} trong pha thứ hai (không hoặc nhiều lần mỗi khung) rồi \code{OnUpdate} trong pha thứ tư, nên logic cần kết quả lặp lại đặt ở bước cố định, còn logic gắn với khung hình (như camera Editor) đặt ở \code{OnUpdate}.
 
 \subsection{Entity--Component--System}
 ECS tách dữ liệu và hành vi: \textit{entity} chỉ là định danh, \textit{component} là dữ liệu thuần, \textit{system} là logic chạy trên các entity có component phù hợp. So với kế thừa sâu, ECS giảm ràng buộc giữa các loại vật thể và dễ thêm hành vi mới \cite{gea3}.
 
-\textbf{Thứ tự chạy các system.} Mỗi system có độ ưu tiên (\code{ESystemPriority}: High 100, Medium 200, Low 300, Last 1000) và có thể khai báo phụ thuộc. Engine sắp xếp bằng thuật toán Kahn \cite{kahn1962}: lặp lại việc lấy ra một đỉnh chưa có cạnh vào, ưu tiên theo độ ưu tiên khi có nhiều lựa chọn; nếu không lấy hết được đỉnh nào thì đồ thị có chu trình và hệ thống báo lỗi. Độ phức tạp $O(V+E)$ với $V$ là số system, $E$ là số phụ thuộc.
+\textbf{Thứ tự chạy các system.} Mỗi system có độ ưu tiên (\code{ESystemPriority}: High 100, Medium 200, Low 300, Last 1000) và có thể khai báo phụ thuộc. Engine sắp xếp bằng thuật toán Kahn \cite{kahn1962}: lặp lại việc lấy ra một đỉnh chưa có cạnh vào, ưu tiên theo độ ưu tiên khi có nhiều lựa chọn; nếu không lấy hết được đỉnh nào thì đồ thị có chu trình và hệ thống báo lỗi. Độ phức tạp $O(V+E)$ với $V$ là số system, $E$ là số phụ thuộc. Phụ thuộc vào một system chưa được thêm vào thì bị bỏ qua.
+
+\textbf{Vòng đời của script.} Client không viết system mà viết \code{Script}, một lớp có bốn móc cố định: \code{OnCreate} (một lần, ở lần cập nhật đầu tiên script được bật, khi các component khác của actor đã có), \code{OnFixedUpdate}, \code{OnUpdate} và \code{OnDestroy} (chỉ khi \code{OnCreate} đã chạy). \code{ScriptSystem} gọi các móc này, nên một ứng dụng chỉ cần điền phần thân.
+
+\textbf{Trong đề tài.} \code{RendererSystem} có độ ưu tiên \code{Last} để vẽ sau khi mọi script đã chạy; \code{ScriptSystem} chạy trước đó. Các script của Editor (như camera) dùng chung cơ chế này với script của ứng dụng.
 
 \subsection{Cây cảnh và phép biến đổi}
 Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cục bộ $M_{local}$ dựng từ vị trí, góc quay và tỉ lệ. Ma trận thế giới được tính đệ quy:
@@ -24,8 +56,14 @@ Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cụ
 \end{equation}
 trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite{rtr4}.
 
+Khi đổi cha của một node, có hai lựa chọn: giữ nguyên ma trận cục bộ (node nhảy sang vị trí mới) hoặc giữ nguyên ma trận thế giới (node đứng yên trong cảnh, ma trận cục bộ được tính lại bằng $M_{local} = M_{parent}^{-1} \cdot M_{world}$).
+
+\textbf{Trong đề tài.} \code{TransformComponent} giữ ma trận mô hình và ma trận pháp tuyến đã tính sẵn; \code{Node} có cờ giữ nguyên biến đổi thế giới khi đổi cha, dùng khi kéo thả node trong cây của Editor.
+
 \subsection{Pipeline OpenGL}
 OpenGL core profile \cite{opengl41} dùng pipeline lập trình được: vertex shader biến đổi đỉnh, rasterizer sinh mảnh, fragment shader tính màu. Dữ liệu dùng chung (ánh sáng) đưa vào bằng \textit{uniform block} theo bố cục std140. Dữ liệu đỉnh nằm trong VAO/VBO/EBO. Cách dùng cụ thể tham khảo \cite{learnopengl}.
+
+\textbf{Trong đề tài.} Mọi lời gọi OpenGL nằm sau giao diện \code{IRendererPlatform}; số nguồn sáng tối đa nạp một lần là 4 nguồn có hướng, 16 nguồn điểm và 8 đèn chiếu (\code{LightData.hpp}).
 
 \subsection{Mô hình chiếu sáng Phong}
 Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
@@ -35,52 +73,94 @@ Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
 \end{equation}
 với $\hat{n}$ là pháp tuyến, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Engine hỗ trợ ba loại nguồn sáng: có hướng, điểm, và đèn chiếu (có suy giảm theo khoảng cách và góc nón). Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; mô hình dựa trên vật lý (PBR) \cite{pbrbook} nằm ngoài phạm vi hiện tại.
 
-\subsection{Trong suốt và thứ tự vẽ}
-glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ qua alpha), \textit{Mask} (loại mảnh có alpha dưới ngưỡng) và \textit{Blend} (trộn màu). Vật thể \textit{Blend} phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng. Engine sắp xếp theo \code{RenderOrder} rồi theo khoảng cách. Sắp xếp theo từng mesh chứ không theo từng tam giác, nên có thể sai khi các mesh trong suốt cắt nhau (một giới hạn đã biết).
+\subsubsection{Trong suốt và thứ tự vẽ}
+glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ qua alpha), \textit{Mask} (loại mảnh có alpha dưới ngưỡng) và \textit{Blend} (trộn màu). Vật thể \textit{Blend} phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng. Sắp xếp theo từng mesh chứ không theo từng tam giác, nên có thể sai khi các mesh trong suốt cắt nhau (một giới hạn đã biết).
+
+\textbf{Trong đề tài.} Chế độ Mask được cài đặt bằng ngưỡng \code{AlphaCutoff} của vật liệu: mảnh có alpha nhỏ hơn ngưỡng bị loại, giá trị 0 nghĩa là không kiểm tra. Vật thể Blend được sắp theo \code{RenderOrder} rồi theo khoảng cách tới camera.
+
+\subsection{Bóng đổ}
+Bóng đổ bằng \textit{shadow map} gồm hai lượt vẽ \cite{rtr4,learnopengl}. Lượt một vẽ cảnh từ vị trí nguồn sáng và chỉ ghi độ sâu vào một ảnh (bản đồ bóng). Lượt hai vẽ cảnh từ camera; với mỗi mảnh, đổi vị trí thế giới sang không gian của nguồn sáng, đọc độ sâu $d_{map}$ đã lưu tại đúng vị trí đó và so với độ sâu $d$ của mảnh:
+\begin{equation}
+    \text{mảnh trong bóng} \;\Longleftrightarrow\; d - b > d_{map}
+    \label{eq:shadow}
+\end{equation}
+với $b$ là độ lệch nhỏ (\textit{bias}) để tránh mảnh tự che chính nó. So sánh một lần cho mỗi điểm cho bóng có cạnh răng cưa. Lọc \textit{PCF} (\textit{percentage-closer filtering}) lấy trung bình nhiều phép so sánh quanh điểm đó, nên cạnh bóng mềm hơn.
+
+Với nguồn sáng có hướng và đèn chiếu, một ảnh độ sâu là đủ. Với đèn điểm, ánh sáng đi mọi hướng nên bản đồ bóng là một \textit{cubemap} sáu mặt.
+
+\textbf{Trong đề tài.} Hai chiến lược \code{Hard} và \code{PCF} nằm sau giao diện \code{ISoftShadowStrategy}. Bóng của nguồn có hướng và đèn chiếu dùng chung một ảnh lớn (\textit{atlas}) chia lưới $2\times 2$, nên tối đa 4 bản đồ, kích thước mặc định $4096\times 4096$; bán kính PCF $r$ cho $(2r+1)^2$ mẫu. Bóng của đèn điểm dùng cubemap, tối đa 2 đèn. Vật thể ở chế độ Mask đổ bóng đúng phần đặc của nó vì shader độ sâu cũng loại các mảnh dưới ngưỡng alpha.
+
+\subsection{Skybox và cubemap}
+Cubemap là sáu ảnh vuông ghép thành một khối, lấy mẫu bằng một vector hướng. Skybox vẽ một cubemap quanh camera để làm nền cảnh. Ảnh nền thường được lưu thành một tệp phẳng với nhiều bố cục khác nhau: chữ thập ngang, chữ thập dọc hoặc ảnh toàn cảnh \textit{equirectangular} (tỉ lệ 2:1) \cite{learnopengl}.
+
+\textbf{Trong đề tài.} Engine tự nhận bố cục theo tỉ lệ ảnh bằng một chuỗi xử lý (xem mục \ref{sec:mauthietke}): chữ thập ngang (4:3), rồi chữ thập dọc (3:4), rồi ảnh toàn cảnh (2:1). Ảnh mặt cubemap không bị lật dọc khi nạp, khác với texture thường.
 
 \subsection{Tọa độ kết cấu và camera}
-Tọa độ UV ánh xạ điểm trên bề mặt vào ảnh. glTF đặt gốc UV ở góc trên-trái, còn OpenGL ở góc dưới-trái, nên cần xử lý lật ở một nơi duy nhất để tránh lật hai lần. \TODO{ghi quyết định cụ thể của nhóm: không dùng FlipUVs ở Assimp; kiểm tra lại với model mẫu}
+Tọa độ UV ánh xạ điểm trên bề mặt vào ảnh. glTF đặt gốc UV ở góc trên-trái, còn OpenGL ở góc dưới-trái, nên chỉ được xử lý lật ở một nơi để tránh lật hai lần.
 
-Camera trong Editor là camera quỹ đạo: vị trí được tính từ góc \textit{yaw}, \textit{pitch}, khoảng cách và một điểm trục (\textit{pivot}):
+\textbf{Trong đề tài.} Importer của Editor (\code{AssimpSceneImporter}) không dùng cờ \code{aiProcess_FlipUVs}: Assimp đã đưa UV về gốc dưới-trái, còn ảnh texture được lật dọc một lần khi nạp bằng thư viện stb; riêng ảnh mặt cubemap không lật. Importer cũ \code{AssimpModelImporter} (dùng trong ví dụ và kiểm thử) vẫn bật \code{aiProcess_FlipUVs}, nên hai importer không thay thế cho nhau mà không kiểm tra lại hướng ảnh.
+
+Camera của Editor có hai chế độ. Chế độ quỹ đạo tính vị trí từ góc \textit{yaw} $\theta$, góc \textit{pitch} $\varphi$, khoảng cách $d$ và điểm trục (\textit{pivot}); hướng nhìn $f$ và vị trí $c$ là:
 \begin{equation}
-    c = pivot + d\cdot(\cos\varphi\sin\theta,\ \sin\varphi,\ \cos\varphi\cos\theta)
+    f = (-\sin\theta\cos\varphi,\ \sin\varphi,\ -\cos\theta\cos\varphi), \qquad c = pivot - d\cdot f
     \label{eq:orbit}
 \end{equation}
-với $\theta$ là yaw, $\varphi$ là pitch, $d$ là khoảng cách.
+Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật camera), khoảng cách đổi theo cuộn chuột, còn thao tác dịch (\textit{pan}) di chuyển điểm trục theo hai trục của màn hình, với tốc độ tỉ lệ khoảng cách và góc nhìn. Chế độ bay tự do (giữ chuột phải, di chuyển bằng phím) dùng cùng hai góc nhưng đổi trực tiếp vị trí camera.
 
 \subsection{Chọn vật thể bằng tia}
-Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới (qua nghịch đảo của $P\cdot V$). Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
+Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới: tọa độ chuẩn hóa $(x_{ndc}, y_{ndc})$ ở mặt gần và mặt xa được đưa ngược qua $(P\cdot V)^{-1}$ để lấy hai điểm, tia đi từ điểm gần tới điểm xa. Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
+
+\textbf{Trong đề tài.} Hộp bao được tính trong không gian cục bộ của mesh (từ các đỉnh), còn tia được đổi sang không gian đó bằng ma trận nghịch đảo của ma trận mô hình. Nhờ vậy node bị xoay hoặc co giãn vẫn dùng được hộp bao cùng trục; hướng tia không chuẩn hóa lại để tham số $t$ vẫn là khoảng cách trong thế giới. Mesh phẳng như mặt phẳng được nới hộp một lượng rất nhỏ để vẫn chọn được.
 
 \subsection{Nhập mô hình}
-glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}.
+glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}. Cách này tách việc đọc tệp (phụ thuộc thư viện ngoài) khỏi việc dựng cảnh (thuộc engine), nên đổi thư viện đọc không ảnh hưởng tới cây cảnh.
 
 \subsection{Mẫu thiết kế được dùng}
-Các mẫu thiết kế \cite{gof} xuất hiện trong mã nguồn:
+\label{sec:mauthietke}
+Các mẫu thiết kế \cite{gof} là lời giải đã được đúc kết cho các vấn đề lặp lại trong thiết kế phần mềm. Bảng \ref{tab:mauthietke} liệt kê các mẫu xuất hiện trong mã nguồn và nơi dùng.
+
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
+    \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
         \hline
         \textbf{Mẫu} & \textbf{Nơi dùng} \\
         \hline
         Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}) \\
         \hline
-        Strategy & Giao diện \code{IWindow}, \code{IRendererPlatform} cho phép thay triển khai \\
+        Strategy & Thay triển khai qua giao diện: \code{IWindow}, \code{IRendererPlatform}; chiến lược làm mềm bóng \code{ISoftShadowStrategy} (\code{Hard}, \code{PCF}) \\
+        \hline
+        Chain of Responsibility & \code{CubeMapLayoutChain}: mỗi bộ xử lý nhận ra một bố cục cubemap, nếu không nhận ra thì chuyển cho bộ kế tiếp \\
         \hline
         Observer & \code{EventDispatcher} và callback của \code{IWindow}: tách bên phát sự kiện khỏi bên nghe \\
         \hline
         Visitor & \code{IWindowVisitor}: lớp giao diện chạm tới cửa sổ cụ thể mà không ép kiểu \\
         \hline
-        Template Method & \code{Script} (\code{OnCreate/OnUpdate/OnDestroy}) và \code{ISystem}: khung vòng đời cố định, client điền phần thân \\
+        Template Method & \code{Script} (\code{OnCreate}, \code{OnFixedUpdate}, \code{OnUpdate}, \code{OnDestroy}) và \code{ISystem}: khung vòng đời cố định, client điền phần thân \\
         \hline
-        State & \code{OrbitCamera} với các trạng thái \code{Idle}, \code{Orbiting}, \code{Panning}, \code{Dollying} \\
+        State & \code{OrbitCamera} trong \code{Domain} với các trạng thái \code{Idle}, \code{Orbiting}, \code{Panning}, \code{Dollying}. Camera của Editor (\code{EditorCameraScript}) là một script riêng, không dùng lớp này \\
         \hline
-        Dependency Injection & Truyền phụ thuộc qua hàm khởi tạo thay vì singleton \\
+        Singleton & \code{ComponentManager}, \code{EntityManager}, \code{SystemManager}, \code{Time}, \code{GlobalMemoryManager}, \code{LightManager}, \code{CameraManager} \\
         \hline
     \end{tabularx}
     \caption{Các mẫu thiết kế trong mã nguồn}
     \label{tab:mauthietke}
 \end{table}
 
+Singleton đơn giản hóa việc truy cập các bộ quản lý dùng chung, nhưng có hai cái giá: trạng thái toàn cục khiến kiểm thử khó cô lập, và thứ tự khởi tạo/hủy phải được kiểm soát. Engine bù bằng hàm \code{ECS::Shutdown}, để mỗi bài kiểm thử dọn sạch trạng thái trước bài sau.
+
+\subsection{Thư viện và công cụ hỗ trợ}
+Để tập trung vào kiến trúc engine thay vì viết lại những phần đã có lời giải, nhóm dùng các thư viện sau, được khai báo trong \code{vcpkg.json} và cài bằng vcpkg \cite{vcpkg}:
+\begin{itemize}
+    \item \textbf{GLM} \cite{glm}: toán vector, ma trận và quaternion cho đồ họa; cú pháp gần với GLSL.
+    \item \textbf{glad}: nạp các hàm OpenGL theo phiên bản đã chọn.
+    \item \textbf{Assimp} \cite{assimp}: đọc mô hình (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung.
+    \item \textbf{stb}: nạp ảnh texture và ảnh mặt cubemap.
+    \item \textbf{wxWidgets} \cite{wxwidgets}: dựng giao diện Editor (cửa sổ, bảng thuộc tính, cây node, viewport OpenGL).
+    \item \textbf{spdlog}: ghi nhật ký.
+\end{itemize}
+
 \subsection{Kết chương}
-Chương này trình bày các kiến thức nền tảng mà engine dựa vào: vòng lặp chính, ECS, cây cảnh và phép biến đổi, pipeline OpenGL, mô hình Phong, trong suốt, camera, chọn bằng tia, nhập mô hình và các mẫu thiết kế. Chương \ref{ch:phantich} dùng nền tảng này để đặt ra các yêu cầu cho hệ thống.
+Chương này đã trình bày các kiến thức nền tảng mà engine dựa vào và chỉ ra từng kiến thức được dùng ở đâu trong mã nguồn. Vòng lặp với bước cố định và mô hình ECS cho phép tách phần cập nhật khỏi phần vẽ; thuật toán Kahn bảo đảm các hệ thống chạy đúng thứ tự phụ thuộc. Cây cảnh, chuỗi biến đổi $P \cdot V \cdot M$ và pipeline OpenGL là nền cho việc hiển thị; mô hình Phong, chế độ alpha và bóng đổ bằng shadow map quyết định hình ảnh cuối cùng. Camera quỹ đạo, chọn bằng tia và nhập mô hình bằng Assimp hỗ trợ trực tiếp các thao tác của Editor.
+
+Các mẫu thiết kế và các thư viện hỗ trợ giải thích vì sao mã nguồn được tổ chức như vậy: giao diện trừu tượng cho nền tảng, vòng đời script cố định, và một số bộ quản lý dùng chung với cái giá là phải dọn trạng thái khi kiểm thử. Chương \ref{ch:phantich} dùng nền tảng này để đặt ra các yêu cầu cho hệ thống.
