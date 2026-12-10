@@ -7,7 +7,7 @@ Cập nhật: 2026-12-10 (cuối phiên làm chương 2 đến 5, kết chương
 ## 1. Hiện trạng
 
 - **Biên dịch:** `pdflatex main`, `biber main`, `pdflatex main` hai lần (bìa vẽ bằng `tikz` `remember picture` cần hai lượt). Thiếu `biber` thì trích dẫn hiện tên khóa thay vì `[n]`.
-- **Kích thước:** 85 trang vật lý, 75 trang nội dung (footer `x/75` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
+- **Kích thước:** 86 trang vật lý, 76 trang nội dung (footer `x/76` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
 - **Mẫu đối chiếu:** `examples/2212243_2212432_DACN_251.pdf` (75 trang, 66 trang nội dung; thư mục `examples/` chưa theo dõi bởi git). Template khoa: `template/`.
 - **Tài liệu tham khảo:** `references.bib` 32 mục. Tám mục của mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) ghi `[CHƯA KIỂM TRA]`; `iso12113` mới đối chiếu qua tìm kiếm.
 
@@ -21,7 +21,7 @@ Cập nhật: 2026-12-10 (cuối phiên làm chương 2 đến 5, kết chương
 | Chương 2 | Unity, Unreal, Blender, glTF Sample Viewer, ba hướng tiếp cận; hàng "Định dạng mô hình mở được" viết từ hiểu biết chung, chưa đối chiếu tài liệu; lý do chọn hướng cần nhóm xác nhận. Chưa có ảnh giao diện. Kết chương đã viết lại |
 | Chương 3 | Khớp mã nguồn; mục 3.10 so sánh 8 định dạng (`sec:dinhdang`, `tab:dinhdang`) |
 | Chương 4 | Mở rộng ngày 10/12/2026: ràng buộc, FR1 đến FR13, NFR1 đến NFR8, bảy ca sử dụng UC1 đến UC7 có luồng thay thế (bảng `tab:truyvet` nối FR với UC), sơ đồ ca sử dụng hai tác nhân. Chi tiết (phím, trường Inspector, thông báo trạng thái) lấy từ mã `Editor/`; chi tiết pan bằng Shift + chuột giữa lấy từ mô tả cũ, chưa đối chiếu `EditorCameraScript`. NFR5 chờ ngưỡng hiệu năng. Bảng FR dùng `xltabular` (đã thêm vào `main.tex`) |
-| Chương 5 | Thiết kế giải pháp: 3 tầng, D1-D8 (viết thành đoạn liền, không dùng khuôn nhãn), dữ liệu trung gian (`tab:imported`), quy trình vẽ một khung hình (`fig:khunghinh`), 5 sequence diagram (`fig:sequence`, `fig:seqimport`, `fig:seqpick`, `fig:seqpreset`, `fig:seqreparent`), 3 sơ đồ thành phần (`fig:component` ba tầng, `fig:componenteditor`, `fig:componentcore`; ba hình này được phép lấn lề tối đa 10% bề rộng trang mỗi lề, hiện lấn 17 mm trái và 13 mm phải bằng `\hspace*{-17mm}\resizebox{190mm}`), bảng trách nhiệm thành phần Editor và Core, bảng giao diện chính, xử lý lỗi, truy vết yêu cầu sang thiết kế, bố cục giao diện. Đặc tả use-case ở chương 4. Các sơ đồ mới đối chiếu từ cấu trúc thư mục và mã (`RendererSystem::OnUpdate`, `EditorApplication`, `HierarchyPanel`) nhưng chưa đối chiếu từng mũi tên. Còn 1 `\TODO` (lý do D1-D8 do người soạn suy ra, cần nhóm sửa) và 1 `\hinhcho` (`fig:editor`) |
+| Chương 5 | Thiết kế giải pháp: 3 tầng, D1-D8 (viết thành đoạn liền, không dùng khuôn nhãn), dữ liệu trung gian (`tab:imported`), quy trình vẽ một khung hình (`fig:khunghinh`), 5 sequence diagram (`fig:sequence`, `fig:seqimport`, `fig:seqpick`, `fig:seqpreset`, `fig:seqreparent`), 3 sơ đồ thành phần (`fig:component` ba tầng, `fig:componenteditor`, `fig:componentcore`; ba hình này được phép lấn lề tối đa 10% bề rộng trang mỗi lề, hiện lấn 17 mm trái và 13 mm phải bằng `\hspace*{-17mm}\resizebox{190mm}`), bảng trách nhiệm thành phần Editor và Core, bảng giao diện chính, xử lý lỗi, truy vết yêu cầu sang thiết kế, bố cục giao diện. Đặc tả use-case ở chương 4. Các sơ đồ mới đối chiếu từ cấu trúc thư mục và mã (`RendererSystem::OnUpdate`, `EditorApplication`, `HierarchyPanel`) nhưng chưa đối chiếu từng mũi tên. Còn 1 `\TODO` (lý do D1-D8 do người soạn suy ra, cần nhóm sửa). Hình `fig:editor` (Editor lúc mới mở, cảnh trống) đã có ảnh thật, `figures/chuong05/editor-trong.png` |
 | Chương 6 | Cấu hình máy và OpenGL (xem dưới), bảng nhập thử 10 tệp (`tab:kiemchung`) và Hình 14 (`fig:dinhdang`). Chưa có số đo hiệu năng |
 | Chương 7 | Mục 7.1 đối chiếu nhiệm vụ của đề (`tab:nhiemvu`); kế hoạch 15 tuần cho đồ án tốt nghiệp (`tab:kehoach`, Gantt `fig:gantt`). Thứ tự ưu tiên do người soạn đề xuất, chưa được nhóm và GVHD xác nhận |
 
@@ -37,7 +37,7 @@ Test `ModelImportFormats` trong `tests/test_editor.cpp` nhập từng tệp tron
 
 ### Còn phải điền
 
-Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhcho` rỗng (đếm bằng grep ngày 10/12/2026).
+Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 23 chỗ `\TODO` và 2 khung `\hinhcho` rỗng (`fig:alpha`, `fig:gizmo`, đều ở chương 6; đếm bằng grep ngày 10/12/2026 sau khi thêm ảnh Editor và Fox).
 
 | Tệp | `\TODO` | `\hinhcho` |
 |---|---|---|
@@ -46,26 +46,26 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhch
 | `front/tomtat.tex` | 1 | 0 |
 | `chapters/02-he-thong-lien-quan.tex` | 1 | 0 |
 | `chapters/04-phan-tich-yeu-cau.tex` | 1 | 0 |
-| `chapters/05-thiet-ke-giai-phap.tex` | 1 | 1 |
-| `chapters/06-hien-thuc-kiem-thu.tex` | 2 | 3 |
+| `chapters/05-thiet-ke-giai-phap.tex` | 1 | 0 |
+| `chapters/06-hien-thuc-kiem-thu.tex` | 2 | 2 |
 | `chapters/07-tong-ket-ke-hoach.tex` | 11 | 0 |
-| `chapters/phuluc.tex` | 1 | 0 |
+| `chapters/phuluc.tex` | 0 | 0 |
 
 ## 2. Việc cần nhóm hoặc GVHD
 
 - **Phân công và tỉ lệ đóng góp (làm sau cùng, quyết định ngày 10/12/2026):** `front/phancong.tex` (đầu việc, tỉ lệ, ngày ký) và cột nhân sự ở chương 7. Để nguyên `\TODO` đến lúc đó.
 - **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7), lý do thật của D1-D8 (chương 5, hiện soạn từ mã nguồn và git), lý do tháng 10 chỉ có 6 commit (chương 7).
 - **Số đo:** FPS, thời gian nạp model (chương 6); từ đó đặt ngưỡng NFR5 (chương 4) và thêm kết quả vào tóm tắt.
-- **Ảnh chụp Editor:** Hierarchy, Inspector, gizmo, alpha, shadow, model nhập, để thay 4 `\hinhcho`.
+- **Ảnh chụp Editor:** còn thiếu gizmo cùng hộp bao (`fig:gizmo`) và so sánh alpha Opaque/Mask/Blend (`fig:alpha`) để thay 2 `\hinhcho` ở chương 6. Đã có ảnh Editor trống (`fig:editor`), Fox đã nhập (`fig:import`) và Editor có model (phụ lục B, `fig:editormodel`).
 - **Xác nhận với GVHD:** khoa có yêu cầu khai báo việc dùng công cụ AI không (nếu có, viết ở `front/loicamdoan.tex`); tên đề tài và mã lớp/nhóm; kiểu tiêu đề chương (bài mẫu: chữ thường căn trái; khung hiện tại: IN HOA căn giữa); có giữ mục "Bố cục báo cáo" và trang "Bảng phân công" không (bài mẫu không có trang này); có cần dòng HỘI ĐỒNG, GVPB trên bìa không.
 
 ## 3. Việc cần làm, theo thứ tự đề nghị
 
 Phân công và tỉ lệ đóng góp để sau cùng (mục 11); các bước còn lại làm trước.
 
-1. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
+1. Chụp ảnh Editor cho hai `\hinhcho` còn lại (gizmo và hộp bao, so sánh alpha). Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
 2. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu từng mũi tên của các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
-3. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model `TestCharacter.glb`, `Fox.gltf` (dạng `.gltf`) và chó sói FBX; mở trong Editor xem hiển thị chỉ còn cần với `TestCharacter.glb` (`Fox.gltf` đã mở trong Editor ngày 10/12/2026: đúng texture, thanh trạng thái khớp số đếm của test; chó sói FBX nhóm đã xem được); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp Assimp và chó sói FBX.
+3. Chương 6: bảng `tab:kiemchung` đã có `Fox.gltf` (11 tệp) và phần hiển thị đã ghi `TestCharacter.glb`, `Fox.gltf` (mở trong Editor ngày 10/12/2026); chó sói FBX chưa có trong bảng (nhóm đã xem được trong Editor); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp Assimp và chó sói FBX.
 4. Chương 2 (còn mỏng so với bài mẫu, khoảng 58% số từ; bài mẫu có thêm bảng so sánh tính năng và khảo sát có số liệu): đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
 5. Chương 3 (khoảng 60% số từ của bài mẫu): trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
 6. Chương 7: điền rủi ro, lời của nhóm, các `\TODO` không thuộc phân công; xác nhận kế hoạch 15 tuần (cột nhân sự để mục 11).

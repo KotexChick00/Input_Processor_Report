@@ -649,7 +649,14 @@ Cửa sổ Editor dùng wxWidgets với bố cục wxAUI. Hình \ref{fig:bocuc} 
     \item \textbf{Viewport.} Phím W/E/R chọn Move/Rotate/Scale, F căn camera vào node đang chọn, Esc bỏ chọn. Giữ chuột phải để bay (WASD, Q/E lên xuống, lăn chuột đổi tốc độ, Shift nhanh gấp ba); giữ chuột giữa để xoay quanh điểm nhìn, thêm Shift để dịch ngang; lăn chuột để thu phóng.
 \end{itemize}
 
-\hinhcho{Giao diện Editor}{fig:editor}{Ảnh chụp Editor thật: Hierarchy bên trái, Inspector và Lighting bên phải, viewport ở giữa}
+Hình \ref{fig:editor} là Editor lúc mới mở, cảnh còn trống: Hierarchy bên trái, viewport ở giữa (lưới và ba trục), Inspector và Lighting bên phải, thanh trạng thái ghi tóm tắt phím và chuột.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong05/editor-trong.png}
+    \caption{Giao diện Editor lúc mới mở, cảnh trống (nguồn: ảnh chụp của nhóm)}
+    \label{fig:editor}
+\end{figure}
 
 \subsection{Kết chương}
 Chương này chọn kiến trúc ba tầng một chiều \code{Core} $\leftarrow$ \code{Domain} $\leftarrow$ \code{Editor} và ghi lại tám quyết định thiết kế. Bốn quyết định có cái giá rõ nhất: hai cấu trúc song song (cây \code{Node} và kho component) ở D1, chỉ có bản cài đặt wxWidgets ở D2, hiển thị Phong chưa có PBR ở D4, và chọn bằng hộp bao thô ở D5. Các sơ đồ thành phần, tám giao diện chính, bốn luồng xử lý và bảng xử lý lỗi cho thấy mỗi thao tác của người dùng đi qua những lớp nào và hỏng ở đâu thì hệ thống phản ứng ra sao.

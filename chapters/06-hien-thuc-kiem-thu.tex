@@ -53,11 +53,18 @@ Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không c
 
 \subsection{Kết quả hiện thực}
 \subsubsection{Nhập mô hình}
-Mở mô hình bằng Ctrl+O hoặc kéo thả tệp vào cửa sổ (tám định dạng: glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY). Cây node dựng từ tệp xuất hiện trong Hierarchy, texture được nạp qua \code{TextureLibrary}. \hinhcho{Mô hình được nhập và hiển thị}{fig:import}{Ảnh chụp một model glTF sau khi mở}
+Mở mô hình bằng Ctrl+O hoặc kéo thả tệp vào cửa sổ (tám định dạng: glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY). Cây node dựng từ tệp xuất hiện trong Hierarchy, texture được nạp qua \code{TextureLibrary}. Hình \ref{fig:import} là model \code{Fox.gltf} sau khi mở: cây node (27 node) hiện trong Hierarchy, thanh trạng thái báo số node, mesh, đỉnh, tam giác, và texture được áp đúng.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong06/gltf-fox.png}
+    \caption{Model glTF sau khi mở trong Editor (nguồn: ảnh chụp của nhóm)}
+    \label{fig:import}
+\end{figure}
 
 \subsubsection{Kiểm chứng theo định dạng}
 \label{sec:kiemchungdinhdang}
-Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 10 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công tám tệp ngoài repo trong Editor để xem hiển thị (đoạn dưới bảng); hai tệp trong repo (\code{Cube.fbx}, \code{TestCharacter.glb}) chưa được mở lại trong lần này. Tệp ngoài repo lấy từ thư mục \code{test/models} của Assimp; giấy phép từng tệp chưa kiểm.
+Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 11 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công tám tệp ngoài repo và hai tệp glTF trong repo (\code{TestCharacter.glb}, \code{Fox.gltf}) trong Editor để xem hiển thị (đoạn dưới bảng); \code{Cube.fbx} chưa được mở lại trong lần này. Tệp ngoài repo lấy từ thư mục \code{test/models} của Assimp; giấy phép từng tệp chưa kiểm. Model \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
 
 \begin{table}[H]
     \centering
@@ -68,6 +75,8 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
         \textbf{Định dạng} & \textbf{Tệp (đặc điểm)} & \textbf{Node} & \textbf{Mesh} & \textbf{Đỉnh} & \textbf{Tam giác} \\
         \hline
         glTF/GLB & \code{TestCharacter.glb} (nhân vật nhiều phần) & 18 & 15 & 384 & 192 \\
+        \hline
+        glTF & \code{Fox.gltf} (con cáo, một mesh có xương và texture) & 27 & 1 & 1728 & 576 \\
         \hline
         FBX & \code{Cube.fbx} (hình lập phương, trong repo) & 2 & 1 & 24 & 12 \\
         \hline
@@ -96,6 +105,8 @@ Con nhện có ba bản (FBX, OBJ, STL) cùng 4104 đỉnh và 1368 tam giác; F
 
 Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
 \begin{itemize}
+    \item \code{Fox.gltf}: hiện đúng hình con cáo với màu cam nâu lấy từ texture; cây node gồm chuỗi xương (\code{root}, \code{\_rootJoint}, \code{b\_Hip\_01}, \ldots) và node mesh \code{fox}. Editor chưa phát animation nên cáo đứng ở tư thế gốc.
+    \item \code{TestCharacter.glb}: hiện nhân vật dạng khối với texture ca-rô trên áo, đứng trên mặt phẳng và đổ bóng khi có đèn hướng.
     \item \code{spider.obj}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng); đây là kết quả tốt nhất trong các tệp thử.
     \item \code{cubes_with_mirroring_and_pivot.fbx}: hiện ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; cây \code{Node} giữ chuỗi node pivot do Assimp tách ra (các node có hậu tố Translation, Rotation, ...).
     \item \code{spider.fbx}: đúng hình nhưng màu xám, không có texture, vì ảnh \code{SpiderTex.jpg} không nằm cạnh tệp (nhóm để ảnh ở thư mục khác); cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
@@ -208,7 +219,7 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
         \hline
     \end{tabularx}
     \caption{Đối chiếu yêu cầu với kiểm chứng}
-    \label{tab:truyvet}
+    \label{tab:truyvetkiemchung}
 \end{table}
 
 \subsection{Khó khăn và cách xử lý}
