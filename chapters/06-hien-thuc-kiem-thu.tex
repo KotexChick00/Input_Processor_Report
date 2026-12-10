@@ -55,6 +55,59 @@ Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không c
 \subsubsection{Nhập mô hình}
 Mở mô hình bằng Ctrl+O hoặc kéo thả tệp vào cửa sổ (tám định dạng: glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY). Cây node dựng từ tệp xuất hiện trong Hierarchy, texture được nạp qua \code{TextureLibrary}. \hinhcho{Mô hình được nhập và hiển thị}{fig:import}{Ảnh chụp một model glTF sau khi mở}
 
+\subsubsection{Kiểm chứng theo định dạng}
+\label{sec:kiemchungdinhdang}
+Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 10 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công tám tệp ngoài repo trong Editor để xem hiển thị (đoạn dưới bảng); hai tệp trong repo (\code{Cube.fbx}, \code{TestCharacter.glb}) chưa được mở lại trong lần này. Tệp ngoài repo lấy từ thư mục \code{test/models} của Assimp; giấy phép từng tệp chưa kiểm.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \footnotesize
+    \begin{tabularx}{\textwidth}{|c|Y|c|c|c|c|}
+        \hline
+        \textbf{Định dạng} & \textbf{Tệp (đặc điểm)} & \textbf{Node} & \textbf{Mesh} & \textbf{Đỉnh} & \textbf{Tam giác} \\
+        \hline
+        glTF/GLB & \code{TestCharacter.glb} (nhân vật nhiều phần) & 18 & 15 & 384 & 192 \\
+        \hline
+        FBX & \code{Cube.fbx} (hình lập phương, trong repo) & 2 & 1 & 24 & 12 \\
+        \hline
+        FBX & \code{cubes_with_mirroring_and_pivot.fbx} (ASCII, pivot và đối xứng, 88 KB) & 12 & 4 & 840 & 420 \\
+        \hline
+        FBX & \code{spider.fbx} (nhị phân, vật liệu, 123 KB) & 22 & 19 & 4104 & 1368 \\
+        \hline
+        OBJ & \code{spider.obj} (cùng model, kèm \code{.mtl}) & 20 & 19 & 4104 & 1368 \\
+        \hline
+        DAE & \code{cube_with_2UVs.DAE} (hai bộ UV) & 3 & 1 & 36 & 12 \\
+        \hline
+        3DS & \code{fels.3ds} & 2 & 1 & 2304 & 768 \\
+        \hline
+        3DS & \code{cube_with_diffuse_texture.3DS} & 2 & 1 & 36 & 12 \\
+        \hline
+        STL & \code{Spider\_binary.stl} (chỉ hình học) & 2 & 1 & 4104 & 1368 \\
+        \hline
+        PLY & \code{cube\_uv.ply} (ASCII, có UV) & 1 & 1 & 24 & 12 \\
+        \hline
+    \end{tabularx}
+    \caption{Kết quả nhập thử theo định dạng}
+    \label{tab:kiemchung}
+\end{table}
+
+Con nhện có ba bản (FBX, OBJ, STL) cùng 4104 đỉnh và 1368 tam giác; FBX và OBJ đều có 19 mesh, STL có một mesh vì không lưu vật liệu. Hình học nhất quán giữa ba định dạng; số node chênh nhau (22, 20 và 2) vì mỗi định dạng lưu cây khác nhau.
+
+Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
+\begin{itemize}
+    \item \code{spider.obj}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng); đây là kết quả tốt nhất trong các tệp thử.
+    \item \code{cubes_with_mirroring_and_pivot.fbx}: hiện ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; cây \code{Node} giữ chuỗi node pivot do Assimp tách ra (các node có hậu tố Translation, Rotation, ...).
+    \item \code{spider.fbx}: đúng hình nhưng màu xám, không có texture, vì ảnh \code{SpiderTex.jpg} không nằm cạnh tệp (nhóm để ảnh ở thư mục khác); cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
+    \item \code{Spider\_binary.stl}: hiện được nhưng rất tối, gần đen, vì STL không có vật liệu; chân nhện hướng lên trên vì STL không quy định trục đứng.
+    \item \code{cube_with_2UVs.DAE}: hiện khối tím đậm theo màu vật liệu; node gốc mang xoay $-90^{\circ}$ quanh X và co giãn $0{,}025$ lấy từ đơn vị và trục của tệp.
+    \item \code{fels.3ds}: hiện khối đá xám, bóng mượt, hộp bao chọn lớn hơn vật thể.
+    \item \code{cube_with_diffuse_texture.3DS}: hiện khối xám, không có texture vì nhóm chưa tải tệp ảnh đi kèm.
+    \item \code{cube_uv.ply}: hiện khối lập phương xám, không texture (tệp có UV nhưng không kèm ảnh).
+\end{itemize}
+
+Nhóm đã thử thêm \code{animation\_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
+
 \subsubsection{Chiếu sáng và trong suốt}
 Ba loại đèn và ba chế độ alpha. \hinhcho{So sánh Opaque / Mask / Blend}{fig:alpha}{Ảnh chụp cùng một vật thể ở ba chế độ alpha}
 
