@@ -1,6 +1,34 @@
 \section{TỔNG KẾT VÀ KẾ HOẠCH TIẾP THEO}
 \label{ch:tongket}
 
+\subsection{Đối chiếu với nhiệm vụ của đề tài}
+\label{sec:nhiemvu}
+Đề tài do giảng viên hướng dẫn đề xuất chia làm hai giai đoạn: đồ án chuyên ngành (báo cáo này) và đồ án tốt nghiệp. Mô tả đề tài yêu cầu nghiên cứu và xây dựng chương trình đọc, xử lý, hiển thị các dạng file mô hình 3D; tìm hiểu cấu trúc dữ liệu của file (hình học, vật liệu, tọa độ texture, ánh sáng); áp dụng biến đổi ma trận, phép chiếu, xử lý lưới đa giác và hiển thị bằng GPU. Bảng \ref{tab:nhiemvu} đối chiếu năm nhiệm vụ của giai đoạn đồ án chuyên ngành.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|Y|c|Y|}
+        \hline
+        \textbf{Nhiệm vụ của đề} & \textbf{Nơi trình bày} & \textbf{Tình trạng} \\
+        \hline
+        Tìm hiểu định dạng các dạng file mô hình & Mục \ref{sec:dinhdang} & Đã so sánh tám định dạng; còn thiếu kết quả mở thử từng định dạng ở chương \ref{ch:hienthuc} \\
+        \hline
+        Tìm hiểu kỹ thuật đồ họa xử lý và hiển thị mô hình & Chương \ref{ch:cosolythuyet} & Đủ: ma trận, phép chiếu, Phong, bóng đổ, alpha, tọa độ texture, camera \\
+        \hline
+        Tìm hiểu thư viện OpenGL & Chương \ref{ch:cosolythuyet} & Có, ở mức ngắn \\
+        \hline
+        Viết chương trình demo & Chương \ref{ch:thietke}, \ref{ch:hienthuc} & Có: engine và Editor mở được tám định dạng, có bốn bộ kiểm thử \\
+        \hline
+        Viết báo cáo đồ án chuyên ngành & Toàn bộ & Còn các mục đánh dấu \code{CẦN} \\
+        \hline
+    \end{tabularx}
+    \caption{Đối chiếu với nhiệm vụ giai đoạn đồ án chuyên ngành}
+    \label{tab:nhiemvu}
+\end{table}
+
+Giai đoạn đồ án tốt nghiệp gồm hai nhiệm vụ: hoàn thiện chương trình hiển thị các dạng file mô hình và viết báo cáo tốt nghiệp. Phần chương trình đã có nền từ giai đoạn này, nên kế hoạch ở mục \ref{sec:kehoach} tập trung vào kiểm chứng từng định dạng, nâng chất lượng hiển thị và hoàn thiện báo cáo.
+
 \subsection{Đối chiếu kết quả với mục tiêu}
 \begin{table}[H]
     \centering
@@ -66,8 +94,9 @@ Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhán
 
 \TODO{giải thích vì sao tháng 10 chỉ có 6 commit (lịch thi, nghỉ, hay làm ngoài nhánh này); thêm mốc theo tuần nếu GVHD yêu cầu}
 
-\subsection{Kế hoạch giai đoạn tiếp theo}
-Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên. \TODO{cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
+\subsection{Kế hoạch giai đoạn đồ án tốt nghiệp}
+\label{sec:kehoach}
+Kế hoạch dưới đây dài 15 tuần. Hai tuần đầu kiểm chứng việc đọc từng định dạng mà đề tài yêu cầu; các tuần sau xử lý các giới hạn ở trên, ưu tiên theo mức ảnh hưởng đến hiển thị đúng của model; hai tuần cuối viết báo cáo tốt nghiệp. \TODO{cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
 
 \begin{table}[H]
     \centering
@@ -77,17 +106,19 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
         \hline
         \textbf{Tuần} & \textbf{Công việc} & \textbf{Chi tiết} & \textbf{Nhân sự} & \textbf{Kết quả cần có} \\
         \hline
-        1--2 & Normal map và emissive map trong shader & Đọc texture normal và emissive trong importer; thêm sampler và uniform trong shader Phong; tính không gian tiếp tuyến & \TODO{tên} & Model mẫu hiển thị chi tiết bề mặt \\
+        1--2 & Kiểm chứng các định dạng & Mở một tệp mẫu thật cho mỗi định dạng trong tám định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY); ghi mở được hay không, vật liệu, texture, lỗi; sửa lỗi nhập gặp phải & \TODO{tên} & Bảng kiểm chứng theo định dạng \\
         \hline
-        3--6 & Chuyển sang PBR metallic/roughness & Thêm shader PBR, đọc tham số vật liệu glTF, giữ Phong làm lựa chọn song song & \TODO{tên} & Model glTF hiển thị gần với bản gốc \\
+        3--4 & Normal map và emissive map trong shader & Đọc texture normal và emissive trong importer; thêm sampler và uniform trong shader Phong; tính không gian tiếp tuyến & \TODO{tên} & Model mẫu hiển thị chi tiết bề mặt \\
         \hline
-        7--10 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system hoạt ảnh vào \code{SystemManager}, skinning ở vertex shader & \TODO{tên} & Phát được một clip skeletal \\
+        5--7 & Chuyển sang PBR metallic/roughness & Thêm shader PBR, đọc tham số vật liệu glTF, giữ Phong làm lựa chọn song song & \TODO{tên} & Model glTF hiển thị gần với bản gốc \\
         \hline
-        11--12 & Chọn vật thể bằng tam giác hoặc ID & Giao tia--tam giác trên các node đã lọc bằng AABB, hoặc vẽ ID ra framebuffer & \TODO{tên} & Giảm chọn nhầm \\
+        8--9 & Chọn vật thể bằng tam giác hoặc ID & Giao tia--tam giác trên các node đã lọc bằng AABB, hoặc vẽ ID ra framebuffer & \TODO{tên} & Giảm chọn nhầm \\
+        \hline
+        10--12 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system hoạt ảnh vào \code{SystemManager}, skinning ở vertex shader & \TODO{tên} & Phát được một clip skeletal \\
         \hline
         13 & Đóng gói Release và CI & Thêm preset Release; CI dựng và chạy ba bộ test không cần GPU & \TODO{tên} & Bản build tự động \\
         \hline
-        14--15 & Kiểm thử, hoàn thiện báo cáo & Chạy và ghi lại kết quả mọi bộ test, đo hiệu năng, bổ sung ảnh chụp & \TODO{tên} & Bộ test đầy đủ, báo cáo cuối \\
+        14--15 & Kiểm thử, báo cáo tốt nghiệp & Chạy và ghi lại kết quả mọi bộ test, đo hiệu năng, bổ sung ảnh chụp, viết báo cáo tốt nghiệp & \TODO{tên} & Bộ test đầy đủ, báo cáo cuối \\
         \hline
     \end{tabularx}
     \caption{Kế hoạch 15 tuần}
@@ -99,12 +130,13 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
     \begin{tikzpicture}[x=0.55cm, y=0.7cm, font=\small]
         \foreach \i in {1,...,15} { \node at (\i-0.5,0.6) {\i}; }
         \draw[gray!50] (0,0.3) -- (15,0.3);
-        \fill[blue!50] (0,-0.3) rectangle (2,0.1);   \node[left] at (0,-0.1) {Normal/emissive};
-        \fill[blue!50] (2,-1.1) rectangle (6,-0.7);  \node[left] at (0,-0.9) {PBR};
-        \fill[blue!50] (6,-1.9) rectangle (10,-1.5); \node[left] at (0,-1.7) {Animation};
-        \fill[blue!50] (10,-2.7) rectangle (12,-2.3);\node[left] at (0,-2.5) {Picking};
-        \fill[blue!50] (12,-3.5) rectangle (13,-3.1);\node[left] at (0,-3.3) {Release/CI};
-        \fill[blue!50] (13,-4.3) rectangle (15,-3.9);\node[left] at (0,-4.1) {Hoàn thiện};
+        \fill[blue!50] (0,-0.3) rectangle (2,0.1);   \node[left] at (0,-0.1) {Kiểm chứng định dạng};
+        \fill[blue!50] (2,-1.1) rectangle (4,-0.7);  \node[left] at (0,-0.9) {Normal/emissive};
+        \fill[blue!50] (4,-1.9) rectangle (7,-1.5);  \node[left] at (0,-1.7) {PBR};
+        \fill[blue!50] (7,-2.7) rectangle (9,-2.3);  \node[left] at (0,-2.5) {Picking};
+        \fill[blue!50] (9,-3.5) rectangle (12,-3.1); \node[left] at (0,-3.3) {Animation};
+        \fill[blue!50] (12,-4.3) rectangle (13,-3.9);\node[left] at (0,-4.1) {Release/CI};
+        \fill[blue!50] (13,-5.1) rectangle (15,-4.7);\node[left] at (0,-4.9) {Báo cáo tốt nghiệp};
     \end{tikzpicture}
     \caption{Biểu đồ Gantt của kế hoạch 15 tuần}
     \label{fig:gantt}
@@ -136,4 +168,4 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
 Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); số đo hiệu năng (NFR5) chưa được ghi lại. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
 
 \subsection{Kết chương}
-Chương này đối chiếu kết quả của trình xem mô hình với sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}, nêu các giới hạn, tóm tắt quá trình thực hiện và đề xuất kế hoạch 15 tuần cho giai đoạn tiếp theo.
+Chương này đối chiếu kết quả với năm nhiệm vụ của đề tài và sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}, nêu các giới hạn, tóm tắt quá trình thực hiện và đề xuất kế hoạch 15 tuần cho giai đoạn đồ án tốt nghiệp.
