@@ -630,7 +630,7 @@ Cửa sổ Editor dùng wxWidgets với bố cục wxAUI. Hình \ref{fig:bocuc} 
     \begin{tikzpicture}[font=\scriptsize]
         \draw[thick] (0,0) rectangle (13,7.2);
         \draw[fill=gray!15] (0,6.6) rectangle (13,7.2) node[midway] {Menu: File, Edit, Create, Tools, View};
-        \draw[fill=gray!8] (0,6.0) rectangle (13,6.6) node[midway] {Thanh công cụ: Move (W), Rotate (E), Scale (R)};
+        \draw[fill=gray!8] (0,6.0) rectangle (13,6.6) node[midway] {Thanh công cụ: Move (Ctrl+W), Rotate (Ctrl+E), Scale (Ctrl+R)};
         \draw[fill=blue!6] (0,0.6) rectangle (3,6.0) node[midway, align=center] {Hierarchy\\cây \code{Node}};
         \draw[fill=white] (3,0.6) rectangle (9,6.0) node[midway, align=center] {Viewport\\cảnh 3D, lưới, gizmo};
         \draw[fill=green!6] (9,3.3) rectangle (13,6.0) node[midway, align=center] {Inspector\\thuộc tính component};
@@ -642,11 +642,11 @@ Cửa sổ Editor dùng wxWidgets với bố cục wxAUI. Hình \ref{fig:bocuc} 
 \end{figure}
 
 \begin{itemize}
-    \item \textbf{Menu.} \textit{File}: New Scene (Ctrl+N), Open Model (Ctrl+O), Exit. \textit{Edit}: Rename, Delete (Del). \textit{Create}: các node mẫu (Empty, Cube, Plane, Sphere, Cylinder, đèn hướng, đèn điểm, đèn rọi, Camera). \textit{Tools}: chọn Move, Rotate hoặc Scale. \textit{View}: Focus Selected (F), Reset Camera, bật tắt lưới và bảng Lighting.
+    \item \textbf{Menu.} \textit{File}: New Scene (Ctrl+N), Open Model (Ctrl+O), Exit. \textit{Edit}: Rename, Delete (Del). \textit{Create}: các node mẫu (Empty, Cube, Plane, Sphere, Cylinder, đèn hướng, đèn điểm, đèn rọi, Camera). \textit{Tools}: chọn Move, Rotate hoặc Scale. \textit{View}: Focus Selected (Ctrl+F), Reset Camera, bật tắt lưới và bảng Lighting.
     \item \textbf{Hierarchy.} Hiện cây \code{Node}, cho đổi tên, xóa và kéo thả để đổi node cha.
     \item \textbf{Inspector.} Hiện các component của node đang chọn dưới dạng bảng thuộc tính (Transform, Mesh, vật liệu, đèn, camera, skybox, cấu hình vẽ). Mỗi loại component có một bộ kiểm tra riêng (\code{IComponentInspector}).
     \item \textbf{Lighting.} Chỉnh ánh sáng môi trường và cài đặt bóng đổ của cả cảnh, không thuộc riêng node nào.
-    \item \textbf{Viewport.} Phím W/E/R chọn Move/Rotate/Scale, F căn camera vào node đang chọn, Esc bỏ chọn. Giữ chuột phải để bay (WASD, Q/E lên xuống, lăn chuột đổi tốc độ, Shift nhanh gấp ba); giữ chuột giữa để xoay quanh điểm nhìn, thêm Shift để dịch ngang; lăn chuột để thu phóng.
+    \item \textbf{Viewport.} Phím Ctrl+W/E/R chọn Move/Rotate/Scale, Ctrl+F căn camera vào node đang chọn, Esc bỏ chọn. Giữ chuột phải để bay (WASD, Q/E lên xuống, lăn chuột đổi tốc độ, Shift nhanh gấp ba); giữ chuột giữa để xoay quanh điểm nhìn, thêm Shift để dịch ngang; lăn chuột để thu phóng.
 \end{itemize}
 
 Hình \ref{fig:editor} là Editor lúc mới mở, cảnh còn trống: Hierarchy bên trái, viewport ở giữa (lưới và ba trục), Inspector và Lighting bên phải, thanh trạng thái ghi tóm tắt phím và chuột.
