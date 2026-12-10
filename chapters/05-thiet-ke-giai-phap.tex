@@ -1,8 +1,6 @@
 \section{THIẾT KẾ GIẢI PHÁP}
 \label{ch:thietke}
 
-\TODO{lý do chọn của D1--D8 soạn từ mã nguồn và lịch sử git; cả nhóm đọc lại và sửa theo lý do thực tế; đối chiếu các sơ đồ với mã nguồn}
-
 \subsection{Kiến trúc tổng thể}
 Trình xem mô hình được xây trên một engine nhỏ kèm Editor, và hệ thống chia ba tầng với quy tắc phụ thuộc một chiều: tầng trên được dùng tầng dưới, không ngược lại (hình \ref{fig:tang}).
 
@@ -661,4 +659,4 @@ Hình \ref{fig:editor} là Editor lúc mới mở, cảnh còn trống: Hierarch
 \subsection{Kết chương}
 Chương này chọn kiến trúc ba tầng một chiều \code{Core} $\leftarrow$ \code{Domain} $\leftarrow$ \code{Editor} và ghi lại tám quyết định thiết kế. Bốn quyết định có cái giá rõ nhất: hai cấu trúc song song (cây \code{Node} và kho component) ở D1, chỉ có bản cài đặt wxWidgets ở D2, hiển thị Phong chưa có PBR ở D4, và chọn bằng hộp bao thô ở D5. Các sơ đồ thành phần, tám giao diện chính, bốn luồng xử lý và bảng xử lý lỗi cho thấy mỗi thao tác của người dùng đi qua những lớp nào và hỏng ở đâu thì hệ thống phản ứng ra sao.
 
-Thiết kế được truy vết ngược về yêu cầu qua bảng \ref{tab:truyvetthietke}. Lý do chọn của từng quyết định còn cần nhóm xác nhận, và các sơ đồ còn cần đối chiếu lại với mã nguồn trước khi nộp (các chỗ đánh dấu ở trên). Chương \ref{ch:hienthuc} trình bày cách hiện thực và kiểm thử các thiết kế này.
+Thiết kế được truy vết ngược về yêu cầu qua bảng \ref{tab:truyvetthietke}. Chương \ref{ch:hienthuc} trình bày cách hiện thực và kiểm thử các thiết kế này.
