@@ -21,7 +21,7 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 | Chương 2 | Unity, Unreal, Blender, glTF Sample Viewer; hàng "Định dạng mô hình mở được" viết từ hiểu biết chung, chưa đối chiếu tài liệu. Chưa có ảnh giao diện |
 | Chương 3 | Khớp mã nguồn; mục 3.10 so sánh 8 định dạng (`sec:dinhdang`, `tab:dinhdang`) |
 | Chương 4 | Có; NFR5 chờ ngưỡng hiệu năng |
-| Chương 5 | Thiết kế giải pháp (3 tầng, D1-D8); chưa có sequence diagram, component diagram, thiết kế giao diện |
+| Chương 5 | Thiết kế giải pháp (3 tầng, D1-D8), 3 sequence diagram (`fig:sequence`, `fig:seqimport`, `fig:seqpick`), sơ đồ thành phần (`fig:component`), bố cục giao diện (`fig:bocuc`) và mô tả menu, panel. Bảng đặc tả use-case UC1 đến UC3 nằm ở chương 4. Các sơ đồ chưa đối chiếu lại với mã nguồn. Còn 1 `\TODO` (lý do D1-D8) và 1 `\hinhcho` (`fig:editor`) |
 | Chương 6 | Cấu hình máy và OpenGL (xem dưới), bảng nhập thử 10 tệp (`tab:kiemchung`) và Hình 14 (`fig:dinhdang`). Chưa có số đo hiệu năng |
 | Chương 7 | Mục 7.1 đối chiếu nhiệm vụ của đề (`tab:nhiemvu`); kế hoạch 15 tuần cho đồ án tốt nghiệp (`tab:kehoach`, Gantt `fig:gantt`). Thứ tự ưu tiên do người soạn đề xuất, chưa được nhóm và GVHD xác nhận |
 
@@ -29,15 +29,15 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 
 **Cấu hình máy (chương 6).** Ryzen 7 6800H, 15,2 GB RAM, Windows 11 Pro 10.0.26300; GPU rời RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon. Editor chạy trên card AMD (đo bằng bộ đếm `GPU Engine`); cả hai card cho OpenGL 4.6 và Core 4.1 (chương trình thử riêng, không phải Editor). Chưa chạy Editor trên card rời.
 
-**Repo mã nguồn** (đã push lên `master`, đến commit `d25e47c`). `tests/assets` chia hai nhóm:
+**Repo mã nguồn** (đã push lên `master`, đến commit `508b1b4`; `508b1b4` chỉ nâng baseline vcpkg ở `vcpkg-configuration.json` lên `504152f`, mã của `d25e47c` không đổi). Baseline cũ `47b1d57` không dựng được nữa vì tarball của gói `kubazip` (Assimp dùng) đổi hash ở upstream; bản mới kéo Assimp lên 6.0.6 và stb lên 2026-08-02. Dựng phải dùng shell x64 (Developer PowerShell chạy `Launch-VsDevShell.ps1 -Arch amd64 -HostArch amd64`): shell x86 làm Assimp báo sai số bit và vcpkg không khớp cache. `C:\Strawberry\c\bin` đứng trước cmake của VS trong PATH nhưng không gây lỗi. `tests/assets` chia hai nhóm:
 - `models/<định dạng>/`: model mẫu để xem, mỗi định dạng một thư mục (`glb`, `gltf`, `fbx`, `obj`, `dae`, `3ds`, `stl`, `ply`, kèm texture). Gồm các tệp Assimp ở bảng `tab:kiemchung`, `TestCharacter.glb`, và model chó sói bản glTF, GLB, FBX (lấy từ `x64\wolf-test`, khoảng 13 MB; nhóm đã xem được trong Editor, không cần kiểm chứng thêm).
 - `features/`: tệp kiểm tính năng khác, không phải để xem model: `gltf/` và `glb/` (alpha, đèn, shear, texture, tệp lỗi), `textures/`, `skybox/`. URI ảnh trong glTF là `../textures/...`.
 
-Test `ModelImportFormats` trong `tests/test_editor.cpp` nhập từng tệp trong `models/` và kiểm số node, mesh, đỉnh, tam giác; `test_editor` đạt 13 test, 354 check, bốn bộ test đều đạt ngày 10/12/2026. Chó sói: glTF và GLB cùng 58 node, 6 mesh, 3158 đỉnh, 2876 tam giác; FBX 71 node, 5 mesh, 23552 đỉnh, 11776 tam giác. Thư mục `obj/` từng bị `.gitignore` (quy tắc `[Oo]bj/` và `*.obj`) bỏ sót, đã thêm ngoại lệ. Quy ước vị trí fixture nằm trong `CLAUDE.md` của repo đó. Giấy phép các tệp mẫu (Assimp, model chó sói) chưa kiểm.
+Test `ModelImportFormats` trong `tests/test_editor.cpp` nhập từng tệp trong `models/` và kiểm số node, mesh, đỉnh, tam giác; `test_editor` đạt 13 test, 354 check. Ngày 10/12/2026 dựng lại từ đầu tại `d25e47c` (xóa `build/vcpkg-debug`) và chạy `ctest --preset vcpkg-debug`: bốn bộ đạt 4/4 (core 0,18 s, engine_logic 0,36 s, wx_integration 0,85 s, editor 1,33 s; tổng 2,74 s); chương 6 đã ghi số liệu này và phiên bản thư viện mới. Chó sói: glTF và GLB cùng 58 node, 6 mesh, 3158 đỉnh, 2876 tam giác; FBX 71 node, 5 mesh, 23552 đỉnh, 11776 tam giác. Thư mục `obj/` từng bị `.gitignore` (quy tắc `[Oo]bj/` và `*.obj`) bỏ sót, đã thêm ngoại lệ. Quy ước vị trí fixture nằm trong `CLAUDE.md` của repo đó. Giấy phép các tệp mẫu (Assimp, model chó sói) chưa kiểm.
 
 ### Còn phải điền
 
-Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 25 chỗ `\TODO` và 4 khung `\hinhcho` rỗng (đếm bằng grep ngày 10/12/2026).
+Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhcho` rỗng (đếm bằng grep ngày 10/12/2026).
 
 | Tệp | `\TODO` | `\hinhcho` |
 |---|---|---|
@@ -47,7 +47,7 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 25 chỗ `\TODO` và 4 khung `\hinhch
 | `chapters/02-he-thong-lien-quan.tex` | 1 | 0 |
 | `chapters/04-phan-tich-yeu-cau.tex` | 1 | 0 |
 | `chapters/05-thiet-ke-giai-phap.tex` | 1 | 1 |
-| `chapters/06-hien-thuc-kiem-thu.tex` | 3 | 3 |
+| `chapters/06-hien-thuc-kiem-thu.tex` | 2 | 3 |
 | `chapters/07-tong-ket-ke-hoach.tex` | 11 | 0 |
 | `chapters/phuluc.tex` | 1 | 0 |
 
@@ -63,8 +63,8 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 25 chỗ `\TODO` và 4 khung `\hinhch
 
 1. Điền phân công và tỉ lệ đóng góp (`front/phancong.tex`, chương 7).
 2. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
-3. Chương 5: sequence diagram (mở model; chọn và kéo gizmo), component diagram, thiết kế giao diện, bảng đặc tả use-case.
-4. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model glTF, GLB (`TestCharacter.glb`) và chó sói (glTF, GLB, FBX) (bảng hiện chưa có glTF dạng `.gltf`); mở trong Editor xem hiển thị chỉ cần với `TestCharacter.glb` (model chó sói nhóm đã xem được, không cần kiểm chứng thêm); chép lệnh biên dịch từ README repo mã nguồn và chạy thử; đo hiệu năng; mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp mẫu.
+3. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
+4. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model glTF, GLB (`TestCharacter.glb`) và chó sói (glTF, GLB, FBX) (bảng hiện chưa có glTF dạng `.gltf`); mở trong Editor xem hiển thị chỉ cần với `TestCharacter.glb` (model chó sói nhóm đã xem được, không cần kiểm chứng thêm); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp mẫu.
 5. Chương 2: đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
 6. Chương 3: trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
 7. Chương 7: điền cột nhân sự, phân công, rủi ro; xác nhận kế hoạch 15 tuần.
@@ -100,5 +100,6 @@ Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng f
 ## 6. Chưa kiểm chứng
 
 - Chưa đọc nửa sau chương 5, 6, 7 và từng mục `references.bib` (ngoài ba mục của chương 1).
-- Chưa đối chiếu số liệu trong chương với repo mã nguồn (số test, số tài liệu `docs/`).
+- Chưa đối chiếu số liệu trong chương với repo mã nguồn (số test, số tài liệu `docs/`); riêng kết quả `ctest` và phiên bản thư viện ở chương 6 đã lấy từ lần dựng lại ngày 10/12/2026.
+- Phần "Cấu hình máy" ở chương 6 mới đọc lại ngày 10/12/2026; chưa chạy Editor trên card rời RTX 3050.
 - Chưa biết khoa có yêu cầu riêng cho HK261 ngoài template và bài mẫu.
