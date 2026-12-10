@@ -30,10 +30,10 @@ Cập nhật: 2026-12-10 (cuối phiên làm chương 2 đến 5, kết chương
 **Cấu hình máy (chương 6).** Ryzen 7 6800H, 15,2 GB RAM, Windows 11 Pro 10.0.26300; GPU rời RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon. Editor chạy trên card AMD (đo bằng bộ đếm `GPU Engine`); cả hai card cho OpenGL 4.6 và Core 4.1 (chương trình thử riêng, không phải Editor). Chưa chạy Editor trên card rời.
 
 **Repo mã nguồn** (đã push lên `master`, đến commit `508b1b4`; `508b1b4` chỉ nâng baseline vcpkg ở `vcpkg-configuration.json` lên `504152f`, mã của `d25e47c` không đổi). Baseline cũ `47b1d57` không dựng được nữa vì tarball của gói `kubazip` (Assimp dùng) đổi hash ở upstream; bản mới kéo Assimp lên 6.0.6 và stb lên 2026-08-02. Dựng phải dùng shell x64 (Developer PowerShell chạy `Launch-VsDevShell.ps1 -Arch amd64 -HostArch amd64`): shell x86 làm Assimp báo sai số bit và vcpkg không khớp cache. `C:\Strawberry\c\bin` đứng trước cmake của VS trong PATH nhưng không gây lỗi. `tests/assets` chia hai nhóm:
-- `models/<định dạng>/`: model mẫu để xem, mỗi định dạng một thư mục (`glb`, `gltf`, `fbx`, `obj`, `dae`, `3ds`, `stl`, `ply`, kèm texture). Gồm các tệp Assimp ở bảng `tab:kiemchung`, `TestCharacter.glb`, và model chó sói bản glTF, GLB, FBX (lấy từ `x64\wolf-test`, khoảng 13 MB; nhóm đã xem được trong Editor, không cần kiểm chứng thêm).
+- `models/<định dạng>/`: model mẫu để xem, mỗi định dạng một thư mục (`glb`, `gltf`, `fbx`, `obj`, `dae`, `3ds`, `stl`, `ply`, kèm texture). Gồm các tệp Assimp ở bảng `tab:kiemchung`, `TestCharacter.glb`, model chó sói bản FBX (lấy từ `x64\wolf-test`; nhóm đã xem được trong Editor) và `gltf/Fox.gltf` (Khronos glTF-Sample-Assets, tải ngày 10/12/2026, kèm `Fox-README.md`, `Fox-metadata.json`). Bản glTF và GLB của chó sói đã gỡ vì material lông `Wolf_Fur` không có texture và `baseColorFactor` (mặc định trắng, `BLEND`), nên lông hiện thành mảng trắng đặc; lỗi nằm ở dữ liệu model, không phải ở importer.
 - `features/`: tệp kiểm tính năng khác, không phải để xem model: `gltf/` và `glb/` (alpha, đèn, shear, texture, tệp lỗi), `textures/`, `skybox/`. URI ảnh trong glTF là `../textures/...`.
 
-Test `ModelImportFormats` trong `tests/test_editor.cpp` nhập từng tệp trong `models/` và kiểm số node, mesh, đỉnh, tam giác; `test_editor` đạt 13 test, 354 check. Ngày 10/12/2026 dựng lại từ đầu tại `d25e47c` (xóa `build/vcpkg-debug`) và chạy `ctest --preset vcpkg-debug`: bốn bộ đạt 4/4 (core 0,18 s, engine_logic 0,36 s, wx_integration 0,85 s, editor 1,33 s; tổng 2,74 s); chương 6 đã ghi số liệu này và phiên bản thư viện mới. Chó sói: glTF và GLB cùng 58 node, 6 mesh, 3158 đỉnh, 2876 tam giác; FBX 71 node, 5 mesh, 23552 đỉnh, 11776 tam giác. Thư mục `obj/` từng bị `.gitignore` (quy tắc `[Oo]bj/` và `*.obj`) bỏ sót, đã thêm ngoại lệ. Quy ước vị trí fixture nằm trong `CLAUDE.md` của repo đó. Giấy phép các tệp mẫu (Assimp, model chó sói) chưa kiểm.
+Test `ModelImportFormats` trong `tests/test_editor.cpp` nhập từng tệp trong `models/` và kiểm số node, mesh, đỉnh, tam giác; `test_editor` đạt 13 test, 348 check (sau khi thay chó sói glTF/GLB bằng Fox; số này đo sau lần dựng lại dưới đây, chưa chạy lại `ctest` đủ bốn bộ). Ngày 10/12/2026 dựng lại từ đầu tại `d25e47c` (xóa `build/vcpkg-debug`) và chạy `ctest --preset vcpkg-debug`: bốn bộ đạt 4/4 (core 0,18 s, engine_logic 0,36 s, wx_integration 0,85 s, editor 1,33 s; tổng 2,74 s); chương 6 đã ghi số liệu này và phiên bản thư viện mới. Chó sói FBX: 71 node, 5 mesh, 23552 đỉnh, 11776 tam giác. Fox glTF: 27 node, 1 mesh, 1728 đỉnh, 576 tam giác. Thư mục `obj/` từng bị `.gitignore` (quy tắc `[Oo]bj/` và `*.obj`) bỏ sót, đã thêm ngoại lệ. Quy ước vị trí fixture nằm trong `CLAUDE.md` của repo đó. Giấy phép: Fox đã đọc (model CC0 của PixelMannen; rigging CC-BY 4.0 của tomkranis; chuyển đổi glTF CC-BY 4.0 của @AsoboStudio và @scurest; nếu trích trong báo cáo phải ghi tác giả). Tệp Assimp và chó sói FBX chưa kiểm.
 
 ### Còn phải điền
 
@@ -53,7 +53,7 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhch
 
 ## 2. Việc cần nhóm hoặc GVHD
 
-- **Phân công và tỉ lệ đóng góp:** `front/phancong.tex` (đầu việc, tỉ lệ, ngày ký) và cột nhân sự ở chương 7.
+- **Phân công và tỉ lệ đóng góp (làm sau cùng, quyết định ngày 10/12/2026):** `front/phancong.tex` (đầu việc, tỉ lệ, ngày ký) và cột nhân sự ở chương 7. Để nguyên `\TODO` đến lúc đó.
 - **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7), lý do thật của D1-D8 (chương 5, hiện soạn từ mã nguồn và git), lý do tháng 10 chỉ có 6 commit (chương 7).
 - **Số đo:** FPS, thời gian nạp model (chương 6); từ đó đặt ngưỡng NFR5 (chương 4) và thêm kết quả vào tóm tắt.
 - **Ảnh chụp Editor:** Hierarchy, Inspector, gizmo, alpha, shadow, model nhập, để thay 4 `\hinhcho`.
@@ -61,17 +61,19 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhch
 
 ## 3. Việc cần làm, theo thứ tự đề nghị
 
-1. Điền phân công và tỉ lệ đóng góp (`front/phancong.tex`, chương 7).
-2. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
-3. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu từng mũi tên của các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
-4. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model glTF, GLB (`TestCharacter.glb`) và chó sói (glTF, GLB, FBX) (bảng hiện chưa có glTF dạng `.gltf`); mở trong Editor xem hiển thị chỉ cần với `TestCharacter.glb` (model chó sói nhóm đã xem được, không cần kiểm chứng thêm); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp mẫu.
-5. Chương 2 (còn mỏng so với bài mẫu, khoảng 58% số từ; bài mẫu có thêm bảng so sánh tính năng và khảo sát có số liệu): đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
-6. Chương 3 (khoảng 60% số từ của bài mẫu): trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
-7. Chương 7: điền cột nhân sự, phân công, rủi ro; xác nhận kế hoạch 15 tuần.
-8. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp); phụ lục C đã có.
-9. Chạy `citation-check` trên `references.bib`; đối chiếu các mục `[CHƯA KIỂM TRA]`; thay `stlwiki` bằng nguồn chính thức.
-10. Viết lại tóm tắt với số đo thật.
-11. Trước khi nộp: gỡ mọi `\TODO` đỏ, biên dịch đủ lượt, đọc lại toàn văn thống nhất thuật ngữ ("model" hay "mô hình", "trình xem" hay "Editor"), đối chiếu `front/loicamdoan.tex` với bài mẫu (6 ý).
+Phân công và tỉ lệ đóng góp để sau cùng (mục 11); các bước còn lại làm trước.
+
+1. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
+2. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu từng mũi tên của các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
+3. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model `TestCharacter.glb`, `Fox.gltf` (dạng `.gltf`) và chó sói FBX; mở trong Editor xem hiển thị chỉ còn cần với `TestCharacter.glb` (`Fox.gltf` đã mở trong Editor ngày 10/12/2026: đúng texture, thanh trạng thái khớp số đếm của test; chó sói FBX nhóm đã xem được); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp Assimp và chó sói FBX.
+4. Chương 2 (còn mỏng so với bài mẫu, khoảng 58% số từ; bài mẫu có thêm bảng so sánh tính năng và khảo sát có số liệu): đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
+5. Chương 3 (khoảng 60% số từ của bài mẫu): trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
+6. Chương 7: điền rủi ro, lời của nhóm, các `\TODO` không thuộc phân công; xác nhận kế hoạch 15 tuần (cột nhân sự để mục 11).
+7. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp); phụ lục C đã có.
+8. Chạy `citation-check` trên `references.bib`; đối chiếu các mục `[CHƯA KIỂM TRA]`; thay `stlwiki` bằng nguồn chính thức.
+9. Viết lại tóm tắt với số đo thật.
+10. Rà soát: biên dịch đủ lượt, đọc lại toàn văn thống nhất thuật ngữ ("model" hay "mô hình", "trình xem" hay "Editor"), đối chiếu `front/loicamdoan.tex` với bài mẫu (6 ý).
+11. Sau cùng: điền phân công và tỉ lệ đóng góp (`front/phancong.tex`, cột nhân sự ở chương 7), rồi gỡ mọi `\TODO` đỏ còn lại và biên dịch lại trước khi nộp.
 
 ## 4. Chuẩn kiến thức của đề (nhóm cung cấp 10/12/2026)
 
