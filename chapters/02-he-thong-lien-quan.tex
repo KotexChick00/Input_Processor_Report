@@ -6,6 +6,12 @@ Chương này phân tích bốn hệ thống cùng lĩnh vực (engine kèm trì
 \TODO{đối chiếu từng nguồn trích dẫn với tài liệu chính thức (số phiên bản, giấy phép, yêu cầu phần cứng) trước khi nộp; hàng ``Định dạng mô hình mở được'' của bảng \ref{tab:sosanhengine} viết từ hiểu biết chung, chưa đối chiếu; cả nhóm xác nhận lý do chọn hướng ở mục \ref{sec:sosanhgiaiphap}}
 
 \subsection{Unity}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.8cm]{chuong02/unity-logo-ngang.png}
+    \caption{Logo của Unity}
+    \label{fig:logounity}
+\end{figure}
 
 \subsubsection{Giới thiệu}
 Unity là engine và trình biên tập thương mại, dùng nhiều cho game và ứng dụng tương tác. Unity tổ chức cảnh theo mô hình GameObject--Component: chức năng của một GameObject được định nghĩa bởi các component gắn vào nó, và người dùng viết thêm component bằng script \cite{unitydocs}. Editor gồm bốn khu vực chính:
@@ -31,6 +37,12 @@ Bố cục này là mẫu mà nhiều editor khác, kể cả Editor (giao diệ
 \end{itemize}
 
 \subsection{Unreal Engine}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.8cm]{chuong02/unreal-logo-ngang.png}
+    \caption{Logo của Unreal Engine}
+    \label{fig:logounreal}
+\end{figure}
 
 \subsubsection{Giới thiệu}
 Unreal Engine do Epic Games phát triển, viết bằng C++, có trình biên tập mạnh về đồ họa và hệ thống kịch bản trực quan (Blueprint) đi kèm \cite{unrealdocs}. Mã nguồn có trên GitHub của Epic, nhưng muốn truy cập phải có tài khoản Epic Games liên kết với tài khoản GitHub và đồng ý điều khoản giấy phép của Epic \cite{unrealsource}.
@@ -48,6 +60,12 @@ Unreal Engine do Epic Games phát triển, viết bằng C++, có trình biên t
 \end{itemize}
 
 \subsection{Blender}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=0.8cm]{chuong02/blender-logo-ngang.png}
+    \caption{Logo của Blender}
+    \label{fig:logoblender}
+\end{figure}
 
 \subsubsection{Giới thiệu}
 Blender là bộ phần mềm tạo nội dung 3D miễn phí, mã nguồn mở, bao phủ toàn bộ chuỗi làm việc 3D: dựng hình, gắn xương, hoạt ảnh, mô phỏng, kết xuất, ghép cảnh, theo dõi chuyển động và dựng video \cite{blenderdocs}. Phần mềm phát hành theo giấy phép GNU GPL \cite{blenderlicense}. Blender mở và chỉnh model qua giao diện có cây đối tượng, bảng thuộc tính và gizmo, và lưu cảnh vào tệp \code{.blend} của riêng nó.
@@ -65,6 +83,12 @@ Blender là bộ phần mềm tạo nội dung 3D miễn phí, mã nguồn mở,
 \end{itemize}
 
 \subsection{glTF Sample Viewer}
+\begin{figure}[H]
+    \centering
+    \includegraphics[height=1.0cm,trim=54bp 19bp 49bp 18bp,clip]{chuong02/gltf-logo.pdf}
+    \caption{Logo của glTF Sample Viewer}
+    \label{fig:logogltf}
+\end{figure}
 
 \subsubsection{Giới thiệu}
 Đây là trình xem model đơn giản do Khronos Group phát hành, chạy trên trình duyệt bằng WebGL 2.0 và hiển thị vật liệu theo mô hình vật lý (PBR) cho định dạng glTF \cite{gltfviewer}. Người dùng kéo thả tệp glTF/GLB và ảnh HDR vào trang, chỉnh ánh sáng và tone mapping, và quan sát bằng camera quay quanh, camera cầu hoặc camera bay. Trình xem tích hợp bộ kiểm tra tệp glTF.
@@ -193,6 +217,8 @@ Xây trình xem mô hình trên một engine với các giao diện trừu tư�
     \caption{Tóm tắt so sánh ba hướng tiếp cận}
     \label{tab:sosanhhuong}
 \end{table}
+
+\begingroup\footnotesize\noindent\textit{Ghi chú nhãn hiệu.} These materials are not sponsored by or affiliated with Unity Technologies or its affiliates. Unity is a trademark or registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere. Unreal\textregistered, Unreal Engine\textregistered, and the Unreal Engine\textregistered{} logo are trademarks or registered trademarks of Epic Games, Inc. in the United States of America and elsewhere. Other brands or product names are the trademarks of their respective owners. glTF and the glTF logo are trademarks of the Khronos Group Inc. Blender is a registered trademark of the Blender Foundation in the EU and the USA. This report is not an official Blender, Unity, Epic Games or Khronos publication.\par\endgroup
 
 \subsection{Tài liệu học và tham khảo kiến trúc}
 Sách \textit{Game Engine Architecture} \cite{gea3} mô tả cấu trúc tổng thể của một engine (vòng lặp, quản lý tài nguyên, quản lý bộ nhớ, hệ thống cảnh). \textit{Real-Time Rendering} \cite{rtr4} là tài liệu tham khảo cho đồ họa thời gian thực. Tài liệu \textit{LearnOpenGL} \cite{learnopengl} được dùng làm nền cho phần hiển thị. Các nguồn này giải thích khái niệm nhưng không đưa ra một thiết kế hoàn chỉnh để làm theo, nên nhóm phải tự quyết định ở nhiều điểm (xem chương \ref{ch:thietke}).
