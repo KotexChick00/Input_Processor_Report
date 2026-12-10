@@ -106,7 +106,8 @@ Hình \ref{fig:scenetree} là một cảnh mẫu: gốc \code{Scene} có một �
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
-        \textbf{Cấu trúc} & \textbf{Nội dung} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Cấu trúc} & \textbf{Nội dung} \\
         \hline
         \code{ImportedScene} & Danh sách \code{Nodes}; cờ \code{Flattened} khi tệp có quá nhiều node và đã gộp thành một node với đỉnh và đèn theo tọa độ thế giới \\
         \hline
@@ -391,11 +392,13 @@ Bảng \ref{tab:tpeditor} nêu trách nhiệm của từng thành phần trong h
 \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
     \caption{Thành phần của Editor}\label{tab:tpeditor}\\
     \hline
-    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
     \hline
     \endfirsthead
     \hline
-    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
     \hline
     \endhead
     \code{EditorApplication} & Kế thừa \code{Application}; giữ cảnh (node gốc), vùng chọn và camera của Editor; cung cấp các lệnh \code{NewScene}, \code{ImportModel}, \code{CreateNode}, \code{DeleteNode}, \code{RenameNode}, \code{ReparentNode}, \code{Select}, \code{FocusSelected}; xử lý chuột và phím trong viewport mỗi khung \\
@@ -494,11 +497,13 @@ Bảng \ref{tab:tpcore} nêu trách nhiệm của các thành phần \code{Core}
 \begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
     \caption{Thành phần của \code{Core}}\label{tab:tpcore}\\
     \hline
-    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
     \hline
     \endfirsthead
     \hline
-    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
     \hline
     \endhead
     \code{Application} & Điều khiển vòng đời: \code{Init} (cửa sổ, renderer, system, sự kiện), vòng lặp, \code{Shutdown}; client ghi đè \code{OnInitClient}, \code{OnLoopClient}, \code{OnShutdownClient} \\
@@ -540,7 +545,8 @@ Bảng \ref{tab:giaodien} liệt kê các giao diện và lớp cơ sở mà ph�
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
-        \textbf{Giao diện} & \textbf{Vai trò} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Giao diện} & \textbf{Vai trò} \\
         \hline
         \code{IWindow} & Cửa sổ nền tảng; báo sự kiện thô qua callback bằng kiểu riêng của nó \\
         \hline
@@ -574,7 +580,8 @@ Bảng \ref{tab:xulyloi} gom cách hệ thống phản ứng với các tình hu
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|X|X|}
         \hline
-        \textbf{Tình huống} & \textbf{Phản ứng} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tình huống} & \textbf{Phản ứng} \\
         \hline
         Tệp model lỗi hoặc không hỗ trợ & \code{ImportModel} bắt ngoại lệ, ghi nhật ký, thanh trạng thái báo không mở được; cảnh giữ nguyên \\
         \hline
@@ -602,7 +609,8 @@ Bảng \ref{tab:xulyloi} gom cách hệ thống phản ứng với các tình hu
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
-        \textbf{Yêu cầu} & \textbf{Thành phần đáp ứng} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Yêu cầu} & \textbf{Thành phần đáp ứng} \\
         \hline
         FR1 & \code{ModelImport}, \code{AssimpSceneImporter}, \code{ModelNodeBuilder} (D3) \\
         \hline

@@ -122,7 +122,8 @@ Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|l|Y|Y|Y|}
         \hline
-        \textbf{Định dạng} & \textbf{Cách lưu} & \textbf{Dữ liệu chính} & \textbf{Nguồn gốc} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Định dạng} & \textbf{Cách lưu} & \textbf{Dữ liệu chính} & \textbf{Nguồn gốc} \\
         \hline
         glTF / GLB & glTF: JSON kèm tệp phụ (\code{.bin}, ảnh); GLB: một tệp nhị phân gói sẵn & Cây node, mesh, vật liệu, texture, đèn mở rộng, hoạt ảnh, xương \cite{gltfspec} & Khronos; chuẩn ISO/IEC 12113 \cite{iso12113} \\
         \hline
@@ -167,7 +168,8 @@ Các mẫu thiết kế \cite{gof} là lời giải đã được đúc kết ch
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
         \hline
-        \textbf{Mẫu} & \textbf{Nơi dùng} \\
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mẫu} & \textbf{Nơi dùng} \\
         \hline
         Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}) \\
         \hline
