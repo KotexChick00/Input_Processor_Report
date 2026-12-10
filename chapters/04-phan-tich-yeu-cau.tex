@@ -79,7 +79,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem ch
         \hline
         NFR4 & Biên dịch & CMake $\ge$ 3.21, vcpkg; MSVC (Visual Studio 2022 trở lên) hoặc GCC 13 trở lên. Mới dựng và chạy test trên MSVC, Windows \\
         \hline
-        NFR5 & Hiệu năng & \TODO{đặt ngưỡng đo được sau khi đo FPS và thời gian nạp model ở chương \ref{ch:hienthuc}} \\
+        NFR5 & Hiệu năng & Cảnh mẫu (\code{Fox.gltf}, bản Release) đạt tối thiểu 60 FPS và model nhỏ nạp trong dưới 1 giây (kết quả đo ở mục \ref{sec:hieunang}) \\
         \hline
         NFR6 & Khả năng bảo trì & Có tài liệu thiết kế đi kèm mã nguồn \\
         \hline
@@ -358,4 +358,4 @@ Hình \ref{fig:usecase} cho thấy bảy ca sử dụng. Sáu ca đầu thuộc 
 \subsection{Kết chương}
 Chương này xác định hai nhóm người dùng, các ràng buộc (số thực thể có hạn, tám định dạng, cảnh chỉ tồn tại trong phiên, hiển thị theo Phong), mười ba yêu cầu chức năng, tám yêu cầu phi chức năng và bảy ca sử dụng. Mỗi yêu cầu có tiêu chí chấp nhận để chương \ref{ch:hienthuc} kiểm tra, và mỗi ca sử dụng nêu cả luồng thay thế, nhất là cách hệ thống phản ứng khi tệp lỗi hoặc cảnh đầy.
 
-Hai chỗ còn thiếu: ngưỡng hiệu năng (NFR5) chưa đặt vì chưa đo, và hai yêu cầu (FR13, NFR8) mới kiểm bằng đối chiếu mã nguồn chứ chưa có bài test riêng. Chương \ref{ch:thietke} trình bày thiết kế đáp ứng các yêu cầu trên và có bảng truy vết ngược từ yêu cầu sang thành phần.
+Còn hai chỗ chưa chặt: NFR5 mới đo trên một cảnh nhỏ, và hai yêu cầu (FR13, NFR8) mới kiểm bằng đối chiếu mã nguồn chứ chưa có bài test riêng. Chương \ref{ch:thietke} trình bày thiết kế đáp ứng các yêu cầu trên và có bảng truy vết ngược từ yêu cầu sang thành phần.

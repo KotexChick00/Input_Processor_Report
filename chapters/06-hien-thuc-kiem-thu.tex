@@ -188,6 +188,31 @@ Ba loại đèn và ba chế độ alpha. \hinhcho{So sánh Opaque / Mask / Blen
 \subsubsection{Chỉnh sửa trong Editor}
 Chọn bằng chuột, gizmo, Inspector. \hinhcho{Gizmo và hộp bao vật thể đang chọn}{fig:gizmo}{Ảnh chụp thao tác di chuyển bằng gizmo}
 
+\subsection{Đo hiệu năng}
+\label{sec:hieunang}
+Ngày 10/12/2026 nhóm đo FPS và thời gian nạp model trên bản Release dựng bằng MSVC (preset \code{vcpkg-release}), trên máy ở mục 6.1 (AMD Ryzen 7 6800H, Windows chọn card tích hợp AMD Radeon). Editor có bộ đếm FPS ở ô phải của thanh trạng thái (trung bình mỗi 0,5 giây) và hiện thời gian nạp model ở thanh trạng thái sau khi mở tệp. Để đo, nhóm đặt \code{ApplicationConfiguration::MaxFPS} lên 100000 (mặc định 60 làm FPS luôn dính ở 60), cảnh là \code{Fox.gltf} (576 tam giác, 27 node) với bóng PCF bật, camera đứng yên. Mỗi lần đo là một lần mở \code{Fox.gltf} rồi đọc số ổn định.
+
+\begin{table}[H]
+    \centering
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|c|Y|Y|Y|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Lần đo} & \textbf{FPS} & \textbf{Thời gian khung (ms)} & \textbf{Thời gian nạp (ms)} \\
+        \hline
+        1 & 4508,1 & 0,22 & 2,6 \\
+        \hline
+        2 & 4554,7 & 0,22 & 2,2 \\
+        \hline
+        3 & 4350,7 & 0,23 & 13,8 \\
+        \hline
+    \end{tabularx}
+    \caption{Hiệu năng của Editor với \code{Fox.gltf} (bản Release)}
+    \label{tab:hieunang}
+\end{table}
+
+FPS trung bình khoảng 4470 (0,22 đến 0,23 ms mỗi khung), lệch giữa các lần khoảng 4\%. Thời gian nạp là 2,2 đến 2,6 ms ở hai lần đo, và 13,8 ms ở lần đo thứ ba; một lần đo trước đó trong cùng phiên cũng ra 12,4 ms, nên nhóm ghi nhận nạp lần đầu có thể chậm hơn nhưng chưa xác định được nguyên nhân. Thời gian nạp gồm đọc tệp, dựng cây node và nạp texture, không gồm khung hình đầu tiên. Giới hạn của phép đo: chỉ một cảnh nhỏ, một máy, ba lần đo, và chạy trên card tích hợp; chưa đo cảnh nhiều tam giác và chưa chạy trên card rời.
+
 \subsection{Kiểm thử}
 Dự án không dùng framework kiểm thử; mỗi bộ là một chương trình thực thi dùng macro \code{CHECK}/\code{assert} và trả mã thoát khác 0 khi sai.
 
@@ -230,7 +255,7 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
         \hline
         NFR1 & Tìm lệnh \texttt{\#include} ngược tầng bằng \code{grep} trong \code{Core} và \code{Domain} & Đạt: ngày 10/12/2026 không có lệnh \texttt{\#include} nào từ \code{Core} sang \code{Editor} hay \code{Model}, hay từ \code{Domain} sang \code{Editor}. Chưa có script tự động \\
         \hline
-        NFR5 & Đo FPS với cảnh mẫu & \TODO{số đo} \\
+        NFR5 & Đo FPS và thời gian nạp với \code{Fox.gltf} (mục \ref{sec:hieunang}) & Đạt: khoảng 4470 FPS, nạp 2,2 đến 13,8 ms (bảng \ref{tab:hieunang}); mới đo một cảnh nhỏ \\
         \hline
     \end{tabularx}
     \caption{Đối chiếu yêu cầu với kiểm chứng}

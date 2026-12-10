@@ -56,7 +56,7 @@ Giai đoạn đồ án tốt nghiệp gồm hai nhiệm vụ: hoàn thiện chư
     \label{tab:doichieu}
 \end{table}
 
-Cột "Mức đạt" dựa trên đối chiếu mã nguồn, quy tắc kiến trúc và lần chạy kiểm thử ngày 10/12/2026; số đo hiệu năng (NFR5) chưa có.
+Cột "Mức đạt" dựa trên đối chiếu mã nguồn, quy tắc kiến trúc và lần chạy kiểm thử ngày 10/12/2026; hiệu năng (NFR5) mới đo trên một cảnh nhỏ (mục \ref{sec:hieunang}).
 
 \subsection{Giới hạn hiện tại}
 \label{sec:gioihan}
@@ -170,9 +170,9 @@ Kế hoạch dưới đây dài 15 tuần. Hai tuần đầu kiểm chứng vi�
 \subsection{Kết luận}
 Đề tài đã xây dựng một trình xem mô hình 3D trên nền một engine nhỏ theo kiến trúc ECS kết hợp cây \code{Node}, phân thành ba tầng \code{Core}, \code{Domain}, \code{Editor}. Trình xem có Editor wxWidgets mở được model ở tám định dạng qua Assimp, hiển thị bằng OpenGL 4.1 với ánh sáng Phong, ba chế độ alpha và bóng đổ, và cho chọn, di chuyển, xoay, co giãn vật thể. Phần lõi tách khỏi nền tảng bằng giao diện và factory, nhờ đó ba trong bốn bộ kiểm thử chạy được không cần màn hình hay GPU.
 
-Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); số đo hiệu năng (NFR5) chưa được ghi lại. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
+Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); hiệu năng mới đo trên một cảnh nhỏ và một máy. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
 
 \subsection{Kết chương}
-Chương này đối chiếu kết quả với năm nhiệm vụ của đề tài và sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}. Cả sáu mục tiêu đạt trong phạm vi đã đặt, trừ chỗ hiệu năng chưa đo; các giới hạn chính là chưa có animation và xương, chưa có PBR và normal map, chọn vật thể theo hộp bao, và chưa có bản Release hay tích hợp liên tục.
+Chương này đối chiếu kết quả với năm nhiệm vụ của đề tài và sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}. Cả sáu mục tiêu đạt trong phạm vi đã đặt; các giới hạn chính là chưa có animation và xương, chưa có PBR và normal map, chọn vật thể theo hộp bao, và chưa có bản Release hay tích hợp liên tục.
 
 Kế hoạch 15 tuần cho giai đoạn đồ án tốt nghiệp do người soạn đề xuất theo các giới hạn trên và chưa được nhóm cùng giảng viên hướng dẫn xác nhận. Phần phân công, tỉ lệ đóng góp và những điều nhóm học được là các việc cuối cùng nhóm cần điền trước khi nộp.
