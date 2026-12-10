@@ -2,21 +2,86 @@
 \label{ch:gioithieu}
 
 \subsection{Đặt vấn đề}
-Trình biên tập cảnh (\textit{scene editor}) là thành phần mà người làm đồ họa 3D và game dùng nhiều nhất: mở một mô hình, quan sát, đặt vị trí, chỉnh ánh sáng và vật liệu rồi kiểm tra kết quả ngay. Các engine thương mại như Unity, Godot hay Unreal Engine cung cấp trọn bộ công cụ này, nhưng người học khó nhìn vào bên trong vì mã nguồn lớn, phụ thuộc nhiều và không được thiết kế để đọc.
+Trong ngành đồ họa 3D và game, trình biên tập cảnh (\textit{scene editor}) là công cụ được dùng nhiều nhất: người làm mở một mô hình, quan sát, đặt vị trí, chỉnh ánh sáng và vật liệu rồi kiểm tra kết quả ngay. Công cụ này nằm trong các engine thương mại, và các engine đó đang được dùng rất rộng. Theo báo cáo công nghệ game năm 2025 của Perforce, Unreal Engine được 65\% người trả lời sử dụng và Unity là 53\% \cite{perforce2025}. Khảo sát của JetBrains cùng năm cũng cho thấy Unity và Unreal chiếm phần lớn công việc chuyên nghiệp, còn Godot tăng nhanh ở nhóm làm game độc lập \cite{jetbrains2025}. Hình \ref{fig:engine-perforce} và hình \ref{fig:engine-jetbrains} minh họa hai nguồn số liệu này.
 
-Đề tài \TenDeTai\ xây dựng một engine nhỏ bằng C++20 cùng một Editor kèm theo. Mã nguồn đủ gọn để nhóm tự hiểu và giải thích từng quyết định thiết kế, nhưng vẫn đủ để mở một mô hình thật (glTF, GLB, FBX, OBJ), hiển thị và chỉnh sửa trong một giao diện đồ họa.
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar, bar width=14pt, width=0.85\textwidth, height=6.2cm,
+            ymin=0, ymax=80, ylabel={Tỉ lệ người trả lời (\%)},
+            symbolic x coords={Unreal Engine, Unity, Engine tự xây dựng},
+            xtick=data, enlarge x limits=0.25,
+            nodes near coords, nodes near coords style={font=\footnotesize},
+            legend style={at={(0.5,-0.18)}, anchor=north, legend columns=2, font=\footnotesize},
+            tick label style={font=\footnotesize}, ylabel style={font=\footnotesize},
+            ymajorgrids, grid style={dotted,gray}
+        ]
+            \addplot[fill=gray!45] coordinates {(Unreal Engine,63) (Unity,47) (Engine tự xây dựng,11)};
+            \addplot[fill=blue!55] coordinates {(Unreal Engine,65) (Unity,53) (Engine tự xây dựng,14)};
+            \legend{2024, 2025}
+        \end{axis}
+    \end{tikzpicture}
+    \caption[Tỉ lệ sử dụng engine theo khảo sát của Perforce, 2024 và 2025]{Tỉ lệ sử dụng engine theo khảo sát liên ngành của Perforce, 2024 và 2025. Nguồn: Perforce \cite{perforce2025}}
+    \label{fig:engine-perforce}
+\end{figure}
+
+Số liệu của Perforce có hai điểm đáng chú ý. Cả Unreal lẫn Unity đều tăng so với năm trước, và tỉ lệ người tự xây dựng engine riêng cũng tăng từ 11\% lên 14\%. Báo cáo nhận xét thêm rằng engine tự phát triển trong các studio AAA tăng 9\% so với năm trước, cho thấy nhu cầu hiểu và tự làm engine vẫn tồn tại bên cạnh các engine thương mại.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            ybar, bar width=9pt, width=0.92\textwidth, height=6.4cm,
+            ymin=0, ymax=80, ylabel={Tỉ lệ người trả lời (\%)},
+            symbolic x coords={Unity, Unreal Engine, Godot, Custom C++ engine},
+            xtick=data, enlarge x limits=0.18,
+            nodes near coords, nodes near coords style={font=\scriptsize},
+            legend style={at={(0.5,-0.18)}, anchor=north, legend columns=3, font=\footnotesize},
+            tick label style={font=\footnotesize}, ylabel style={font=\footnotesize},
+            ymajorgrids, grid style={dotted,gray}
+        ]
+            \addplot[fill=red!45]  coordinates {(Unity,64) (Unreal Engine,55) (Godot,19) (Custom C++ engine,19)};
+            \addplot[fill=blue!55] coordinates {(Unity,63) (Unreal Engine,38) (Godot,18) (Custom C++ engine,8)};
+            \addplot[fill=green!50!black] coordinates {(Unity,57) (Unreal Engine,28) (Godot,31) (Custom C++ engine,9)};
+            \legend{Studio AAA, Mid-size/indie, Hobbyist}
+        \end{axis}
+    \end{tikzpicture}
+    \caption[Công nghệ game đang dùng theo quy mô nhóm, năm 2025]{Công nghệ game đang dùng theo quy mô nhóm làm game, năm 2025. Nguồn: JetBrains \cite{jetbrains2025}. Khảo sát có ít người trả lời từ studio AAA nên cột AAA chỉ mang tính tham khảo}
+    \label{fig:engine-jetbrains}
+\end{figure}
+
+Số liệu của JetBrains cho thấy Unity và Unreal phổ biến nhất ở nhóm chuyên nghiệp, trong khi Godot đạt 31\% ở nhóm hobbyist. Đáng chú ý với đề tài, 19\% studio AAA và 8--9\% nhóm còn lại dùng engine tự viết bằng C++, và C++ là ngôn ngữ của 29\% người trả lời. Như vậy tự xây một engine C++ nhỏ là hướng đi có thật trong ngành, không chỉ là bài tập học thuật.
+
+Tuy nhiên, những engine này là sản phẩm thương mại cỡ lớn. Người học dùng được chúng nhưng khó nhìn vào bên trong: mã nguồn lớn, phụ thuộc nhiều lớp thư viện, và không được viết để làm tài liệu học. Một sinh viên muốn hiểu vì sao cây cảnh, hệ thống cập nhật và trình hiển thị phối hợp được với nhau thường phải đọc những phần mã không dành cho việc đó.
+
+Về phía dữ liệu, ngành đã có định dạng trao đổi mô hình dùng chung. glTF 2.0 của Khronos, được gọi là "JPEG của 3D", đã được công bố thành tiêu chuẩn quốc tế ISO/IEC 12113:2022 \cite{iso12113}. Nhờ vậy, một engine nhỏ vẫn có thể mở được mô hình thật từ nhiều nguồn.
+
+Từ những vấn đề trên, nhóm hình thành ý tưởng xây dựng một engine 3D nhỏ bằng C++20 cùng một Editor kèm theo: mã nguồn đủ gọn để nhóm tự hiểu và giải thích từng quyết định thiết kế, nhưng đủ để mở một mô hình thật (glTF, GLB, FBX, OBJ), hiển thị và chỉnh sửa trong giao diện đồ họa.
 
 \subsection{Lý do chọn đề tài}
-\begin{itemize}
-    \item \textbf{Học kiến trúc phần mềm trên một bài toán cụ thể.} Engine buộc phải xử lý các vấn đề điển hình: phân tầng, quản lý phụ thuộc, tách nền tảng khỏi logic, thứ tự cập nhật hệ thống, quản lý bộ nhớ.
-    \item \textbf{Nối kiến thức đồ họa máy tính với kỹ thuật phần mềm.} Các khái niệm trong môn Đồ họa máy tính (ma trận biến đổi, chiếu sáng, kết cấu) được dùng trực tiếp trong mã nguồn.
-    \item \textbf{Có sản phẩm kiểm chứng được.} Kết quả là một chương trình chạy được, có bộ kiểm thử và tài liệu kỹ thuật, nên có thể đối chiếu từng mục tiêu với bằng chứng.
-\end{itemize}
+Đề tài \TenDeTai\ được chọn vì ba lý do chính.
+
+\textbf{Học kiến trúc phần mềm trên một bài toán cụ thể.} Engine buộc phải xử lý các vấn đề điển hình của kỹ thuật phần mềm: phân tầng, quản lý phụ thuộc, tách nền tảng khỏi logic, thứ tự cập nhật các hệ thống, quản lý bộ nhớ. Đề tài chọn mô hình ECS kết hợp cây cảnh \code{Node}, vì đây là cách tổ chức mà các engine hiện đại dùng và cũng đủ nhỏ để một nhóm sinh viên làm trọn vẹn.
+
+\textbf{Nối kiến thức đồ họa máy tính với kỹ thuật phần mềm.} Các khái niệm trong môn Đồ họa máy tính (ma trận biến đổi, chiếu sáng Phong, kết cấu, bóng đổ) được dùng trực tiếp trong mã nguồn, nên nhóm kiểm chứng được mình hiểu chúng đến đâu. Việc chọn OpenGL 4.1 và Phong thay vì PBR là có chủ ý: đây là mức đủ để thể hiện các khái niệm trên mà không làm phần hiển thị lớn hơn phần kiến trúc.
+
+\textbf{Có sản phẩm kiểm chứng được.} Kết quả là một chương trình chạy được, có bộ kiểm thử và tài liệu kỹ thuật, nên mỗi mục tiêu đều đối chiếu được với bằng chứng. Nguyên tắc dẫn đường của nhóm là "đọc được và kiểm chứng được": mỗi quyết định thiết kế phải giải thích được, và mỗi tính năng phải có cách kiểm tra.
 
 \subsection{Mục tiêu}
-\textbf{Mục tiêu tổng quát.} Xây dựng một engine 3D và Editor bằng C++20 theo kiến trúc phân tầng, cho phép mở, xem và chỉnh sửa mô hình 3D, đồng thời giữ mã nguồn dễ đọc, dễ mở rộng và có kiểm thử.
+\subsubsection{Mục tiêu tổng quát}
+Xây dựng một engine 3D và Editor bằng C++20 theo kiến trúc phân tầng, cho phép mở, xem và chỉnh sửa mô hình 3D, đồng thời giữ mã nguồn dễ đọc, dễ mở rộng và có kiểm thử. Cụ thể, đề tài hướng tới ba mục tiêu chính:
 
-\textbf{Mục tiêu cụ thể.} Mỗi mục tiêu có tiêu chí hoàn thành để chương \ref{ch:tongket} đối chiếu lại.
+\begin{enumerate}[label=(\arabic*)]
+    \item \textbf{Xây dựng lõi engine rõ ràng, dễ mở rộng.} Lõi gồm ECS, cây cảnh \code{Node}, vòng lặp ứng dụng và thứ tự cập nhật các hệ thống xác định theo phụ thuộc. Client chỉ viết logic bằng \code{Script} mà không phải chạm vào hệ thống bên trong, nhờ đó thêm tính năng mới không làm vỡ phần cũ.
+    \item \textbf{Hiển thị và nhập được mô hình thật.} Trình hiển thị OpenGL 4.1 vẽ mô hình với ánh sáng Phong, bóng đổ và ba chế độ alpha. Mô hình được nhập qua Assimp thành cây \code{Node} có vật liệu và texture, để mở được tệp từ các công cụ bên ngoài như Blender.
+    \item \textbf{Cung cấp Editor để thao tác trực tiếp trên cảnh.} Editor wxWidgets có cây phân cấp, bảng thuộc tính, gizmo di chuyển, xoay, co giãn và chọn vật thể, để người dùng chỉnh cảnh và thấy kết quả ngay thay vì sửa mã rồi biên dịch lại.
+\end{enumerate}
+
+Khi hoàn thành, đề tài cho một nền tảng nhỏ để nhóm và những người học sau có thể đọc, thử nghiệm và mở rộng, thay vì phải bắt đầu từ mã nguồn của một engine thương mại.
+
+\subsubsection{Mục tiêu cụ thể}
+Để đạt các mục tiêu tổng quát trên, đề tài tập trung giải quyết sáu nhiệm vụ cụ thể. Mỗi nhiệm vụ có tiêu chí hoàn thành để chương \ref{ch:tongket} đối chiếu lại.
 
 \begin{table}[H]
     \centering
@@ -42,13 +107,44 @@ Trình biên tập cảnh (\textit{scene editor}) là thành phần mà người
     \label{tab:muctieu}
 \end{table}
 
-\subsection{Phạm vi}
-\textbf{Trong phạm vi:} engine lõi, trình hiển thị OpenGL (có bóng đổ từ các loại đèn), nhập mô hình tĩnh, Editor trên Windows (MSVC) và Linux (GCC 13), kiểm thử và tài liệu.
+\subsection{Phạm vi nghiên cứu}
+\subsubsection{Phạm vi công nghệ và nền tảng}
+Đề tài tập trung vào một bộ công nghệ nhỏ để làm được trọn vẹn thay vì dàn trải:
 
-\textbf{Ngoài phạm vi (chưa thực hiện):} animation và xương, normal map, PBR, nền tảng khác OpenGL 4.1, bản phát hành (Release) và tích hợp liên tục. Các mục này được nêu lại ở phần giới hạn và kế hoạch tiếp theo (mục \ref{sec:gioihan}).
+\begin{itemize}
+    \item \textbf{Ngôn ngữ và biên dịch:} C++20, biên dịch bằng MSVC (Visual Studio 2022 trở lên) trên Windows và GCC 13 trên Linux, dùng CMake và vcpkg để quản lý phụ thuộc.
+    \item \textbf{Đồ họa:} chỉ OpenGL 4.1. Mức này chạy được trên nhiều máy và đủ cho ánh sáng, bóng đổ và alpha của đề tài. Vulkan, DirectX và các API khác nằm ngoài phạm vi vì viết thêm một phần hiển thị chiếm nhiều thời gian hơn lợi ích học được.
+    \item \textbf{Giao diện và cửa sổ:} chỉ wxWidgets cho cả cửa sổ lẫn Editor. Các thư viện cửa sổ khác (GLFW, ImGui) không được dùng.
+    \item \textbf{Nhập mô hình:} Assimp, với các định dạng chính glTF, GLB, FBX và OBJ.
+\end{itemize}
+
+\subsubsection{Phạm vi chức năng}
+Đề tài tập trung vào ba nhóm chức năng cốt lõi:
+
+\begin{enumerate}
+    \item \textbf{Hiển thị:}
+    \begin{itemize}
+        \item Ánh sáng Phong với đèn hướng, đèn điểm và đèn rọi.
+        \item Bóng đổ từ các loại đèn, lọc cứng hoặc PCF.
+        \item Ba chế độ alpha (đục, cắt, trộn) và skybox.
+    \end{itemize}
+    \item \textbf{Nhập mô hình:}
+    \begin{itemize}
+        \item Đọc tệp mô hình thành cây \code{Node} có vật liệu và texture.
+        \item Tìm lại texture khi đường dẫn trong tệp bị gãy.
+    \end{itemize}
+    \item \textbf{Editor:}
+    \begin{itemize}
+        \item Hierarchy (cây phân cấp) và Inspector (bảng thuộc tính).
+        \item Gizmo di chuyển, xoay, co giãn; chọn vật thể trong viewport.
+        \item Chỉnh ánh sáng và bóng đổ toàn cảnh.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Ngoài phạm vi (chưa thực hiện):} animation và xương, normal map, PBR, nền tảng khác OpenGL 4.1, bản phát hành (Release) và tích hợp liên tục. Những mục này đòi hỏi thêm một phần hiển thị hoặc hạ tầng riêng, nên nhóm để lại cho giai đoạn sau. Chúng được nêu lại ở phần giới hạn và kế hoạch (mục \ref{sec:gioihan}).
 
 \subsection{Bố cục báo cáo}
 Chương \ref{ch:hethonglienquan} khảo sát các hệ thống liên quan và chọn hướng tiếp cận. Chương \ref{ch:cosolythuyet} trình bày kiến thức nền tảng được dùng. Chương \ref{ch:phantich} phân tích yêu cầu chức năng và phi chức năng. Chương \ref{ch:thietke} mô tả thiết kế và lý do chọn từng giải pháp. Chương \ref{ch:hienthuc} trình bày hiện thực và kiểm thử. Chương \ref{ch:tongket} đối chiếu kết quả với mục tiêu, nêu giới hạn và kế hoạch cho giai đoạn sau.
 
 \subsection{Kết chương}
-Chương này nêu bài toán xây dựng một engine 3D kèm Editor, sáu mục tiêu M1--M6, phạm vi thực hiện và bố cục báo cáo. Chương \ref{ch:hethonglienquan} tiếp theo khảo sát các hệ thống hiện có và chọn hướng tiếp cận.
+Chương này nêu bối cảnh và bài toán xây dựng một engine 3D kèm Editor, lý do chọn đề tài, ba mục tiêu tổng quát cùng sáu mục tiêu cụ thể M1--M6, phạm vi công nghệ và chức năng, và bố cục báo cáo. Chương \ref{ch:hethonglienquan} tiếp theo khảo sát các hệ thống hiện có và chọn hướng tiếp cận.
