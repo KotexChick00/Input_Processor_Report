@@ -1,39 +1,39 @@
 # Bàn giao: báo cáo đồ án chuyên ngành CO4029 (InputProcessor)
 
-Ngày cập nhật: 2026-12-10. Repo: `InputProcessor_REPORT` (LaTeX). Repo mã nguồn mà báo cáo mô tả: `D:\InputProcessor` (C++20, engine ECS + Editor wxWidgets); báo cáo phải khớp `CLAUDE.md` của repo đó.
+Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn báo cáo mô tả: `D:\InputProcessor` (C++20, engine ECS + Editor wxWidgets); nội dung kỹ thuật phải khớp `CLAUDE.md` của repo đó.
 
-Đề tài (mã `HK261-DAGD1-045`): **Viết chương trình hiển thị các dạng file mô hình trong đồ họa máy tính.** GVHD: ThS. Trần Giang Sơn. Sinh viên: Hoàng Ngọc Trần Huy (2211170), Trịnh Việt Cường (2210447). Báo cáo định vị sản phẩm là **trình xem mô hình 3D** xây trên một engine nhỏ kèm Editor.
+Đề tài `HK261-DAGD1-045`: **Viết chương trình hiển thị các dạng file mô hình trong đồ họa máy tính.** GVHD: ThS. Trần Giang Sơn. Sinh viên: Hoàng Ngọc Trần Huy (2211170), Trịnh Việt Cường (2210447). Sản phẩm được định vị là **trình xem mô hình 3D** trên một engine nhỏ kèm Editor.
 
 ## 1. Hiện trạng
 
-Báo cáo biên dịch được: 66 trang vật lý (đo lại 10/12/2026 sau khi thêm chương 6 và 7). Đánh số theo template khoa (`\frontmatter`/`\mainmatter`): trang bìa không số; trang phân công hiện "Trang 1"; từ lời cảm ơn trở đi là số La Mã (i, ii, ...) và footer chỉ ghi "Trang iv", không có tổng; từ chương 1 là số Ả Rập từ 1, footer ghi "Trang x/56" (56 trang nội dung). Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N` cho phần nội dung. Đã kiểm bằng `pdftotext` ngày 10/12/2026: trang PDF 6 đến 10 ghi iv đến viii, trang 11 đến 66 ghi 1/56 đến 56/56; các trang lời cảm ơn, lời cam đoan, tóm tắt (i đến iii) không hiện footer. Thứ tự biên dịch: `pdflatex main`, `biber main`, rồi `pdflatex main` hai lần. Thiếu `biber` thì trích dẫn hiện tên khóa thay vì số `[n]`.
+- **Biên dịch:** `pdflatex main`, `biber main`, `pdflatex main` hai lần (bìa vẽ bằng `tikz` `remember picture` cần hai lượt). Thiếu `biber` thì trích dẫn hiện tên khóa thay vì `[n]`.
+- **Kích thước:** 67 trang vật lý, 57 trang nội dung (footer `x/57` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
+- **Mẫu đối chiếu:** `examples/2212243_2212432_DACN_251.pdf` (75 trang, 66 trang nội dung; thư mục `examples/` chưa theo dõi bởi git). Template khoa: `template/`.
+- **Tài liệu tham khảo:** `references.bib` 32 mục. Tám mục của mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) ghi `[CHƯA KIỂM TRA]`; `iso12113` mới đối chiếu qua tìm kiếm.
 
-Bài mẫu đối chiếu: `examples/2212243_2212432_DACN_251.pdf` (Secret Tea, 75 trang vật lý, 66 trang nội dung; thư mục `examples/` nằm ở repo gốc, chưa được theo dõi bởi git). Template khoa: thư mục `template/` (giải nén từ `HCMUT_Thesis_Dissertation_Template.zip`).
+### Nội dung đã có
 
-### Đã làm
+| Phần | Trạng thái |
+|---|---|
+| Bìa, thông tin đề tài (`thongtin.tex`) | Hai sinh viên; khung bìa đã sửa (khung 20-200mm quanh chữ 30-190mm). Chưa có dòng HỘI ĐỒNG, GVPB của template. Mã lớp `DAGD1-045` suy từ mã đề tài, chưa xác nhận |
+| Tóm tắt | Viết theo thứ tự vấn đề, giải pháp, kiểm chứng, hướng tiếp theo; chờ số đo |
+| Chương 1 | Đủ (đặt vấn đề có số liệu Perforce và JetBrains 2025, mục tiêu M1 đến M6 `tab:muctieu`, phạm vi 8 định dạng) |
+| Chương 2 | Unity, Unreal, Blender, glTF Sample Viewer; hàng "Định dạng mô hình mở được" viết từ hiểu biết chung, chưa đối chiếu tài liệu. Chưa có ảnh giao diện |
+| Chương 3 | Khớp mã nguồn; mục 3.10 so sánh 8 định dạng (`sec:dinhdang`, `tab:dinhdang`) |
+| Chương 4 | Có; NFR5 chờ ngưỡng hiệu năng |
+| Chương 5 | Thiết kế giải pháp (3 tầng, D1-D8); chưa có sequence diagram, component diagram, thiết kế giao diện |
+| Chương 6 | Cấu hình máy và OpenGL (xem dưới), bảng nhập thử 10 tệp (`tab:kiemchung`) và Hình 14 (`fig:dinhdang`). Chưa có số đo hiệu năng |
+| Chương 7 | Mục 7.1 đối chiếu nhiệm vụ của đề (`tab:nhiemvu`); kế hoạch 15 tuần cho đồ án tốt nghiệp (`tab:kehoach`, Gantt `fig:gantt`). Thứ tự ưu tiên do người soạn đề xuất, chưa được nhóm và GVHD xác nhận |
 
-- **Thông tin đề tài** trong `thongtin.tex`: tên đề tài, GVHD, hai sinh viên, lớp/nhóm `DAGD1-045` (tách từ mã `HK261-DAGD1-045`, cần xác nhận). Đã xóa dòng SV3 ở `front/bia.tex`, `front/phancong.tex`, `front/loicamdoan.tex`.
-- **Chương 1** viết lại theo bài mẫu và theo hướng trình xem mô hình:
-  - 1.1 Đặt vấn đề: bài toán nhiều định dạng mô hình, số liệu Perforce 2025 (Unreal 65%, Unity 53%, engine tự xây dựng 14%) và JetBrains 2025, tiêu chuẩn ISO/IEC 12113 cho glTF, hai biểu đồ `pgfplots` (`fig:engine-perforce`, `fig:engine-jetbrains`).
-  - 1.2 Lý do chọn: ba lý do dạng đoạn.
-  - 1.3 Mục tiêu: 1.3.1 ba mục tiêu tổng quát; 1.3.2 bảng M1 đến M6 (`tab:muctieu`).
-  - 1.4 Phạm vi: 1.4.1 công nghệ và nền tảng (8 định dạng Editor mở được: glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY); 1.4.2 chức năng.
-  - 1.5 Bố cục, 1.6 Kết chương.
-- **Tóm tắt** (`front/tomtat.tex`) viết lại theo thứ tự vấn đề, giải pháp, kiểm chứng, hướng tiếp theo, khớp chương 1.
-- **Trích dẫn:** chương 1 dùng `\cite` kiểu IEEE (không dùng footnote); thêm `perforce2025`, `jetbrains2025`, `iso12113` vào `references.bib` (24 mục). Màu trích dẫn là xanh dương (`citecolor=blue` trong `main.tex`); chuẩn IEEE không quy định màu, bản in dùng đen, đổi thành `black` nếu cần.
-- **Chương 2** viết lại theo bài mẫu (Unity, Unreal Engine, Blender, glTF Sample Viewer; ba hướng tiếp cận; bảng so sánh; kết chương). Đã bỏ Godot.
-- **Chương 3** cập nhật cho khớp mã nguồn. Thêm mục 3.10 "Các định dạng tệp mô hình" (nhãn `sec:dinhdang`, bảng `tab:dinhdang`): so sánh 8 định dạng glTF/GLB, FBX, OBJ, DAE, 3DS, STL, PLY về cách lưu, dữ liệu, nguồn gốc; định dạng trao đổi và định dạng của hãng; định dạng chỉ có hình học; quy đổi vật liệu về Phong; dữ liệu bị bỏ khi nhập (khớp `ImportedScene`).
-- **Đồng bộ chương 2 đến 7 với chương 1:** sản phẩm gọi là trình xem mô hình 3D trên engine nhỏ kèm Editor; liệt kê đủ 8 định dạng ở chương 3, 4, 6, 7; chương 2 có thêm hàng "Định dạng mô hình mở được" trong bảng so sánh (nội dung hàng này về Unity, Unreal, Blender viết từ hiểu biết chung, chưa đối chiếu tài liệu); chương 7 gắn M1, M3, M5 với vai trò nền của trình xem.
-- **Trích dẫn:** `references.bib` hiện có 32 mục. Tám mục thêm cho mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) đều ghi `[CHƯA KIỂM TRA]`: chỉ đọc qua kết quả tìm kiếm; `spec3ds` chỉ đọc được khoảng hai phần ba trang; `stlwiki` là Wikipedia, nên thay bằng nguồn chính thức.
-- **Bố cục trang, header, footer** theo `template/` và bài mẫu (xem phần "Điều cần giữ").
-- **Bìa** (`front/bia.tex`): sửa khung cho tiêu đề không đè vạch khung (khung 20mm đến 200mm, quanh vùng chữ 30mm đến 190mm; tên đề tài trong `parbox` 0,86 bề rộng chữ). Khung vẽ bằng `tikz` `remember picture`, cần biên dịch hai lượt mới hiện đúng. Chưa thêm dòng HỘI ĐỒNG, GVPB của template.
-- **Chương 7** viết lại theo nội dung giảng viên đề xuất (mục 3b): thêm mục 7.1 "Đối chiếu với nhiệm vụ của đề tài" (`sec:nhiemvu`, bảng `tab:nhiemvu`, năm nhiệm vụ giai đoạn đồ án chuyên ngành); kế hoạch 15 tuần đổi tên thành kế hoạch giai đoạn đồ án tốt nghiệp (`sec:kehoach`): tuần 1-2 kiểm chứng tám định dạng, sau đó normal/emissive, PBR, picking, animation, Release/CI, tuần 14-15 báo cáo tốt nghiệp; Gantt khớp bảng. Thứ tự ưu tiên là đề xuất của người soạn, nhóm và GVHD chưa xác nhận.
-- **Chương 6, mục "Kiểm chứng theo định dạng"** (`sec:kiemchungdinhdang`, bảng `tab:kiemchung`): nhập thử 10 tệp (một GLB, ba FBX, OBJ, DAE, hai 3DS, STL, PLY) bằng `ModelImport::Load` không cần màn hình, kèm quan sát hiển thị trong Editor ngày 10/12/2026 cho tám tệp ngoài repo (spider.obj đúng texture; spider.fbx mất texture khi ảnh không nằm cạnh; STL rất tối; DAE có xoay -90 độ và co giãn 0,025). Đã thử `animation_with_skeleton.fbx`, bỏ khỏi bảng vì không trực quan. Ảnh chụp viewport tám tệp nằm ở `figures/chuong06/` (hình `fig:dinhdang`, ba cột); quy ước: ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu bằng `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`). Ảnh `fbx-spider.png` có thêm đèn do người chụp tạo; chụp lại sau khi có texture cạnh tệp.
-- **Model mẫu và test** ở repo mã nguồn: `tests/assets/models/<định dạng>/` (obj, fbx, dae, 3ds, stl, ply, kèm texture) và test `ModelImportFormats` trong `tests/test_editor.cpp`, đã merge vào `master` (commit `77065bb`; `test_editor` đạt 13 test, 330 check). Số liệu ở bảng `tab:kiemchung` khớp test này.
+**Kiểm chứng theo định dạng (chương 6).** Nhập thử bằng `ModelImport::Load` không cần màn hình: một GLB, ba FBX, OBJ, DAE, hai 3DS, STL, PLY đều nhập được. Mở trong Editor ngày 10/12/2026 cho tám tệp ngoài repo: `spider.obj` đúng texture; `spider.fbx` mất texture (ảnh không nằm cạnh lúc chụp); STL rất tối; DAE mang xoay -90 độ và co giãn 0,025. Đã thử `animation_with_skeleton.fbx`, bỏ vì không trực quan. Ảnh ở `figures/chuong06/`.
+
+**Cấu hình máy (chương 6).** Ryzen 7 6800H, 15,2 GB RAM, Windows 11 Pro 10.0.26300; GPU rời RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon. Editor chạy trên card AMD (đo bằng bộ đếm `GPU Engine`); cả hai card cho OpenGL 4.6 và Core 4.1 (chương trình thử riêng, không phải Editor). Chưa chạy Editor trên card rời.
+
+**Repo mã nguồn.** Model mẫu ở `tests/assets/models/<định dạng>/` (kèm texture) và test `ModelImportFormats` trong `tests/test_editor.cpp`, đã vào `master` (commit `77065bb`). Số liệu `tab:kiemchung` khớp test này. Giấy phép các tệp mẫu của Assimp chưa kiểm.
 
 ### Còn phải điền
 
-Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 26 chỗ `\TODO` và 4 khung ảnh rỗng `\hinhcho` (đếm bằng grep ngày 10/12/2026 sau khi sửa chương 6 và 7; bảng dưới đã cập nhật).
+Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 25 chỗ `\TODO` và 4 khung `\hinhcho` rỗng (đếm bằng grep ngày 10/12/2026).
 
 | Tệp | `\TODO` | `\hinhcho` |
 |---|---|---|
@@ -43,88 +43,58 @@ Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 26 chỗ
 | `chapters/02-he-thong-lien-quan.tex` | 1 | 0 |
 | `chapters/04-phan-tich-yeu-cau.tex` | 1 | 0 |
 | `chapters/05-thiet-ke-giai-phap.tex` | 1 | 1 |
-| `chapters/06-hien-thuc-kiem-thu.tex` | 4 | 3 |
+| `chapters/06-hien-thuc-kiem-thu.tex` | 3 | 3 |
 | `chapters/07-tong-ket-ke-hoach.tex` | 11 | 0 |
 | `chapters/phuluc.tex` | 1 | 0 |
 
-## 2. Việc cần nhóm cung cấp
+## 2. Việc cần nhóm hoặc GVHD
 
-- **Phân công và tỉ lệ đóng góp** của hai sinh viên: `front/phancong.tex` (đầu việc, tỉ lệ, ngày ký) và cột người phụ trách ở chương 7.
-- **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7, cuối), lý do thật của D1 đến D8 (chương 5, đầu; hiện soạn từ mã nguồn và git), lý do tháng 10 chỉ có 6 commit (chương 7).
-- **Số đo trên máy nhóm:** cấu hình máy (CPU, GPU, RAM, hệ điều hành, phiên bản OpenGL), FPS, thời gian nạp model (chương 6). Từ đó đặt ngưỡng NFR5 (chương 4) và thêm câu kết quả vào tóm tắt.
-- **Ảnh chụp Editor** (Hierarchy, Inspector, gizmo, alpha, shadow, model được nhập) để thay 4 `\hinhcho` và ảnh ở phụ lục.
-- **Xác nhận với GVHD:** tên đề tài và mã lớp/nhóm; kiểu tiêu đề chương (xem mục 3); có giữ mục "Bố cục báo cáo" không.
+- **Phân công và tỉ lệ đóng góp:** `front/phancong.tex` (đầu việc, tỉ lệ, ngày ký) và cột nhân sự ở chương 7.
+- **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7), lý do thật của D1-D8 (chương 5, hiện soạn từ mã nguồn và git), lý do tháng 10 chỉ có 6 commit (chương 7).
+- **Số đo:** FPS, thời gian nạp model (chương 6); từ đó đặt ngưỡng NFR5 (chương 4) và thêm kết quả vào tóm tắt.
+- **Ảnh chụp Editor:** Hierarchy, Inspector, gizmo, alpha, shadow, model nhập, để thay 4 `\hinhcho`.
+- **Xác nhận với GVHD:** tên đề tài và mã lớp/nhóm; kiểu tiêu đề chương (bài mẫu: chữ thường căn trái; khung hiện tại: IN HOA căn giữa); có giữ mục "Bố cục báo cáo" và trang "Bảng phân công" không (bài mẫu không có trang này); có cần dòng HỘI ĐỒNG, GVPB trên bìa không.
 
-## 3. Khác biệt còn lại so với bài mẫu và template
+## 3. Việc cần làm, theo thứ tự đề nghị
 
-1. **Hình minh họa.** Bài mẫu có khoảng 40 hình; bài này mới có 2 biểu đồ ở chương 1 cộng các sơ đồ ở chương 3 và 5, còn 4 khung rỗng và chưa có ảnh Editor thật. Đây là chênh lệch lớn nhất về số trang (49 so với 66).
-2. **Chương 5.** Bài mẫu có chương đặc tả use-case: use-case, sequence diagram, component diagram, thiết kế giao diện. Chương 5 ở đây là thiết kế giải pháp (3 tầng, D1-D8, các mô-đun), chưa đủ sequence diagram (mở model; chọn và kéo gizmo), component diagram hay thiết kế giao diện.
-3. **"Kết chương".** Đã có ở cả bảy chương (mục này từng ghi thiếu chương 3 đến 7, nay đã lỗi thời). Cần đọc lại để kết chương 3 nhắc tới mục 3.10 nếu muốn.
-4. **Chương 7.** Bài mẫu chia "đã hoàn thành" và "chưa hoàn thành", có bảng kế hoạch theo tuần và Gantt theo giai đoạn. Cột "Mức đạt" M1-M6 đã có nội dung, còn thiếu người phụ trách và Gantt.
-5. **Kiểu tiêu đề chương.** Bài mẫu: chữ thường, căn trái, số không có dấu chấm. Khung hiện tại: IN HOA, căn giữa, "1.". Preamble lấy từ template gốc của khoa; hỏi GVHD theo mẫu hay theo template trước khi đổi.
-6. **Bìa.** Template có thêm dòng HỘI ĐỒNG, GVPB và các gạch trang trí; bìa hiện tại theo bố cục bìa của nhánh `main` cũ (đã sửa lỗi khung đè tiêu đề, xem "Đã làm"). Template dùng lớp `book` với `\chapter`, báo cáo dùng `article` với `\section`: chưa đổi.
-7. **Trang "Bảng phân công".** Bài mẫu không có trang này. Bỏ hoặc dời xuống phụ lục nếu GVHD không yêu cầu; dùng form riêng của GVHD nếu có.
-8. **Lời cam đoan.** Bài mẫu có 6 ý; chưa đối chiếu `front/loicamdoan.tex`.
-9. **Nguồn web.** Bài mẫu dùng chú thích chân trang kèm "truy cập ngày ..."; ở đây dùng `biblatex` kiểu IEEE, ngày truy cập ghi trong `note` của `references.bib`.
-10. **Định vị đề tài.** Đã đồng bộ chương 2 đến 7 với chương 1 (commit `bbfa374`). Còn cần đọc lại toàn văn một lượt để thống nhất thuật ngữ ("model" hay "mô hình", "trình xem" hay "Editor") và rà phần tóm tắt.
+1. Điền phân công và tỉ lệ đóng góp (`front/phancong.tex`, chương 7).
+2. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
+3. Chương 5: sequence diagram (mở model; chọn và kéo gizmo), component diagram, thiết kế giao diện, bảng đặc tả use-case.
+4. Chương 6: chép lệnh biên dịch từ README repo mã nguồn và chạy thử; đo hiệu năng; mở lại `Cube.fbx`, `TestCharacter.glb`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp mẫu.
+5. Chương 2: đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
+6. Chương 3: trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
+7. Chương 7: điền cột nhân sự, phân công, rủi ro; xác nhận kế hoạch 15 tuần.
+8. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp); phụ lục C đã có.
+9. Chạy `citation-check` trên `references.bib`; đối chiếu các mục `[CHƯA KIỂM TRA]`; thay `stlwiki` bằng nguồn chính thức.
+10. Viết lại tóm tắt với số đo thật.
+11. Trước khi nộp: gỡ mọi `\TODO` đỏ, biên dịch đủ lượt, đọc lại toàn văn thống nhất thuật ngữ ("model" hay "mô hình", "trình xem" hay "Editor"), đối chiếu `front/loicamdoan.tex` với bài mẫu (6 ý).
 
-## 3b. Chuẩn kiến thức của đề tài (do nhóm cung cấp ngày 10/12/2026)
+## 4. Chuẩn kiến thức của đề (nhóm cung cấp 10/12/2026)
 
-Mô tả đề tài đã đăng ký: nghiên cứu và xây dựng chương trình đọc, xử lý, hiển thị các dạng file mô hình 3D; tìm hiểu cấu trúc dữ liệu file mô hình, phân tích dữ liệu hình học, vật liệu, tọa độ texture, thông tin ánh sáng; dùng biến đổi ma trận, phép chiếu, xử lý lưới đa giác, hiển thị bằng GPU; người dùng xoay, phóng to, thu nhỏ, đổi góc nhìn camera; kết quả là công cụ trực quan để kiểm tra và trình diễn mô hình 3D.
+Mô tả đề: nghiên cứu và xây dựng chương trình đọc, xử lý, hiển thị các dạng file mô hình 3D; tìm hiểu cấu trúc dữ liệu (hình học, vật liệu, tọa độ texture, ánh sáng); dùng biến đổi ma trận, phép chiếu, xử lý lưới đa giác, hiển thị bằng GPU; người dùng xoay, phóng to, thu nhỏ, đổi camera.
 
-**Giai đoạn 1 (ĐACN), đây là giai đoạn báo cáo này thuộc về:**
-
-| Nhiệm vụ của đề | Báo cáo đáp ứng ở | Tình trạng |
+| Nhiệm vụ giai đoạn 1 (ĐACN, báo cáo này) | Nơi trình bày | Tình trạng |
 |---|---|---|
-| Tìm hiểu định dạng các dạng file mô hình | Chương 3, mục 3.10 (mới) | Đã có bảng so sánh 8 định dạng; nguồn chưa kiểm; cần thêm kết quả mở thử từng định dạng ở chương 6 |
-| Tìm hiểu kỹ thuật đồ họa xử lý và hiển thị mô hình | Chương 3 (ma trận, MVP, Phong, bóng, alpha, UV, camera, chọn bằng tia) | Đủ |
-| Tìm hiểu thư viện OpenGL | Chương 3, mục "Pipeline OpenGL" | Ngắn; có thể mở rộng (VAO/VBO, shader, uniform block) nếu GVHD muốn |
-| Viết chương trình demo | Chương 5, 6 | Vượt mức: engine ECS phân tầng và Editor, 8 định dạng, bóng đổ, 4 bộ test |
-| Viết báo cáo đồ án chuyên ngành | Toàn bộ | Còn các mục ở phần "Còn phải điền" |
+| Tìm hiểu định dạng file mô hình | Chương 3, mục 3.10; chương 6 | Có bảng so sánh và kiểm chứng; nguồn chưa kiểm |
+| Kỹ thuật đồ họa xử lý và hiển thị | Chương 3 | Đủ |
+| Thư viện OpenGL | Chương 3, "Pipeline OpenGL" | Ngắn |
+| Chương trình demo | Chương 5, 6 | Vượt mức |
+| Báo cáo đồ án chuyên ngành | Toàn bộ | Còn các mục ở "Còn phải điền" |
 
-**Giai đoạn 2 (ĐATN):** viết chương trình hiển thị các dạng file mô hình, viết báo cáo tốt nghiệp. Phần chương trình về cơ bản đã có từ giai đoạn 1.
-
-**Tài liệu tham khảo của đề** (đối chiếu với `references.bib`):
-1. Interactive Computer Graphics, Edward Angel (đề ghi "Engel"; tên đúng của tác giả cần kiểm trên sách) — chưa trích
-2. OpenGL Programming Guide, Kessenich, Sellers — chưa trích
-3. OpenGL Superbible, Wright, Haemel, Sellers, Lipchak — chưa trích
-4. Computer Graphics Programming in OpenGL with C++, V. Scott Gordon, John Clevenger — chưa trích
-5. Learn OpenGL, Joey de Vries — đã trích (`learnopengl`)
-
-Chỉ trích những sách nhóm thật sự đã dùng, ở đúng nội dung đã dùng (ví dụ ma trận và phép chiếu, pipeline OpenGL).
-
-**Cách viết "đọc được hầu hết định dạng":** Assimp đọc nhiều định dạng hơn 8 định dạng trong bảng, nhưng báo cáo chỉ nên khẳng định 8 định dạng mà hộp thoại mở tệp của Editor liệt kê (`WxEditorWindow.cpp`), và chỉ ghi "đạt" cho định dạng đã mở thử một tệp thật. Mục 3.9 đã nêu nguyên tắc này; chương 6 chưa có bảng kết quả theo định dạng.
-
-## 4. Việc cần làm, theo thứ tự đề nghị
-
-1. Gửi phân công và tỉ lệ đóng góp; điền `front/phancong.tex` và chương 7.
-2. Chụp ảnh Editor thật và thay các `\hinhcho`. Thêm ảnh/sơ đồ cho các chương khác.
-3. Chương 5: thêm sequence diagram, component diagram, thiết kế giao diện; mỗi use-case một bảng đặc tả. Cả nhóm đọc lại lý do chọn của D1-D8.
-4. Chương 6: ghi phiên bản thư viện từ `vcpkg.json`, chép lệnh biên dịch từ README của repo mã nguồn và chạy thử, đo hiệu năng (NFR5 ở chương 4 đang chờ ngưỡng).
-5. Chương 2: mở từng nguồn trích dẫn và đối chiếu số phiên bản, giấy phép, yêu cầu phần cứng với tài liệu chính thức.
-6. (Đã làm) Đồng bộ cách gọi sản phẩm ở chương 2 và 7 với chương 1.
-7. Chương 7: điền cột nhân sự của bảng kế hoạch tuần, phân công và rủi ro (đã có khung và mục 7.1 đối chiếu nhiệm vụ).
-8. (Đã có) "Kết chương" ở các chương 3 đến 7.
-8b. **Làm một phần:** chương 6 đã có bảng kiểm chứng theo định dạng (`tab:kiemchung`) và quan sát hiển thị tám tệp. Còn thiếu: mở lại `Cube.fbx` và `TestCharacter.glb` trong Editor; mở lại `spider.fbx` và `cube_with_diffuse_texture.3DS` sau khi có texture cạnh tệp (đã copy vào `tests/assets/models`) để xác nhận texture hiện; chụp ảnh các kết quả thay `\hinhcho`; kiểm giấy phép các tệp mẫu của Assimp. Mở từng nguồn của mục 3.10 để đối chiếu, nhất là `spec3ds` (có khối texture không) và `stlwiki`.
-8c. **Mới:** trích các sách của đề (mục 3b) ở chương 3 hoặc phần OpenGL, chỉ những sách đã dùng.
-8d. **Mới:** chương 2, thêm ảnh giao diện cho Unity, Unreal Engine, Blender, glTF Sample Viewer (mỗi hệ thống một ảnh), vì chương đang mô tả bố cục Hierarchy, Inspector, Scene view hoàn toàn bằng chữ. Tự chụp màn hình khi chạy từng phần mềm, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép. Unreal cần máy mạnh (tài liệu Epic khuyến nghị 32 GB RAM); nếu không chạy được thì dùng ảnh có nguồn rõ hoặc bỏ ảnh Unreal. Chỉ dùng logo thì sạch hơn nhưng không thay được ảnh giao diện; logo là nhãn hiệu đã đăng ký, nếu dùng thì lấy từ trang truyền thông chính thức của hãng và kiểm điều khoản thương hiệu (chưa tra). Nên có `\hinhcho` làm khung tạm cho đến khi có ảnh.
-9. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp). Phụ lục C đã có.
-10. Viết lại tóm tắt sau cùng với số liệu đo được.
-11. Chạy `citation-check` trên `references.bib`; mục ghi `[CHƯA KIỂM TRA]` cần đối chiếu. Riêng `iso12113` mới đối chiếu qua tìm kiếm, cần mở trang ISO xác nhận lại.
-12. Trước khi nộp: gỡ mọi `\TODO` đỏ, biên dịch đủ lượt, rà chính tả và thuật ngữ cho thống nhất (ví dụ "model" hay "mô hình").
+Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng file mô hình và viết báo cáo tốt nghiệp. Chỉ khẳng định 8 định dạng mà hộp thoại mở tệp của Editor liệt kê (`WxEditorWindow.cpp`), và chỉ ghi "đạt" cho định dạng đã mở thử một tệp thật.
 
 ## 5. Điều cần giữ khi sửa
 
-- Nội dung kỹ thuật phải khớp `CLAUDE.md` của repo mã nguồn: một namespace `CoreEngine` cho `Core/`; tầng `Core` ← `Domain` ← `Editor`; client không thấy system; hiện chỉ có OpenGL 4.1 và wxWidgets; importer đi qua `AssimpSceneImporter` → `ModelNodeBuilder`.
-- Giới hạn đã nêu ở chương 7 (không animation/xương, không normal map, Phong chưa PBR, sắp xếp trong suốt theo mesh, chọn bằng hộp bao, chưa có bản Release và CI) cần được kiểm lại với mã nguồn trước khi nộp.
-- Macro dùng chung ở `macros.tex`: `\TODO{}` (chữ đỏ, tìm bằng "CẦN"), `\code{}`, `\hinhcho{caption}{label}{gợi ý}`. Khi có ảnh thật, thay `\hinhcho` bằng `figure` + `\includegraphics`.
-- Nhãn chương 1 được các chương khác tham chiếu: `ch:gioithieu`, `tab:muctieu`. Mã M1 đến M6 được chương 2 và 7 dùng; không đổi mã khi sửa bảng.
-- Số đo trang nằm ở dòng `geometry` và khối `fancyhdr` trong `main.tex`; `\headheight` phải đủ cho logo, nếu không `fancyhdr` báo cảnh báo ở mọi trang. Màu liên kết nằm ở khối `\hypersetup` cùng file.
-- Số liệu ở chương 1 đã đối chiếu: Perforce (bản PDF 2025, các số 65%, 53%, 14%, 11%, 63%, 47%) và JetBrains (trang gốc). Không thêm số liệu AAA nếu không kèm lưu ý khảo sát có ít người trả lời từ AAA.
+- Khớp `CLAUDE.md` repo mã nguồn: một namespace `CoreEngine` cho `Core/`; tầng `Core` ← `Domain` ← `Editor`; client không thấy system; hiện chỉ có OpenGL 4.1 và wxWidgets; importer đi qua `AssimpSceneImporter` → `ModelNodeBuilder`.
+- Giới hạn ở chương 7 (không animation/xương, không normal map, Phong chưa PBR, sắp xếp trong suốt theo mesh, chọn bằng hộp bao, chưa có bản Release và CI) cần kiểm lại với mã nguồn trước khi nộp.
+- Macro ở `macros.tex`: `\TODO{}` (chữ đỏ), `\code{}`, `\hinhcho{caption}{label}{gợi ý}`; khi có ảnh thật, thay `\hinhcho` bằng `figure` + `\includegraphics`.
+- Nhãn và mã được tham chiếu chéo: `ch:gioithieu`, `tab:muctieu`, M1 đến M6 (chương 2 và 7 dùng); không đổi khi sửa bảng.
+- `main.tex`: dòng `geometry` và khối `fancyhdr` (`\headheight` đủ cho logo, nếu không `fancyhdr` báo cảnh báo mọi trang); màu liên kết ở `\hypersetup` (`citecolor=blue`, đổi `black` nếu bản in cần).
+- Số liệu chương 1 đã đối chiếu với Perforce (PDF 2025) và JetBrains; không thêm số liệu AAA nếu không kèm lưu ý ít người trả lời từ AAA.
+- Template khoa dùng lớp `book` với `\chapter`; báo cáo dùng `article` với `\section`, chưa đổi. Nguồn web dùng `biblatex` kiểu IEEE, ngày truy cập trong `note` của `references.bib`.
 
 ## 6. Chưa kiểm chứng
 
-- Chưa đọc nửa sau các chương 5, 6, 7 và `references.bib` từng mục (ngoài ba mục mới của chương 1).
-- Chưa đối chiếu số liệu trong chương với repo mã nguồn (số test, số tài liệu `docs/`, định dạng được hỗ trợ ở chương 3 đến 7).
-- Chưa biết khoa có yêu cầu riêng cho kỳ HK261 ngoài template và bài mẫu đã có.
-- Mã lớp/nhóm `DAGD1-045` là suy luận từ mã đề tài, chưa xác nhận.
+- Chưa đọc nửa sau chương 5, 6, 7 và từng mục `references.bib` (ngoài ba mục của chương 1).
+- Chưa đối chiếu số liệu trong chương với repo mã nguồn (số test, số tài liệu `docs/`).
+- Chưa biết khoa có yêu cầu riêng cho HK261 ngoài template và bài mẫu.
