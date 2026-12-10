@@ -44,7 +44,7 @@ Có ba cách chọn: giao tia với tam giác (chính xác, chậm với model l
 \subsubsection{D7 -- Bộ cấp phát bộ nhớ chuyên dụng}
 Các đối tượng tài nguyên GPU (buffer, shader, texture, framebuffer) được tạo và hủy nhiều lần; cấp phát rời rạc bằng \code{new}/\code{delete} làm bộ nhớ phân mảnh và khó kiểm soát vòng đời. Engine có ba bộ cấp phát: \code{LinearAllocator} (cấp phát tuyến tính, chỉ xóa cả khối), \code{StackAllocator} (giải phóng theo thứ tự ngược) và \code{PoolAllocator} (khối kích thước cố định, giải phóng theo thứ tự bất kỳ). \code{MemoryManager} giữ một \code{LinearAllocator} cho từng khung hình, được xóa mỗi khung, và một \code{StackAllocator}. \code{MemoryChunkManager} cấp các khối cố định từ nhiều \code{MemoryChunk}, mỗi chunk bọc một \code{PoolAllocator}, và tạo chunk mới khi các chunk cũ đầy.
 
-Nơi dùng thực tế: các đối tượng tài nguyên OpenGL (\code{OpenglVertexBuffer}, \code{OpenglShader}, \code{OpenglTexture}, \dots) lấy bộ nhớ từ một \code{MemoryChunkManager} riêng cho từng loại, thuộc \code{OpenglResourceManager}; các đối tượng framebuffer lấy từ các chunk của \code{OpenglFrameBufferManager}. Các lớp này nạp chồng \code{operator new}/\code{operator delete} nên dùng \code{delete} thường vẫn giải phóng đúng. Cái giá là thêm một tầng quản lý bộ nhớ phải bảo trì. Hiệu quả so với cấp phát hệ thống \textbf{chưa đo} (chưa có benchmark trong \code{tests}); mục đích hiện tại là kiểm soát vòng đời và tính cục bộ của dữ liệu, không phải một con số tăng tốc. Các bộ cấp phát có nhóm kiểm thử riêng trong \code{test_core} (nhóm \code{Memory}).
+Nơi dùng thực tế: các đối tượng tài nguyên OpenGL (\code{OpenglVertexBuffer}, \code{OpenglShader}, \code{OpenglTexture}, v.v.) lấy bộ nhớ từ một \code{MemoryChunkManager} riêng cho từng loại, thuộc \code{OpenglResourceManager}; các đối tượng framebuffer lấy từ các chunk của \code{OpenglFrameBufferManager}. Các lớp này nạp chồng \code{operator new}/\code{operator delete} nên dùng \code{delete} thường vẫn giải phóng đúng. Cái giá là thêm một tầng quản lý bộ nhớ phải bảo trì. Hiệu quả so với cấp phát hệ thống \textbf{chưa đo} (chưa có benchmark trong \code{tests}); mục đích hiện tại là kiểm soát vòng đời và tính cục bộ của dữ liệu, không phải một con số tăng tốc. Các bộ cấp phát có nhóm kiểm thử riêng trong \code{test_core} (nhóm \code{Memory}).
 
 \subsubsection{D8 -- Giao diện và factory cho nền tảng}
 Cửa sổ và renderer đi qua hai giao diện \code{IWindow} và \code{IRendererPlatform}. Hai factory \code{WindowPlatformFactory} và \code{RendererPlatformFactory} tạo bản cài đặt. Mã engine phụ thuộc giao diện nên có thể thay bằng bản giả khi kiểm thử; nhờ vậy các bộ test của \code{Core} và \code{Editor} chạy được không cần màn hình (NFR3).
@@ -229,7 +229,7 @@ Người dùng chọn một mục trong menu Create hoặc trong menu chuột ph
         \lifeline{n}{7.2}{Node}{7.0}
         \lifeline{p}{10.8}{Node-\\Presets}{7.0}
         \msg{-1.3}{0}{3.6}{\code{CreateNode(preset, parent)}}{solid}
-        \msg{-2.3}{3.6}{7.2}{\code{CreateChild(tên)}}{solid}
+        \msg{-2.3}{3.6}{7.2}{\code{CreateChild(name)}}{solid}
         \msg{-3.1}{7.2}{3.6}{\code{Node*}}{dashed}
         \msg{-4.1}{3.6}{10.8}{\code{Apply(node, preset)}}{solid}
         \msg{-5.1}{3.6}{0}{\code{RefreshScene()}}{solid}
@@ -250,8 +250,8 @@ Khi người dùng kéo một node trong Hierarchy, \code{HierarchyPanel} nhớ 
         \lifeline{e}{3.6}{Editor-\\Application}{6.2}
         \lifeline{n}{7.2}{Node}{6.2}
         \lifeline{w}{10.8}{WxEditor-\\Window}{6.2}
-        \msg{-1.3}{0}{3.6}{\code{ReparentNode(node, đích)}}{solid}
-        \msg{-2.3}{3.6}{7.2}{\code{SetParent(đích, true)}}{solid}
+        \msg{-1.3}{0}{3.6}{\code{ReparentNode(node, target)}}{solid}
+        \msg{-2.3}{3.6}{7.2}{\code{SetParent(target, true)}}{solid}
         \msg{-3.1}{7.2}{3.6}{\code{true} / \code{false}}{dashed}
         \msg{-4.1}{3.6}{10.8}{\code{RefreshScene()} khi \code{true}}{solid}
         \msg{-5.1}{3.6}{0}{kết quả}{dashed}
@@ -268,7 +268,7 @@ Hình \ref{fig:component} cho thấy các thành phần chính của mỗi tần
 
 \begin{figure}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
+    \hspace*{-3mm}\resizebox{165mm}{!}{%
     \begin{tikzpicture}[font=\scriptsize,
         comp/.style={draw, fill=white, rounded corners=1pt, minimum width=2.7cm, minimum height=0.9cm, align=center},
         mui/.style={-{Stealth[length=1.8mm]}},
@@ -305,12 +305,21 @@ Hình \ref{fig:component} cho thấy các thành phần chính của mỗi tần
     \label{fig:component}
 \end{figure}
 
+Quy tắc phụ thuộc giữa ba tầng được giữ như sau, và kiểm bằng cách tìm lệnh \texttt{\#include} ngược tầng (NFR1):
+\begin{itemize}
+    \item \code{Core} không biết \code{Domain} hay \code{Editor}.
+    \item \code{Domain} dùng \code{Core}, không dùng \code{Editor}.
+    \item \code{Editor} là công cụ đặt trên \code{Core}; chỉ dùng \code{Domain} để nhập model, qua \code{ModelImport}.
+    \item Client không thấy system. Chỉ \code{TextureLibrary} và \code{GridGizmo} của Editor lấy trực tiếp \code{RendererSystem} từ \code{SystemManager}; phần còn lại của Editor cần resource manager thì hỏi \code{TextureLibrary}.
+    \item Tiêu đề của wxWidgets và OpenGL chỉ xuất hiện trong tệp \code{.cpp} và tiêu đề của từng nền tảng, không nằm trong các tiêu đề dùng chung.
+\end{itemize}
+
 \subsubsection{Thành phần của Editor}
 Hình \ref{fig:componenteditor} tách Editor thành năm nhóm. \code{EditorApplication} giữ cảnh, vùng chọn và camera, các nhóm còn lại làm việc qua nó: các panel gọi lệnh của \code{EditorApplication} giữa các khung hình, các gizmo và \code{ViewportPicker} được cập nhật mỗi khung từ \code{HandleViewportInput}, \code{ModelImport} nhập model và \code{TextureLibrary} cấp texture. Mỗi loại component có một bộ kiểm tra riêng đăng ký ở \code{InspectorPanel}, nên thêm loại component mới không phải sửa Inspector (NFR8).
 
 \begin{figure}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
+    \hspace*{-3mm}\resizebox{165mm}{!}{%
     \begin{tikzpicture}[font=\scriptsize, y=1.25cm,
         comp/.style={draw, fill=white, rounded corners=1pt, minimum width=2.5cm, minimum height=0.7cm, align=center},
         grp/.style={draw, thick, rounded corners, fill=blue!5, inner sep=0.2cm},
@@ -361,12 +370,52 @@ Hình \ref{fig:componenteditor} tách Editor thành năm nhóm. \code{EditorAppl
     \label{fig:componenteditor}
 \end{figure}
 
+Bảng \ref{tab:tpeditor} nêu trách nhiệm của từng thành phần trong hình. Các gizmo, lưới và hộp bao vùng chọn là các actor của Editor nằm ngoài cây cảnh, vẽ bằng \code{MeshComponent} dùng màu đỉnh và \code{MeshConfigComponent} bật trộn màu, tắt kiểm tra độ sâu để hiện đè lên cảnh; hộp bao vùng chọn vẽ đặc và có kiểm tra độ sâu, dựng lại ở tọa độ thế giới mỗi khung.
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
+    \caption{Thành phần của Editor}\label{tab:tpeditor}\\
+    \hline
+    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endfirsthead
+    \hline
+    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endhead
+    \code{EditorApplication} & Kế thừa \code{Application}; giữ cảnh (node gốc), vùng chọn và camera của Editor; cung cấp các lệnh \code{NewScene}, \code{ImportModel}, \code{CreateNode}, \code{DeleteNode}, \code{RenameNode}, \code{ReparentNode}, \code{Select}, \code{FocusSelected}; xử lý chuột và phím trong viewport mỗi khung \\
+    \hline
+    \code{WxEditorWindow} & Cài đặt \code{IWindow} từ đầu: \code{wxFrame}, wxAUI, menu, thanh công cụ, thanh trạng thái; nhận cửa sổ qua \code{ApplicationConfiguration::InjectedWindow} \\
+    \hline
+    \code{WxEditorViewportCanvas}\newline\code{WxEditorKeyboardInput}\newline\code{WxEditorMouseInput} & Viewport OpenGL và đầu vào của Editor, dẫn xuất từ \code{KeyboardInput} và \code{MouseInput}; không dùng lại \code{WxWindow} hay mã đầu vào wx của \code{Core} \\
+    \hline
+    \code{HierarchyPanel} & Hiện cây \code{Node}; chọn, đổi tên, xóa, thêm node con và kéo thả đổi node cha bằng cách gọi lệnh của \code{EditorApplication} \\
+    \hline
+    \code{InspectorPanel}\newline\code{IComponentInspector} & Bảng thuộc tính của node đang chọn; mỗi loại component (Transform, Mesh, vật liệu, cấu hình vẽ, ba loại đèn, camera, skybox) có một bộ kiểm tra riêng đăng ký ở \code{InspectorPanel::SetEditor} \\
+    \hline
+    \code{LightingPanel} & Chỉnh ánh sáng môi trường và thiết lập bóng đổ của cả cảnh qua \code{EditorApplication}, nơi gọi \code{LightManager} \\
+    \hline
+    \code{TransformGizmo} & Tay cầm Move, Rotate, Scale; \code{BeginDrag}, \code{Drag}, \code{EndDrag}; giữ Ctrl để làm tròn bước \\
+    \hline
+    \code{LightGizmo}\newline\code{SelectionBoundsGizmo}\newline\code{GridGizmo} & Vẽ tia của đèn, hộp bao của node đang chọn, và lưới nền bằng một mặt phẳng bám theo camera với shader riêng \\
+    \hline
+    \code{ViewportPicker} & Đổi điểm bấm thành tia và chọn node có hộp bao bị tia cắt gần nhất (quyết định D5) \\
+    \hline
+    \code{EditorCameraScript} & \code{Script} điều khiển camera quỹ đạo và chế độ bay \\
+    \hline
+    \code{NodePresets} & Dựng chín loại node mẫu và cảnh mặc định \\
+    \hline
+    \code{ModelImport} & Điểm duy nhất của Editor dùng \code{Domain}: gọi \code{AssimpSceneImporter} và \code{ModelNodeBuilder}, trả \code{ModelImportResult} (gốc model, số node, mesh, đỉnh, tam giác, danh sách texture) \\
+    \hline
+    \code{TextureLibrary} & Nạp texture và cubemap qua resource manager của renderer, nhớ nguồn tệp của chúng để Inspector hiển thị \\
+    \hline
+\end{xltabular}
+
 \subsubsection{Thành phần của Core}
 Hình \ref{fig:componentcore} cho thấy \code{Core}. \code{Application} sở hữu cửa sổ, bộ renderer, bộ phát sự kiện và thời gian, đăng ký \code{ScriptSystem} rồi \code{RendererSystem} vào \code{SystemManager}, và điều khiển toàn bộ vòng đời. \code{RendererSystem} gom các việc của renderer: bóng đổ, ánh sáng, camera chính và tài nguyên, còn phần riêng của OpenGL nằm sau \code{IRendererPlatform}. Client không thấy các system: chỉ \code{Application} và \code{Script} là mặt tiếp xúc.
 
 \begin{figure}[H]
     \centering
-    \resizebox{\textwidth}{!}{%
+    \hspace*{-3mm}\resizebox{165mm}{!}{%
     \begin{tikzpicture}[font=\scriptsize, y=1.25cm,
         comp/.style={draw, fill=white, rounded corners=1pt, minimum width=2.6cm, minimum height=0.7cm, align=center},
         grp/.style={draw, thick, rounded corners, fill=orange!5, inner sep=0.2cm},
@@ -421,6 +470,48 @@ Hình \ref{fig:componentcore} cho thấy \code{Core}. \code{Application} sở h�
     \caption{Sơ đồ thành phần: \code{Core}}
     \label{fig:componentcore}
 \end{figure}
+
+Bảng \ref{tab:tpcore} nêu trách nhiệm của các thành phần \code{Core}.
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
+    \caption{Thành phần của \code{Core}}\label{tab:tpcore}\\
+    \hline
+    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endfirsthead
+    \hline
+    \textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endhead
+    \code{Application} & Điều khiển vòng đời: \code{Init} (cửa sổ, renderer, system, sự kiện), vòng lặp, \code{Shutdown}; client ghi đè \code{OnInitClient}, \code{OnLoopClient}, \code{OnShutdownClient} \\
+    \hline
+    \code{IWindow}\newline\code{IWindowVisitor}\newline\code{WindowPlatformFactory} & Trừu tượng hóa cửa sổ nền tảng và tạo bản cài đặt theo \code{WindowPlatformSpec} \\
+    \hline
+    \code{KeyboardInput}\newline\code{MouseInput}\newline\code{EventDispatcher} & Đầu vào dạng truy vấn trạng thái và dạng sự kiện; \code{EventDispatcher} chuyển sự kiện tới các bên đăng ký, bên nào trả \code{true} thì dừng truyền \\
+    \hline
+    \code{Time}\newline\code{Logger} & Thời gian khung hình và bước cố định; ghi nhật ký qua các macro \code{IP_ENGINE_*} và \code{IP_CLIENT_*} \\
+    \hline
+    \code{SystemManager} & Giữ các system, sắp thứ tự bằng thuật toán Kahn, gọi \code{FixedUpdate} và \code{Update} \\
+    \hline
+    \code{ComponentManager}\newline\code{EntityManager}\newline\code{Node}\newline\code{Actor} & Kho component, định danh entity, cây cảnh và actor \\
+    \hline
+    \code{ScriptSystem}\newline\code{Script} & Cập nhật các script đang bật; vòng đời \code{OnCreate}, \code{OnFixedUpdate}, \code{OnUpdate}, \code{OnDestroy} \\
+    \hline
+    \code{RendererSystem} & Vẽ mesh, skybox, ánh sáng và bóng đổ mỗi khung; sắp vật thể trộn \\
+    \hline
+    \code{ShadowRenderer} & Vẽ bản đồ bóng (atlas cho đèn có hướng và đèn chiếu, cubemap cho đèn điểm) trước lượt vẽ cảnh \\
+    \hline
+    \code{LightManager}\newline\code{CameraManager} & Giữ các đèn, ánh sáng môi trường và thiết lập bóng của cả cảnh, dựng \code{LightBlock}; giữ camera chính \\
+    \hline
+    \code{IRendererPlatform}\newline\code{OpenglRendererPlatform} & Phần riêng của API đồ họa; bản OpenGL sở hữu các bộ quản lý tài nguyên và framebuffer \\
+    \hline
+    \code{BaseResourceManager} & Tạo và sở hữu buffer, shader, texture, cubemap, tra theo mã \\
+    \hline
+    \code{MemoryManager}\newline\code{MemoryChunkManager} & Bộ nhớ theo khung hình và theo khối cố định (quyết định D7) \\
+    \hline
+\end{xltabular}
+
+Tầng \code{Domain} gồm bốn thành phần. \code{AssimpSceneImporter} đọc tệp bằng Assimp thành \code{ImportedScene}; \code{ModelNodeBuilder} dựng cây \code{Node} từ \code{ImportedScene} (quyết định D3); \code{ImportedScene} là dữ liệu trung gian giữa hai bước; \code{OrbitCamera} và \code{FreeCamera} là các bộ điều khiển camera dùng chung, hiện Editor không dùng.
 
 \subsection{Các giao diện chính}
 Bảng \ref{tab:giaodien} liệt kê các giao diện và lớp cơ sở mà phần còn lại của hệ thống dựa vào.

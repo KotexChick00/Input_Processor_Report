@@ -42,3 +42,5 @@
 ## 6. Thứ tự làm việc
 
 - Phần phân công và tỉ lệ đóng góp (`front/phancong.tex`, cột nhân sự chương 7) làm sau cùng.
+- Không dùng tiếng Việt có dấu trong \code{} (phông đánh máy không có dấu: "tên" thành chữ lỗi); dùng tên tham số tiếng Anh hoặc đưa chữ có dấu ra ngoài \code.
+- Sơ đồ thành phần được phép thu nhỏ phông chữ và lấn lề, mỗi lề tối đa 10% bề rộng lề (lề trái 30 mm: 3 mm; lề phải 20 mm: 2 mm).
