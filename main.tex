@@ -74,10 +74,15 @@
 
 \pagestyle{fancy}
 \fancyhf{} % Xóa cấu hình mặc định
-% Header/footer theo HCMUT Thesis Template: header để trống kèm đường kẻ, footer có đường kẻ và số trang ở giữa.
+% Số đo trang theo HCMUT Thesis Template (geometry ở trên); nội dung header/footer theo bài mẫu Secret Tea:
+% header: logo + tên trường/khoa, đường kẻ dưới; footer: tên báo cáo + học kỳ (trái), Trang x/N (phải), đường kẻ trên.
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
-\fancyfoot[C]{\thepage}
+\fancyhead[L]{\raisebox{-0.45\height}{\includegraphics[height=0.9cm]{HCMUT.png}}\hspace{0.3cm}%
+  \begin{tabular}[c]{@{}l@{}}\textbf{\small Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
+  \textbf{\small Khoa Khoa Học \& Kỹ Thuật Máy Tính}\end{tabular}}
+\fancyfoot[L]{\footnotesize Báo cáo Đồ án chuyên ngành (\MaMon) - \KhoaHoc}
+\fancyfoot[R]{\footnotesize Trang \thepage/\pageref{LastPage}}
 
 \def\mathrlap{\mathpalette\mathrlapinternal} 
 \def\mathclap{\mathpalette\mathclapinternal}
@@ -119,7 +124,8 @@
 \lstset{style=mystyle}
 \input{verilogstyle}
 \input{styles}
-\setlength{\headheight}{14.94pt}
+\setlength{\headheight}{32pt}
+\setlength{\headsep}{3mm}
 
 % ---------------------------------------------------------------------------
 % PHẦN BỔ SUNG SO VỚI TEMPLATE GỐC (preamble phía trên giữ nguyên)
