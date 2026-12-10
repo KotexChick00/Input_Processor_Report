@@ -44,3 +44,4 @@
 - Phần phân công và tỉ lệ đóng góp (`front/phancong.tex`, cột nhân sự chương 7) làm sau cùng.
 - Không dùng tiếng Việt có dấu trong \code{} (phông đánh máy không có dấu: "tên" thành chữ lỗi); dùng tên tham số tiếng Anh hoặc đưa chữ có dấu ra ngoài \code.
 - Sơ đồ thành phần được phép thu nhỏ phông chữ và lấn lề, mỗi lề tối đa 10% bề rộng trang A4 (21 mm). Hiện dùng `\hspace*{-17mm}\resizebox{190mm}`: lấn 17 mm trái, 13 mm phải. Các cột (nhóm) cách nhau rõ, mỗi nhóm chỉ một mũi tên từ đường chung.
+- Trong sơ đồ, đường nối (mũi tên, đường sống của sequence diagram) không được cắt qua chữ. Nếu cắt qua thì dời chữ tới chỗ không bị cắt, gần thành phần mà chữ nhắc đến (nhãn của message đặt ở khoảng giữa hai đường sống, dùng tham số \msg[pos]{...}; nhãn tên nhóm đặt ở góc không có đường đi qua).

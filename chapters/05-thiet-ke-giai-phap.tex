@@ -63,8 +63,8 @@ Khung hình chạy năm pha như hình \ref{fig:vonglap}: \code{BeginLoop} (gi�
         \msg{-1.3}{0}{3.6}{\code{Update(dt)}}{solid}
         \msg{-2.3}{3.6}{7.2}{\code{OnUpdate(dt)}}{solid}
         \msg{-3.1}{7.2}{3.6}{xong}{dashed}
-        \msg{-4.1}{3.6}{10.8}{\code{OnUpdate(dt)}}{solid}
-        \msg{-4.9}{10.8}{3.6}{đã vẽ}{dashed}
+        \msg[0.75]{-4.1}{3.6}{10.8}{\code{OnUpdate(dt)}}{solid}
+        \msg[0.75]{-4.9}{10.8}{3.6}{đã vẽ}{dashed}
         \msg{-5.7}{3.6}{0}{xong}{dashed}
     \end{tikzpicture}
     \caption{Trình tự cập nhật system trong một khung hình}
@@ -178,8 +178,8 @@ Người dùng chọn File $\rightarrow$ Open Model (Ctrl+O) hoặc thả tệp 
         \msg{-2.3}{3.3}{6.6}{\code{Load(path, ...)}}{solid}
         \msg{-3.3}{6.6}{9.9}{\code{ImportScene(path)}}{solid}
         \msg{-4.3}{9.9}{6.6}{\code{ImportedScene}}{dashed}
-        \msg{-5.3}{6.6}{13.2}{\code{Build(scene, ...)}}{solid}
-        \msg{-6.3}{13.2}{6.6}{\code{Node} gốc}{dashed}
+        \msg[0.75]{-5.3}{6.6}{13.2}{\code{Build(scene, ...)}}{solid}
+        \msg[0.75]{-6.3}{13.2}{6.6}{\code{Node} gốc}{dashed}
         \msg{-7.3}{6.6}{3.3}{\code{ModelImportResult}}{dashed}
         \msg{-8.3}{3.3}{0}{\code{RefreshScene()}}{solid}
     \end{tikzpicture}}
@@ -197,16 +197,16 @@ Mỗi khung hình, \code{EditorApplication::HandleViewportInput} xử lý chuộ
         \lifeline{mo}{0}{Mouse-\\Input}{11.6}
         \lifeline{ea}{4.2}{Editor-\\Application}{11.6}
         \lifeline{tg}{8.4}{Transform-\\Gizmo}{11.6}
-        \lifeline{vp}{12.6}{Viewport-\\Picker}{11.6}
-        \node[font=\scriptsize\itshape, anchor=west] at (0,-1.0) {Trường hợp A: nhấp vào vật thể};
+        \lifeline{vp}{13.6}{Viewport-\\Picker}{11.6}
+        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-1.0) {A. Nhấp vào vật thể};
         \msg{-1.8}{0}{4.2}{nhấn nút trái}{solid}
         \msg{-2.6}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
         \msg{-3.4}{8.4}{4.2}{\code{false}}{dashed}
         \msg{-4.2}{0}{4.2}{nhả nút trái}{solid}
-        \msg{-5.0}{4.2}{12.6}{\code{Pick(root, camera, pos, size)}}{solid}
-        \msg{-5.8}{12.6}{4.2}{\code{Node*}}{dashed}
-        \draw[gray, dotted] (-1,-6.4) -- (13.8,-6.4);
-        \node[font=\scriptsize\itshape, anchor=west] at (0,-6.8) {Trường hợp B: kéo một tay cầm};
+        \msg[0.75]{-5.0}{4.2}{13.6}{\code{Pick(root, camera, pos, size)}}{solid}
+        \msg[0.75]{-5.8}{13.6}{4.2}{\code{Node*}}{dashed}
+        \draw[gray, dotted] (-1,-6.4) -- (14.8,-6.4);
+        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-6.8) {B. Kéo một tay cầm};
         \msg{-7.6}{0}{4.2}{nhấn nút trái}{solid}
         \msg{-8.4}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
         \msg{-9.2}{8.4}{4.2}{\code{true}}{dashed}
@@ -225,15 +225,15 @@ Người dùng chọn một mục trong menu Create hoặc trong menu chuột ph
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
         \lifeline{w}{0}{WxEditor-\\Window}{7.0}
-        \lifeline{e}{3.6}{Editor-\\Application}{7.0}
-        \lifeline{n}{7.2}{Node}{7.0}
-        \lifeline{p}{10.8}{Node-\\Presets}{7.0}
-        \msg{-1.3}{0}{3.6}{\code{CreateNode(preset, parent)}}{solid}
-        \msg{-2.3}{3.6}{7.2}{\code{CreateChild(name)}}{solid}
-        \msg{-3.1}{7.2}{3.6}{\code{Node*}}{dashed}
-        \msg{-4.1}{3.6}{10.8}{\code{Apply(node, preset)}}{solid}
-        \msg{-5.1}{3.6}{0}{\code{RefreshScene()}}{solid}
-        \msg{-6.1}{3.6}{0}{\code{SetStatusText(...)}}{solid}
+        \lifeline{e}{4.2}{Editor-\\Application}{7.0}
+        \lifeline{n}{8.4}{Node}{7.0}
+        \lifeline{p}{12.6}{Node-\\Presets}{7.0}
+        \msg{-1.3}{0}{4.2}{\code{CreateNode(preset, parent)}}{solid}
+        \msg{-2.3}{4.2}{8.4}{\code{CreateChild(name)}}{solid}
+        \msg{-3.1}{8.4}{4.2}{\code{Node*}}{dashed}
+        \msg[0.75]{-4.1}{4.2}{12.6}{\code{Apply(node, preset)}}{solid}
+        \msg{-5.1}{4.2}{0}{\code{RefreshScene()}}{solid}
+        \msg{-6.1}{4.2}{0}{\code{SetStatusText(...)}}{solid}
     \end{tikzpicture}}
     \caption{Trình tự thêm node từ preset}
     \label{fig:seqpreset}
@@ -247,14 +247,14 @@ Khi người dùng kéo một node trong Hierarchy, \code{HierarchyPanel} nhớ 
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
         \lifeline{h}{0}{Hierarchy-\\Panel}{6.2}
-        \lifeline{e}{3.6}{Editor-\\Application}{6.2}
-        \lifeline{n}{7.2}{Node}{6.2}
-        \lifeline{w}{10.8}{WxEditor-\\Window}{6.2}
-        \msg{-1.3}{0}{3.6}{\code{ReparentNode(node, target)}}{solid}
-        \msg{-2.3}{3.6}{7.2}{\code{SetParent(target, true)}}{solid}
-        \msg{-3.1}{7.2}{3.6}{\code{true} / \code{false}}{dashed}
-        \msg{-4.1}{3.6}{10.8}{\code{RefreshScene()} khi \code{true}}{solid}
-        \msg{-5.1}{3.6}{0}{kết quả}{dashed}
+        \lifeline{e}{4.2}{Editor-\\Application}{6.2}
+        \lifeline{n}{8.4}{Node}{6.2}
+        \lifeline{w}{12.6}{WxEditor-\\Window}{6.2}
+        \msg{-1.3}{0}{4.2}{\code{ReparentNode(node, target)}}{solid}
+        \msg{-2.3}{4.2}{8.4}{\code{SetParent(target, true)}}{solid}
+        \msg{-3.1}{8.4}{4.2}{\code{true} / \code{false}}{dashed}
+        \msg[0.75]{-4.1}{4.2}{12.6}{\code{RefreshScene()} khi \code{true}}{solid}
+        \msg{-5.1}{4.2}{0}{kết quả}{dashed}
     \end{tikzpicture}}
     \caption{Trình tự đổi node cha bằng kéo thả}
     \label{fig:seqreparent}
@@ -291,7 +291,7 @@ Hình \ref{fig:component} cho thấy các thành phần chính của mỗi tần
         \node[comp] (rs) at (15.2,-6.4) {RendererSystem,\\ResourceManager};
         \begin{scope}[on background layer]
             \node[draw, thick, rounded corners, fill=blue!5, fit=(ea)(win)(giz)(mi)(tl), inner sep=0.35cm, label={[font=\small\bfseries]north west:Editor}] {};
-            \node[draw, thick, rounded corners, fill=green!5, fit=(oc)(imp)(bld), inner sep=0.35cm, label={[font=\small\bfseries]north west:Domain}] {};
+            \node[draw, thick, rounded corners, fill=green!5, fit=(oc)(imp)(bld), inner sep=0.35cm, label={[font=\small\bfseries, anchor=south east]north east:Domain}] {};
             \node[draw, thick, rounded corners, fill=orange!5, fit=(app)(iw)(sc)(nd)(rs), inner sep=0.35cm, label={[font=\small\bfseries]north west:Core}] {};
         \end{scope}
         \draw[ke] (ea) -- (app);

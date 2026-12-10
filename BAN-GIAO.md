@@ -7,7 +7,7 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 ## 1. Hiện trạng
 
 - **Biên dịch:** `pdflatex main`, `biber main`, `pdflatex main` hai lần (bìa vẽ bằng `tikz` `remember picture` cần hai lượt). Thiếu `biber` thì trích dẫn hiện tên khóa thay vì `[n]`.
-- **Kích thước:** 86 trang vật lý, 76 trang nội dung (footer `x/76` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
+- **Kích thước:** 85 trang vật lý, 75 trang nội dung (footer `x/75` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
 - **Mẫu đối chiếu:** `examples/2212243_2212432_DACN_251.pdf` (75 trang, 66 trang nội dung; thư mục `examples/` chưa theo dõi bởi git). Template khoa: `template/`.
 - **Tài liệu tham khảo:** `references.bib` 32 mục. Tám mục của mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) ghi `[CHƯA KIỂM TRA]`; `iso12113` mới đối chiếu qua tìm kiếm.
 

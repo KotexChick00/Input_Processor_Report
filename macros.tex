@@ -25,8 +25,8 @@
 \newcommand{\lifeline}[4]{%
   \node[draw, fill=blue!6, font=\scriptsize, align=center, minimum width=2.1cm, minimum height=0.9cm] (#1) at (#2,0) {#3};
   \draw[dashed, gray] (#1.south) -- (#2,-#4);}
-\newcommand{\msg}[5]{%
-  \draw[-{Stealth[length=2mm]}, #5] (#2,#1) -- node[above, font=\scriptsize, align=center, inner sep=1.5pt]{#4} (#3,#1);}
+\newcommand{\msg}[6][0.5]{%
+  \draw[-{Stealth[length=2mm]}, #6] (#3,#2) -- node[pos=#1, above, font=\scriptsize, align=center, inner sep=1.5pt]{#5} (#4,#2);}
 
 % Cột X căn trái (tránh dãn chữ xấu trong bảng hẹp)
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
