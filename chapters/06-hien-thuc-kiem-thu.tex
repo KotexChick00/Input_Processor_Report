@@ -106,6 +106,58 @@ Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
     \item \code{cube_uv.ply}: hiện khối lập phương xám, không texture (tệp có UV nhưng không kèm ảnh).
 \end{itemize}
 
+Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho tám tệp trên.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/obj-spider.png}
+        \caption{\footnotesize OBJ: \code{spider.obj}}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/fbx-spider.png}
+        \caption{\footnotesize FBX: \code{spider.fbx}, mất texture}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/fbx-cubes-pivot.png}
+        \caption{\footnotesize FBX: \code{cubes_with_mirroring_and_pivot.fbx}}
+    \end{subfigure}
+
+    \vspace{4pt}
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/stl-spider.png}
+        \caption{\footnotesize STL: \code{Spider_binary.stl}}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/dae-cube.png}
+        \caption{\footnotesize DAE: \code{cube_with_2UVs.DAE}}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/3ds-fels.png}
+        \caption{\footnotesize 3DS: \code{fels.3ds}}
+    \end{subfigure}
+
+    \vspace{4pt}
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/3ds-cube.png}
+        \caption{\footnotesize 3DS: \code{cube_with_diffuse_texture.3DS}, chưa có texture}
+    \end{subfigure}\hfill
+    \begin{subfigure}[t]{0.32\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{chuong06/ply-cube.png}
+        \caption{\footnotesize PLY: \code{cube_uv.ply}}
+    \end{subfigure}
+    \caption{Các tệp mẫu mở trong Editor (nguồn: ảnh chụp của nhóm)}
+    \label{fig:dinhdang}
+\end{figure}
+
 Nhóm đã thử thêm \code{animation\_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
 
 \subsubsection{Chiếu sáng và trong suốt}
