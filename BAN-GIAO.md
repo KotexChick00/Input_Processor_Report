@@ -1,6 +1,6 @@
 # Bàn giao: báo cáo đồ án chuyên ngành CO4029 (InputProcessor)
 
-Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn báo cáo mô tả: `D:\InputProcessor` (C++20, engine ECS + Editor wxWidgets); nội dung kỹ thuật phải khớp `CLAUDE.md` của repo đó.
+Cập nhật: 2026-12-10 (cuối phiên làm chương 2 đến 5, kết chương, sơ đồ). Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn báo cáo mô tả: `D:\InputProcessor` (C++20, engine ECS + Editor wxWidgets); nội dung kỹ thuật phải khớp `CLAUDE.md` của repo đó.
 
 Đề tài `HK261-DAGD1-045`: **Viết chương trình hiển thị các dạng file mô hình trong đồ họa máy tính.** GVHD: ThS. Trần Giang Sơn. Sinh viên: Hoàng Ngọc Trần Huy (2211170), Trịnh Việt Cường (2210447). Sản phẩm được định vị là **trình xem mô hình 3D** trên một engine nhỏ kèm Editor.
 
@@ -94,6 +94,10 @@ Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng f
 - Khớp `CLAUDE.md` repo mã nguồn: một namespace `CoreEngine` cho `Core/`; tầng `Core` ← `Domain` ← `Editor`; client không thấy system; hiện chỉ có OpenGL 4.1 và wxWidgets; importer đi qua `AssimpSceneImporter` → `ModelNodeBuilder`.
 - Giới hạn ở chương 7 (không animation/xương, không normal map, Phong chưa PBR, sắp xếp trong suốt theo mesh, chọn bằng hộp bao, chưa có bản Release và CI) cần kiểm lại với mã nguồn trước khi nộp.
 - Macro ở `macros.tex`: `\TODO{}` (chữ đỏ), `\code{}`, `\hinhcho{caption}{label}{gợi ý}`; khi có ảnh thật, thay `\hinhcho` bằng `figure` + `\includegraphics`.
+- Sequence diagram: \lifeline{id}{x}{nhãn}{dài} và \msg[pos]{y}{x1}{x2}{nhãn}{solid|dashed}; pos (mặc định 0,5) đặt nhãn dọc mũi tên, dùng 0,75 khi message đi qua một đường sống ở giữa để nhãn không bị cắt. Khoảng cách đường sống 3,3 đến 4,2 cm tùy độ dài nhãn.
+- Không đặt chữ có dấu trong `\code{}` (phông đánh máy thiếu dấu, hiện chữ lỗi); dùng tên tham số tiếng Anh.
+- Bảng dài dùng xltabular (ngắt trang được), cột đầu p{5.4cm}; tên lớp dài trong cột đầu ngắt dòng bằng \newline.
+- Ba sơ đồ thành phần ở mục 5.5 (ig:component*) được lấn lề mỗi bên tối đa 10% bề rộng trang; các sơ đồ khác giữ trong lề. Đường nối không cắt qua chữ.
 - Nhãn và mã được tham chiếu chéo: `ch:gioithieu`, `tab:muctieu`, M1 đến M6 (chương 2 và 7 dùng); không đổi khi sửa bảng.
 - `main.tex`: dòng `geometry` và khối `fancyhdr` (`\headheight` đủ cho logo, nếu không `fancyhdr` báo cảnh báo mọi trang); màu liên kết ở `\hypersetup` (`citecolor=blue`, đổi `black` nếu bản in cần).
 - Số liệu chương 1 đã đối chiếu với Perforce (PDF 2025) và JetBrains; không thêm số liệu AAA nếu không kèm lưu ý ít người trả lời từ AAA.
