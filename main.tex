@@ -23,6 +23,7 @@
 \usepackage{booktabs}
 \usepackage{array}
 \usepackage{fancyhdr}
+\usepackage{lastpage}
 \usepackage{algorithm2e}
 \usepackage{float}
 \usepackage[most]{tcolorbox}
@@ -71,9 +72,16 @@
 \setlength{\parindent}{1.25cm}
 
 \pagestyle{fancy}
-\renewcommand{\headrulewidth}{0pt}
 \fancyhf{} % Xóa cấu hình mặc định
-\cfoot{\thepage} % Số trang ở giữa dưới
+% Header như bài mẫu: logo + tên trường/khoa, đường kẻ dưới. Footer: tên báo cáo + học kỳ (trái), Trang x/N (phải).
+\setlength{\headheight}{34pt}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+\fancyhead[L]{\raisebox{-0.45\height}{\includegraphics[height=1.15cm]{HCMUT.png}}\hspace{0.3cm}%
+  \begin{tabular}[c]{@{}l@{}}\textbf{\normalsize Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
+  \textbf{\normalsize Khoa Khoa Học \& Kỹ Thuật Máy Tính}\end{tabular}}
+\fancyfoot[L]{\footnotesize Báo cáo Đồ án chuyên ngành (\MaMon) - \KhoaHoc}
+\fancyfoot[R]{\footnotesize Trang \thepage/\pageref{LastPage}}
 
 \def\mathrlap{\mathpalette\mathrlapinternal} 
 \def\mathclap{\mathpalette\mathclapinternal}
@@ -115,7 +123,7 @@
 \lstset{style=mystyle}
 \input{verilogstyle}
 \input{styles}
-\setlength{\headheight}{14.94pt}
+\setlength{\headheight}{34pt}
 
 % ---------------------------------------------------------------------------
 % PHẦN BỔ SUNG SO VỚI TEMPLATE GỐC (preamble phía trên giữ nguyên)
