@@ -30,10 +30,10 @@
     \label{tab:congnghe}
 \end{table}
 
-Các thư viện được khai báo trong \code{vcpkg.json} (assimp, glm, spdlog, stb, wxwidgets, glad); phiên bản được khóa bằng baseline trong \code{vcpkg-configuration.json}. Bản đã cài trên máy dựng của nhóm (đọc từ thư mục \code{vcpkg_installed} ngày 10/12/2026, sau khi nâng baseline vcpkg lên \code{504152f} vì tệp tải của gói \code{kubazip}, thư viện Assimp dùng, đã đổi hash ở upstream): Assimp 6.0.6, GLM 1.0.3, spdlog 1.17.0, stb 2026-08-02, wxWidgets 3.3.3, GLAD 0.1.36; trình biên dịch MSVC 14.52 (Visual Studio 2026, bản Community). Cấu hình máy dùng để dựng, chạy kiểm thử và mở thử các model (đọc ngày 10/12/2026): CPU AMD Ryzen 7 6800H (8 nhân, 16 luồng), RAM 15,2 GB, Windows 11 Pro (10.0.26300). Máy có hai GPU: card rời NVIDIA GeForce RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon Graphics (512 MB dành riêng, driver 32.0.21045.29003). Khi chạy Editor, Windows chọn card tích hợp AMD (kiểm bằng bộ đếm \code{GPU Engine} của tiến trình, không có tùy chọn GPU riêng cho Editor), nên các quan sát hiển thị ở mục \ref{sec:kiemchungdinhdang} thuộc card này; nhóm chưa chạy Editor trên card rời. Phiên bản OpenGL đọc bằng một chương trình thử nhỏ tạo ngữ cảnh OpenGL (chuỗi \code{GL_VERSION}): card AMD cho 4.6 (Compatibility) và 4.1 (Core, đúng mức engine yêu cầu); card NVIDIA cho 4.6 và 4.1 (Core). Cả hai card đều đủ OpenGL 4.1.
+Các thư viện được khai báo trong \code{vcpkg.json} (assimp, glm, spdlog, stb, wxwidgets, glad); phiên bản được khóa bằng baseline trong \code{vcpkg-configuration.json}. Bản đã cài trên máy dựng của nhóm: Assimp 6.0.6, GLM 1.0.3, spdlog 1.17.0, stb 2026-08-02, wxWidgets 3.3.3, GLAD 0.1.36; trình biên dịch MSVC 14.52 (Visual Studio 2026, bản Community). Cấu hình máy dùng để dựng, chạy kiểm thử và mở thử các model: CPU AMD Ryzen 7 6800H (8 nhân, 16 luồng), RAM 15,2 GB, Windows 11 Pro (10.0.26300). Máy có hai GPU: card rời NVIDIA GeForce RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon Graphics (512 MB dành riêng, driver 32.0.21045.29003). Khi chạy Editor, Windows chọn card tích hợp AMD, nên các quan sát hiển thị ở mục \ref{sec:kiemchungdinhdang} thuộc card này; nhóm chưa chạy Editor trên card rời. OpenGL: card AMD cho 4.6 (Compatibility) và 4.1 (Core, đúng mức engine yêu cầu); card NVIDIA cho 4.6 và 4.1 (Core).
 
 \subsection{Cách biên dịch và chạy}
-Các lệnh dưới đây lấy từ tệp \code{README.md} và \code{CLAUDE.md} của repo mã nguồn, dùng bộ preset trong \code{CMakePresets.json}. Trên Windows, chạy trong Developer PowerShell (preset dùng \code{cl.exe} và Ninja) và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg; lần cấu hình đầu tiên cần internet vì vcpkg cài các thư viện theo manifest.
+Các lệnh dưới đây lấy từ tệp \code{README.md} và tài liệu hướng dẫn dựng của repo mã nguồn, dùng bộ preset trong \code{CMakePresets.json}. Trên Windows, chạy trong Developer PowerShell (preset dùng \code{cl.exe} và Ninja) và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg; lần cấu hình đầu tiên cần internet vì vcpkg cài các thư viện theo manifest.
 
 \begin{verbatim}
 cmake --preset vcpkg-debug
@@ -49,7 +49,7 @@ ctest --preset vcpkg-debug -R editor
 build/vcpkg-debug/test_core Memory
 \end{verbatim}
 
-Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 10/12/2026 nhóm dựng lại từ đầu tại commit \code{d25e47c} (xóa \code{build/vcpkg-debug}, cấu hình và dựng bằng preset \code{vcpkg-debug} trong shell x64 của Visual Studio) rồi chạy \code{ctest --preset vcpkg-debug}: cả bốn bộ đạt 4/4, trong đó \code{core} 0,18 giây, \code{engine_logic} 0,36 giây, \code{wx_integration} 0,85 giây, \code{editor} 1,33 giây, tổng 2,74 giây. Máy chạy là máy dựng ở mục trên (Ryzen 7 6800H, 15,2 GB RAM, Windows 11 Pro 10.0.26300). Các tệp thực thi có thời điểm ghi 15:32 ngày 10/12/2026, sau commit \code{d25e47c}. Lần dựng này dùng baseline vcpkg mới, nên số liệu đạt thuộc về bộ thư viện ở mục trên, không phải bộ cũ.
+Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 10/12/2026, tại commit \code{d25e47c}, \code{ctest --preset vcpkg-debug} đạt 4/4: \code{core} 0,18 giây, \code{engine_logic} 0,36 giây, \code{wx_integration} 0,85 giây, \code{editor} 1,33 giây, tổng 2,74 giây.
 
 \subsection{Kết quả hiện thực}
 \subsubsection{Nhập mô hình}
@@ -213,7 +213,7 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
 
 \subsection{Khó khăn và cách xử lý}
 \label{sec:khokhan}
-Ba sự cố dưới đây được ghi trong quy tắc thiết kế của repo (\code{CLAUDE.md}); \TODO{đối chiếu với lịch sử git và \code{CHANGES.md}, ghi mã commit sửa lỗi cho từng sự cố}
+Ba sự cố dưới đây được ghi trong tài liệu quy tắc thiết kế của repo; \TODO{đối chiếu với lịch sử git và \code{CHANGES.md}, ghi mã commit sửa lỗi cho từng sự cố}
 
 \textbf{Thân model glTF bị đen do lật tọa độ kết cấu hai lần.} Triệu chứng: model glTF hiển thị màu đen. Nguyên nhân gốc: importer dùng cờ lật V của Assimp (\code{aiProcess_FlipUVs}) trong khi bộ nhập glTF của Assimp đã lật V, và \code{OpenglTexture::FromFile} lại lật ảnh theo chiều dọc khi nạp; lật thêm một lần làm sai tọa độ. Cách sửa: giữ tọa độ kết cấu theo quy ước của Assimp (gốc ở góc dưới trái) và không dùng \code{FlipUVs}. Kiểm chứng: các bài test \code{SceneImportTextureCoordinates} và \code{SceneImportTextureFallback}, và mở thử một model glTF và một model FBX.
 

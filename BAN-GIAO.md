@@ -57,7 +57,7 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhch
 - **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7), lý do thật của D1-D8 (chương 5, hiện soạn từ mã nguồn và git), lý do tháng 10 chỉ có 6 commit (chương 7).
 - **Số đo:** FPS, thời gian nạp model (chương 6); từ đó đặt ngưỡng NFR5 (chương 4) và thêm kết quả vào tóm tắt.
 - **Ảnh chụp Editor:** Hierarchy, Inspector, gizmo, alpha, shadow, model nhập, để thay 4 `\hinhcho`.
-- **Xác nhận với GVHD:** tên đề tài và mã lớp/nhóm; kiểu tiêu đề chương (bài mẫu: chữ thường căn trái; khung hiện tại: IN HOA căn giữa); có giữ mục "Bố cục báo cáo" và trang "Bảng phân công" không (bài mẫu không có trang này); có cần dòng HỘI ĐỒNG, GVPB trên bìa không.
+- **Xác nhận với GVHD:** khoa có yêu cầu khai báo việc dùng công cụ AI không (nếu có, viết ở `front/loicamdoan.tex`); tên đề tài và mã lớp/nhóm; kiểu tiêu đề chương (bài mẫu: chữ thường căn trái; khung hiện tại: IN HOA căn giữa); có giữ mục "Bố cục báo cáo" và trang "Bảng phân công" không (bài mẫu không có trang này); có cần dòng HỘI ĐỒNG, GVPB trên bìa không.
 
 ## 3. Việc cần làm, theo thứ tự đề nghị
 
@@ -88,6 +88,8 @@ Mô tả đề: nghiên cứu và xây dựng chương trình đọc, xử lý, 
 Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng file mô hình và viết báo cáo tốt nghiệp. Chỉ khẳng định 8 định dạng mà hộp thoại mở tệp của Editor liệt kê (`WxEditorWindow.cpp`), và chỉ ghi "đạt" cho định dạng đã mở thử một tệp thật.
 
 ## 5. Điều cần giữ khi sửa
+
+- Đọc `NGUYEN-TAC-VIET-BAI.md` trước khi sửa nội dung: giữ văn bản gọn (không kể cách lấy số liệu), không nhắc công cụ AI hay tên tệp, nhánh liên quan trong nội dung báo cáo, đúng với mã nguồn, chưa đo thì ghi chưa đo. Ngày 10/12/2026 đã gỡ các chỗ nhắc `CLAUDE.md` và tên nhánh tích hợp khỏi chương 6, 7 và phụ lục A, và rút các đoạn giải thích dài ở chương 6, 7, phụ lục.
 
 - Khớp `CLAUDE.md` repo mã nguồn: một namespace `CoreEngine` cho `Core/`; tầng `Core` ← `Domain` ← `Editor`; client không thấy system; hiện chỉ có OpenGL 4.1 và wxWidgets; importer đi qua `AssimpSceneImporter` → `ModelNodeBuilder`.
 - Giới hạn ở chương 7 (không animation/xương, không normal map, Phong chưa PBR, sắp xếp trong suốt theo mesh, chọn bằng hộp bao, chưa có bản Release và CI) cần kiểm lại với mã nguồn trước khi nộp.
