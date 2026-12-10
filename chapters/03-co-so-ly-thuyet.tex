@@ -1,7 +1,7 @@
 \section{CƠ SỞ LÝ THUYẾT}
 \label{ch:cosolythuyet}
 
-Chương này trình bày các kiến thức và công nghệ nền tảng mà engine và Editor của đề tài dựa vào: vòng lặp chính, mô hình ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, các mẫu thiết kế và các thư viện hỗ trợ. Mỗi mục kết thúc bằng phần nói rõ kiến thức đó được dùng ở đâu trong mã nguồn, để chương \ref{ch:phantich} và chương \ref{ch:thietke} có thể dựa vào mà không phải giải thích lại.
+Chương này trình bày các kiến thức và công nghệ nền tảng mà trình xem mô hình của đề tài (engine và Editor) dựa vào: vòng lặp chính, mô hình ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, các mẫu thiết kế và các thư viện hỗ trợ. Mỗi mục kết thúc bằng phần nói rõ kiến thức đó được dùng ở đâu trong mã nguồn, để chương \ref{ch:phantich} và chương \ref{ch:thietke} có thể dựa vào mà không phải giải thích lại.
 
 \subsection{Vòng lặp chính của engine}
 Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite{gea3}. Có hai cách cập nhật. Cập nhật theo khung hình chạy một lần mỗi khung với khoảng thời gian thật của khung đó; khoảng này thay đổi theo tải, nên mô phỏng vật lý hoặc di chuyển phụ thuộc vào nó sẽ cho kết quả khác nhau giữa các máy. Cập nhật theo \textit{bước cố định} (\textit{fixed timestep}) chạy với bước không đổi, nên kết quả lặp lại được. Để làm vậy, engine cộng dồn thời gian đã trôi qua và chạy một bước cố định cho mỗi phần thời gian đủ một bước; phần dư được giữ lại cho khung sau. Khi một khung quá dài, số bước phải chạy bù bị chặn lại để vòng lặp không đuổi theo mãi.
@@ -113,7 +113,7 @@ Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật cam
 \textbf{Trong đề tài.} Hộp bao được tính trong không gian cục bộ của mesh (từ các đỉnh), còn tia được đổi sang không gian đó bằng ma trận nghịch đảo của ma trận mô hình. Nhờ vậy node bị xoay hoặc co giãn vẫn dùng được hộp bao cùng trục; hướng tia không chuẩn hóa lại để tham số $t$ vẫn là khoảng cách trong thế giới. Mesh phẳng như mặt phẳng được nới hộp một lượng rất nhỏ để vẫn chọn được.
 
 \subsection{Nhập mô hình}
-glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}. Cách này tách việc đọc tệp (phụ thuộc thư viện ngoài) khỏi việc dựng cảnh (thuộc engine), nên đổi thư viện đọc không ảnh hưởng tới cây cảnh.
+glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}. Cách này tách việc đọc tệp (phụ thuộc thư viện ngoài) khỏi việc dựng cảnh (thuộc engine), nên đổi thư viện đọc không ảnh hưởng tới cây cảnh.
 
 \subsection{Mẫu thiết kế được dùng}
 \label{sec:mauthietke}
@@ -154,7 +154,7 @@ Singleton đơn giản hóa việc truy cập các bộ quản lý dùng chung, 
 \begin{itemize}
     \item \textbf{GLM} \cite{glm}: toán vector, ma trận và quaternion cho đồ họa; cú pháp gần với GLSL.
     \item \textbf{glad}: nạp các hàm OpenGL theo phiên bản đã chọn.
-    \item \textbf{Assimp} \cite{assimp}: đọc mô hình (glTF, GLB, FBX, OBJ) vào một cấu trúc cảnh chung.
+    \item \textbf{Assimp} \cite{assimp}: đọc mô hình (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) vào một cấu trúc cảnh chung.
     \item \textbf{stb}: nạp ảnh texture và ảnh mặt cubemap.
     \item \textbf{wxWidgets} \cite{wxwidgets}: dựng giao diện Editor (cửa sổ, bảng thuộc tính, cây node, viewport OpenGL).
     \item \textbf{spdlog}: ghi nhật ký.

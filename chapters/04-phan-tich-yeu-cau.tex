@@ -2,7 +2,7 @@
 \label{ch:phantich}
 
 \subsection{Đối tượng sử dụng}
-Hệ thống phục vụ hai nhóm: \textbf{người dùng Editor} (sinh viên, người làm đồ họa muốn mở và chỉnh một cảnh 3D) và \textbf{lập trình viên ứng dụng} dùng engine như một thư viện tĩnh để viết ứng dụng riêng (lớp \code{Application} là mặt tiếp xúc: client ghi đè các hàm \code{OnInitClient}/\code{OnLoopClient}/\code{OnShutdownClient} và không thấy các system bên trong).
+Trình xem mô hình phục vụ hai nhóm: \textbf{người dùng Editor} (sinh viên, người làm đồ họa muốn mở một tệp mô hình để quan sát, kiểm tra và chỉnh trong một cảnh 3D) và \textbf{lập trình viên ứng dụng} dùng engine nền của trình xem như một thư viện tĩnh để viết ứng dụng riêng (lớp \code{Application} là mặt tiếp xúc: client ghi đè các hàm \code{OnInitClient}/\code{OnLoopClient}/\code{OnShutdownClient} và không thấy các system bên trong).
 
 \subsection{Yêu cầu chức năng}
 Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem chương \ref{ch:hienthuc}).
@@ -14,7 +14,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem ch
         \hline
         \textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
         \hline
-        FR1 & Mở mô hình từ tệp (Ctrl+O) & Hỗ trợ glTF, GLB, FBX, OBJ; lỗi đọc tệp hiển thị thông báo, không sập \\
+        FR1 & Mở mô hình từ tệp (Ctrl+O) & Hỗ trợ glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY (kéo thả vào cửa sổ cũng được); lỗi đọc tệp hiển thị thông báo, không sập \\
         \hline
         FR2 & Hiển thị cảnh với ánh sáng Phong & Hỗ trợ đèn có hướng, đèn điểm, đèn chiếu \\
         \hline
@@ -75,7 +75,7 @@ Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem ch
         \hline
         \textbf{Điều kiện đầu} & Editor đang chạy \\
         \hline
-        \textbf{Luồng chính} & (1) Nhấn Ctrl+O; (2) chọn tệp mô hình; (3) hệ thống nhập tệp thành cây node; (4) cây xuất hiện trong Hierarchy và viewport \\
+        \textbf{Luồng chính} & (1) Nhấn Ctrl+O (hoặc kéo thả tệp vào cửa sổ); (2) chọn tệp mô hình; (3) hệ thống nhập tệp thành cây node; (4) cây xuất hiện trong Hierarchy và viewport \\
         \hline
         \textbf{Luồng thay thế} & Tệp lỗi hoặc không hỗ trợ: hiển thị thông báo, cảnh hiện tại giữ nguyên. Texture không tìm thấy: dùng đường dẫn dự phòng, nếu vẫn lỗi thì dùng màu mặc định \\
         \hline

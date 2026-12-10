@@ -9,15 +9,15 @@
         \hline
         \textbf{Mã} & \textbf{Kết quả đạt được} & \textbf{Mức đạt} \\
         \hline
-        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn & Đạt: có \code{SystemManager} sắp xếp theo phụ thuộc và báo lỗi khi có chu trình, có bài test vòng đời \code{TestSystemManagerLifecycle} \\
+        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn; đây là nền engine của trình xem & Đạt: có \code{SystemManager} sắp xếp theo phụ thuộc và báo lỗi khi có chu trình, có bài test vòng đời \code{TestSystemManagerLifecycle} \\
         \hline
         M2 & Hiển thị OpenGL 4.1, Phong, ba chế độ alpha & Đạt cho phạm vi đã đặt (Phong, không PBR); ba chế độ alpha có trong importer và renderer \\
         \hline
-        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp & Đạt: ngoài bốn định dạng này Editor còn mở \code{.dae}, \code{.3ds}, \code{.stl}, \code{.ply}; đường dẫn texture gãy được tìm lại \\
+        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp thành cây \code{Node} có vật liệu và texture & Đạt: ngoài bốn định dạng này Editor còn mở \code{.dae}, \code{.3ds}, \code{.stl}, \code{.ply}; đường dẫn texture gãy được tìm lại \\
         \hline
         M4 & Editor có Hierarchy, Inspector, gizmo, picking & Đạt về chức năng; chọn bằng hộp bao nên còn chọn nhầm (mục \ref{sec:gioihan}) \\
         \hline
-        M5 & Phân tầng Core--Domain--Editor, giao diện và factory & Đạt, có hai ngoại lệ đã ghi trong thiết kế: \code{TextureLibrary} và \code{GridGizmo} lấy resource manager của renderer \\
+        M5 & Phân tầng Core--Domain--Editor, giao diện và factory; nền cho việc mở rộng trình xem & Đạt, có hai ngoại lệ đã ghi trong thiết kế: \code{TextureLibrary} và \code{GridGizmo} lấy resource manager của renderer \\
         \hline
         M6 & Bốn bộ kiểm thử, ba tài liệu kỹ thuật & Đạt: có đủ bốn bộ test, cả bốn đạt khi chạy ngày 10/12/2026 (chương \ref{ch:hienthuc}), và ba tài liệu kỹ thuật \\
         \hline
@@ -131,9 +131,9 @@ Kế hoạch dưới đây dài 15 tuần, ưu tiên các giới hạn ở trên
 \end{table}
 
 \subsection{Kết luận}
-Đề tài đã xây dựng một engine 3D theo kiến trúc ECS kết hợp cây \code{Node}, phân thành ba tầng \code{Core}, \code{Domain}, \code{Editor}, cùng một Editor wxWidgets mở được model qua Assimp, hiển thị bằng OpenGL 4.1 với ánh sáng Phong, ba chế độ alpha và bóng đổ, và cho chọn, di chuyển, xoay, co giãn vật thể. Phần lõi tách khỏi nền tảng bằng giao diện và factory, nhờ đó ba trong bốn bộ kiểm thử chạy được không cần màn hình hay GPU.
+Đề tài đã xây dựng một trình xem mô hình 3D trên nền một engine nhỏ theo kiến trúc ECS kết hợp cây \code{Node}, phân thành ba tầng \code{Core}, \code{Domain}, \code{Editor}. Trình xem có Editor wxWidgets mở được model ở tám định dạng qua Assimp, hiển thị bằng OpenGL 4.1 với ánh sáng Phong, ba chế độ alpha và bóng đổ, và cho chọn, di chuyển, xoay, co giãn vật thể. Phần lõi tách khỏi nền tảng bằng giao diện và factory, nhờ đó ba trong bốn bộ kiểm thử chạy được không cần màn hình hay GPU.
 
 Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); số đo hiệu năng (NFR5) chưa được ghi lại. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
 
 \subsection{Kết chương}
-Chương này đối chiếu kết quả với sáu mục tiêu đã đặt, nêu các giới hạn, tóm tắt quá trình thực hiện và đề xuất kế hoạch 15 tuần cho giai đoạn tiếp theo.
+Chương này đối chiếu kết quả của trình xem mô hình với sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}, nêu các giới hạn, tóm tắt quá trình thực hiện và đề xuất kế hoạch 15 tuần cho giai đoạn tiếp theo.
