@@ -1,9 +1,9 @@
 \section{CÁC HỆ THỐNG LIÊN QUAN}
 \label{ch:hethonglienquan}
 
-Để xác định vị trí và giá trị của đề tài, chương này phân tích các hệ thống đã có trong cùng lĩnh vực: engine kèm trình biên tập và công cụ xem, làm việc với model 3D. Phần phân tích tập trung vào cách tổ chức, chức năng chính, điều khoản sử dụng mã nguồn cùng ưu điểm và nhược điểm của từng hệ thống, \textit{đối với mục tiêu của đề tài}: xây một trình xem mô hình 3D nhiều định dạng trên một engine nhỏ kèm Editor đủ gọn để đọc hết và trình bày kiến trúc bên trong, không phải xếp hạng chung. Từ đó, chương so sánh các hướng tiếp cận có thể chọn và nêu lý do nhóm chọn hướng tự xây một engine phân tầng làm nền cho trình xem.
+Chương này phân tích bốn hệ thống cùng lĩnh vực (engine kèm trình biên tập, công cụ xem và làm việc với model 3D) về cách tổ chức, chức năng chính, điều khoản mã nguồn, ưu điểm và nhược điểm, \textit{đối với mục tiêu của đề tài}: một trình xem mô hình 3D nhiều định dạng trên engine nhỏ kèm Editor, đủ gọn để đọc hết và trình bày kiến trúc bên trong. Đây không phải xếp hạng chung. Từ đó chương so sánh ba hướng tiếp cận và nêu hướng được chọn.
 
-\TODO{mở từng nguồn trích dẫn ở chương này và đối chiếu lại số phiên bản, giấy phép, yêu cầu phần cứng trước khi nộp; nội dung dựa trên tài liệu chính thức nhưng tình trạng có thể thay đổi theo phiên bản}
+\TODO{đối chiếu từng nguồn trích dẫn với tài liệu chính thức (số phiên bản, giấy phép, yêu cầu phần cứng) trước khi nộp; hàng ``Định dạng mô hình mở được'' của bảng \ref{tab:sosanhengine} viết từ hiểu biết chung, chưa đối chiếu; cả nhóm xác nhận lý do chọn hướng ở mục \ref{sec:sosanhgiaiphap}}
 
 \subsection{Unity}
 
@@ -54,7 +54,7 @@ Blender là bộ phần mềm tạo nội dung 3D miễn phí, mã nguồn mở,
 
 \subsubsection{Ưu điểm}
 \begin{itemize}
-    \item \textbf{Công cụ làm việc với model đầy đủ nhất:} trong bốn hệ thống được khảo sát.
+    \item \textbf{Công cụ làm việc với model rộng:} dựng hình, gắn xương, hoạt ảnh, nhập và xuất nhiều định dạng.
     \item \textbf{Mã nguồn mở:} đọc được và dùng được theo điều khoản GPL.
 \end{itemize}
 
@@ -114,9 +114,9 @@ Bảng \ref{tab:sosanhengine} đặt bốn hệ thống cạnh trình xem mô h�
     \label{tab:sosanhengine}
 \end{table}
 
-Điểm chung: các hệ thống có editor đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport. Đây là tập chức năng mà Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều; đổi lại, trình xem của đề tài chưa có hiển thị PBR, animation và các tính năng nâng cao như các sản phẩm trên (xem mục \ref{sec:gioihan}). Phần nhập model và hiển thị của đề tài cùng loại việc với glTF Sample Viewer, nhưng đọc được nhiều định dạng hơn và nằm trong một engine có cây \code{Node}, ECS và Editor chứ không đứng một mình.
+Các hệ thống có editor đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport; đây là tập chức năng Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều, và chưa có PBR, animation (mục \ref{sec:gioihan}). Phần nhập model và hiển thị cùng loại việc với glTF Sample Viewer, nhưng đọc nhiều định dạng hơn và nằm trong engine có cây \code{Node}, ECS và Editor.
 
-Trước khi bắt đầu, nhóm cân nhắc ba hướng tiếp cận. Blender không nằm trong ba hướng này vì là phần mềm hoàn chỉnh để dùng, không phải thứ để xây thêm lên; nó chỉ là mốc so sánh về chức năng.
+Có ba hướng tiếp cận để xây trình xem. Blender không nằm trong ba hướng này vì là phần mềm hoàn chỉnh để dùng, không phải nền để xây thêm; nó chỉ là mốc so sánh chức năng.
 
 \subsubsection{Dùng lại engine có sẵn và viết thêm công cụ}
 Chọn Unity hoặc Unreal làm nền, viết thêm công cụ hoặc plugin cho nhu cầu của đề tài.
@@ -198,6 +198,8 @@ Xây trình xem mô hình trên một engine với các giao diện trừu tư�
 Sách \textit{Game Engine Architecture} \cite{gea3} mô tả cấu trúc tổng thể của một engine (vòng lặp, quản lý tài nguyên, quản lý bộ nhớ, hệ thống cảnh). \textit{Real-Time Rendering} \cite{rtr4} là tài liệu tham khảo cho đồ họa thời gian thực. Tài liệu \textit{LearnOpenGL} \cite{learnopengl} được dùng làm nền cho phần hiển thị. Các nguồn này giải thích khái niệm nhưng không đưa ra một thiết kế hoàn chỉnh để làm theo, nên nhóm phải tự quyết định ở nhiều điểm (xem chương \ref{ch:thietke}).
 
 \subsection{Kết chương}
-Unity, Unreal, Blender và glTF Sample Viewer đều cung cấp phần chức năng mà đề tài cần (cây phân cấp, bảng thuộc tính, gizmo, hiển thị model) và đã chứng minh hiệu quả trong thực tế. Tuy nhiên, không hệ thống nào cho phép người học đọc và trình bày toàn bộ kiến trúc bên trong ở quy mô một học phần: Unity đóng phần lõi, Unreal và Blender có quy mô mã quá lớn, glTF Sample Viewer chỉ xem được glTF, không có cây cảnh nhiều đối tượng và Editor.
+Bốn hệ thống đều có phần chức năng đề tài cần (cây phân cấp, bảng thuộc tính, gizmo, hiển thị model), nhưng không hệ thống nào cho phép đọc và trình bày toàn bộ kiến trúc bên trong ở quy mô một học phần: Unity đóng phần lõi, Unreal và Blender có mã quá lớn, glTF Sample Viewer chỉ xem glTF, không có cây cảnh nhiều đối tượng và Editor.
 
-Trong bối cảnh đó, trình xem mô hình của đề tài không nhằm thay thế các sản phẩm trên mà là một bản thu nhỏ có thể đọc hết: một trình xem nhiều định dạng xây trên engine phân tầng theo ECS kết hợp cây \code{Node}, kèm Editor với các chức năng cốt lõi, nhập được model thật và kiểm thử được không cần GPU. Giá trị của đề tài nằm ở khả năng giải thích và kiểm chứng từng quyết định thiết kế, đổi lại là phạm vi chức năng hẹp hơn nhiều (chưa có PBR, animation). Chương \ref{ch:cosolythuyet} trình bày nền tảng lý thuyết cần cho hướng này.
+Trong ba hướng tiếp cận, dùng lại engine có sẵn nhanh ra sản phẩm nhưng bỏ mất mục đích học kiến trúc; viết một trình xem đơn giản rẻ nhưng khó mở rộng thành editor và khó kiểm thử không cần GPU; tự xây engine phân tầng kèm Editor tốn nhiều công sức nhất nhưng giải thích và kiểm chứng được từng quyết định. Đề tài chọn hướng thứ ba, và chấp nhận chi phí cao bằng cách giới hạn phạm vi chức năng (chưa có PBR, animation).
+
+Trình xem của đề tài vì vậy không thay thế các sản phẩm trên mà là một bản thu nhỏ đọc hết được: nhiều định dạng, engine phân tầng theo ECS kết hợp cây \code{Node}, Editor với các chức năng cốt lõi, kiểm thử được không cần GPU. Chương \ref{ch:cosolythuyet} trình bày nền tảng lý thuyết cho hướng này.

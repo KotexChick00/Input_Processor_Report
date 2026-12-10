@@ -8,6 +8,7 @@
 - Không chen vào câu chính một ngoặc đơn dài giải thích nguồn gốc con số (ví dụ "đọc từ thư mục X ngày Y, sau khi nâng Z vì ..."). Con số cần có ngày thì ghi ngày, còn lại bỏ.
 - Không lặp một thông tin ở hai nơi (ví dụ cấu hình máy chỉ ghi ở mục môi trường, mục khác chỉ trỏ lại).
 - Không thêm câu giải thích khi bảng hoặc hình đã nói đủ.
+- Không dùng câu báo trước cấu trúc ("Mỗi quyết định ghi: vấn đề, phương án, lựa chọn, đánh đổi") và không lặp một khuôn nhãn đậm (Vấn đề / Phương án / Lựa chọn / Đánh đổi) cho mọi mục. Viết thành đoạn văn liền, để thứ tự ý tự hiện ra.
 
 ## 2. Không nhắc đến AI trong nội dung
 
@@ -36,6 +37,7 @@
 - Không đổi nhãn đã được tham chiếu chéo (`ch:gioithieu`, `tab:muctieu`, M1 đến M6).
 - Thống nhất thuật ngữ trong toàn bài ("model" hay "mô hình", "trình xem" hay "Editor").
 - Sau khi sửa, biên dịch đủ lượt (`pdflatex`, `biber`, `pdflatex` hai lần) và xem lại lỗi `undefined` và `Overfull`.
+- Sau khi thay đổi, hiển thị file `main.pdf` mới cho người dùng (gửi đường dẫn đầy đủ, hoặc mở trong panel) và nói rõ đã biên dịch lại.
 
 ## 6. Thứ tự làm việc
 

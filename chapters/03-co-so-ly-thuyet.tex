@@ -1,7 +1,7 @@
 \section{CƠ SỞ LÝ THUYẾT}
 \label{ch:cosolythuyet}
 
-Chương này trình bày các kiến thức và công nghệ nền tảng mà trình xem mô hình của đề tài (engine và Editor) dựa vào: vòng lặp chính, mô hình ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, các mẫu thiết kế và các thư viện hỗ trợ. Mỗi mục kết thúc bằng phần nói rõ kiến thức đó được dùng ở đâu trong mã nguồn, để chương \ref{ch:phantich} và chương \ref{ch:thietke} có thể dựa vào mà không phải giải thích lại.
+Chương này trình bày kiến thức nền của engine và Editor: vòng lặp chính, ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, mẫu thiết kế và thư viện hỗ trợ. Mỗi mục có phần \textbf{Trong đề tài} nói kiến thức đó được dùng ở đâu trong mã nguồn.
 
 \subsection{Vòng lặp chính của engine}
 Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite{gea3}. Có hai cách cập nhật. Cập nhật theo khung hình chạy một lần mỗi khung với khoảng thời gian thật của khung đó; khoảng này thay đổi theo tải, nên mô phỏng vật lý hoặc di chuyển phụ thuộc vào nó sẽ cho kết quả khác nhau giữa các máy. Cập nhật theo \textit{bước cố định} (\textit{fixed timestep}) chạy với bước không đổi, nên kết quả lặp lại được. Để làm vậy, engine cộng dồn thời gian đã trôi qua và chạy một bước cố định cho mỗi phần thời gian đủ một bước; phần dư được giữ lại cho khung sau. Khi một khung quá dài, số bước phải chạy bù bị chặn lại để vòng lặp không đuổi theo mãi.
@@ -114,7 +114,7 @@ Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật cam
 
 \subsection{Các định dạng tệp mô hình}
 \label{sec:dinhdang}
-Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu sau: hình học (đỉnh, pháp tuyến, tọa độ UV, chỉ số tam giác), vật liệu và texture, cây node với phép biến đổi cục bộ, đèn và camera, và dữ liệu hoạt ảnh (xương, clip). Các định dạng khác nhau ở chỗ lưu nhóm nào, lưu dạng văn bản hay nhị phân, và do ai đặt ra. Editor của đề tài mở tám định dạng; bảng \ref{tab:dinhdang} tóm tắt từng định dạng, và các đoạn sau giải thích những điểm đáng chú ý.
+Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu sau: hình học (đỉnh, pháp tuyến, tọa độ UV, chỉ số tam giác), vật liệu và texture, cây node với phép biến đổi cục bộ, đèn và camera, và dữ liệu hoạt ảnh (xương, clip). Các định dạng khác nhau ở chỗ lưu nhóm nào, lưu dạng văn bản hay nhị phân, và do ai đặt ra. Editor mở tám định dạng; bảng \ref{tab:dinhdang} tóm tắt từng định dạng, các đoạn sau nêu những điểm đáng chú ý.
 
 \begin{table}[H]
     \centering
@@ -193,7 +193,7 @@ Các mẫu thiết kế \cite{gof} là lời giải đã được đúc kết ch
 Singleton đơn giản hóa việc truy cập các bộ quản lý dùng chung, nhưng có hai cái giá: trạng thái toàn cục khiến kiểm thử khó cô lập, và thứ tự khởi tạo/hủy phải được kiểm soát. Engine bù bằng hàm \code{ECS::Shutdown}, để mỗi bài kiểm thử dọn sạch trạng thái trước bài sau.
 
 \subsection{Thư viện và công cụ hỗ trợ}
-Để tập trung vào kiến trúc engine thay vì viết lại những phần đã có lời giải, nhóm dùng các thư viện sau, được khai báo trong \code{vcpkg.json} và cài bằng vcpkg \cite{vcpkg}:
+Các thư viện sau được khai báo trong \code{vcpkg.json} và cài bằng vcpkg \cite{vcpkg}:
 \begin{itemize}
     \item \textbf{GLM} \cite{glm}: toán vector, ma trận và quaternion cho đồ họa; cú pháp gần với GLSL.
     \item \textbf{glad}: nạp các hàm OpenGL theo phiên bản đã chọn.
@@ -204,6 +204,6 @@ Singleton đơn giản hóa việc truy cập các bộ quản lý dùng chung, 
 \end{itemize}
 
 \subsection{Kết chương}
-Chương này đã trình bày các kiến thức nền tảng mà engine dựa vào và chỉ ra từng kiến thức được dùng ở đâu trong mã nguồn. Vòng lặp với bước cố định và mô hình ECS cho phép tách phần cập nhật khỏi phần vẽ; thuật toán Kahn bảo đảm các hệ thống chạy đúng thứ tự phụ thuộc. Cây cảnh, chuỗi biến đổi $P \cdot V \cdot M$ và pipeline OpenGL là nền cho việc hiển thị; mô hình Phong, chế độ alpha và bóng đổ bằng shadow map quyết định hình ảnh cuối cùng. Camera quỹ đạo, chọn bằng tia và nhập mô hình bằng Assimp hỗ trợ trực tiếp các thao tác của Editor.
+Chương này đi từ vòng lặp và ECS của engine, qua cây cảnh, chuỗi biến đổi $P \cdot V \cdot M$ và pipeline OpenGL, đến chiếu sáng Phong, trong suốt và shadow map, rồi tới camera, chọn vật thể bằng tia và các định dạng tệp mô hình. Mỗi mục đều chỉ ra kiến thức được dùng ở đâu trong mã nguồn, nên chương sau có thể dựa vào mà không giải thích lại.
 
-Các mẫu thiết kế và các thư viện hỗ trợ giải thích vì sao mã nguồn được tổ chức như vậy: giao diện trừu tượng cho nền tảng, vòng đời script cố định, và một số bộ quản lý dùng chung với cái giá là phải dọn trạng thái khi kiểm thử. Chương \ref{ch:phantich} dùng nền tảng này để đặt ra các yêu cầu cho hệ thống.
+Một số lựa chọn kỹ thuật mang theo giới hạn đã biết: Phong không bảo toàn năng lượng nên model PBR hiển thị khác bản gốc; chọn vật thể bằng hộp bao chỉ chính xác theo hộp; vật thể trong suốt được sắp theo từng mesh chứ không theo tam giác; hoạt ảnh, xương và các bản đồ ngoài khuếch tán và phản chiếu chưa được xử lý khi nhập. Các giới hạn này được tổng hợp ở mục \ref{sec:gioihan}. Các mẫu thiết kế và thư viện hỗ trợ giải thích vì sao mã nguồn được tổ chức như vậy: giao diện trừu tượng cho nền tảng, vòng đời script cố định, và một số bộ quản lý dùng chung với cái giá là phải dọn trạng thái khi kiểm thử. Chương \ref{ch:phantich} dùng nền tảng này để đặt yêu cầu cho hệ thống.

@@ -7,7 +7,7 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 ## 1. Hiện trạng
 
 - **Biên dịch:** `pdflatex main`, `biber main`, `pdflatex main` hai lần (bìa vẽ bằng `tikz` `remember picture` cần hai lượt). Thiếu `biber` thì trích dẫn hiện tên khóa thay vì `[n]`.
-- **Kích thước:** 67 trang vật lý, 57 trang nội dung (footer `x/57` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
+- **Kích thước:** 83 trang vật lý, 73 trang nội dung (footer `x/73` từ chương 1). Đánh số theo template khoa: bìa không số, phân công "Trang 1", lời cảm ơn trở đi số La Mã không có tổng, từ chương 1 số Ả Rập. Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
 - **Mẫu đối chiếu:** `examples/2212243_2212432_DACN_251.pdf` (75 trang, 66 trang nội dung; thư mục `examples/` chưa theo dõi bởi git). Template khoa: `template/`.
 - **Tài liệu tham khảo:** `references.bib` 32 mục. Tám mục của mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) ghi `[CHƯA KIỂM TRA]`; `iso12113` mới đối chiếu qua tìm kiếm.
 
@@ -18,10 +18,10 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 | Bìa, thông tin đề tài (`thongtin.tex`) | Hai sinh viên; khung bìa đã sửa (khung 20-200mm quanh chữ 30-190mm). Chưa có dòng HỘI ĐỒNG, GVPB của template. Mã lớp `DAGD1-045` suy từ mã đề tài, chưa xác nhận |
 | Tóm tắt | Viết theo thứ tự vấn đề, giải pháp, kiểm chứng, hướng tiếp theo; chờ số đo |
 | Chương 1 | Đủ (đặt vấn đề có số liệu Perforce và JetBrains 2025, mục tiêu M1 đến M6 `tab:muctieu`, phạm vi 8 định dạng) |
-| Chương 2 | Unity, Unreal, Blender, glTF Sample Viewer; hàng "Định dạng mô hình mở được" viết từ hiểu biết chung, chưa đối chiếu tài liệu. Chưa có ảnh giao diện |
+| Chương 2 | Unity, Unreal, Blender, glTF Sample Viewer, ba hướng tiếp cận; hàng "Định dạng mô hình mở được" viết từ hiểu biết chung, chưa đối chiếu tài liệu; lý do chọn hướng cần nhóm xác nhận. Chưa có ảnh giao diện. Kết chương đã viết lại |
 | Chương 3 | Khớp mã nguồn; mục 3.10 so sánh 8 định dạng (`sec:dinhdang`, `tab:dinhdang`) |
-| Chương 4 | Có; NFR5 chờ ngưỡng hiệu năng |
-| Chương 5 | Thiết kế giải pháp (3 tầng, D1-D8), 3 sequence diagram (`fig:sequence`, `fig:seqimport`, `fig:seqpick`), sơ đồ thành phần (`fig:component`), bố cục giao diện (`fig:bocuc`) và mô tả menu, panel. Bảng đặc tả use-case UC1 đến UC3 nằm ở chương 4. Các sơ đồ chưa đối chiếu lại với mã nguồn. Còn 1 `\TODO` (lý do D1-D8) và 1 `\hinhcho` (`fig:editor`) |
+| Chương 4 | Mở rộng ngày 10/12/2026: ràng buộc, FR1 đến FR13, NFR1 đến NFR8, bảy ca sử dụng UC1 đến UC7 có luồng thay thế (bảng `tab:truyvet` nối FR với UC), sơ đồ ca sử dụng hai tác nhân. Chi tiết (phím, trường Inspector, thông báo trạng thái) lấy từ mã `Editor/`; chi tiết pan bằng Shift + chuột giữa lấy từ mô tả cũ, chưa đối chiếu `EditorCameraScript`. NFR5 chờ ngưỡng hiệu năng. Bảng FR dùng `xltabular` (đã thêm vào `main.tex`) |
+| Chương 5 | Thiết kế giải pháp: 3 tầng, D1-D8 (viết thành đoạn liền, không dùng khuôn nhãn), dữ liệu trung gian (`tab:imported`), quy trình vẽ một khung hình (`fig:khunghinh`), 5 sequence diagram (`fig:sequence`, `fig:seqimport`, `fig:seqpick`, `fig:seqpreset`, `fig:seqreparent`), 3 sơ đồ thành phần (`fig:component` ba tầng, `fig:componenteditor`, `fig:componentcore`), bảng giao diện chính, xử lý lỗi, truy vết yêu cầu sang thiết kế, bố cục giao diện. Đặc tả use-case ở chương 4. Các sơ đồ mới đối chiếu từ cấu trúc thư mục và mã (`RendererSystem::OnUpdate`, `EditorApplication`, `HierarchyPanel`) nhưng chưa đối chiếu từng mũi tên. Còn 1 `\TODO` (lý do D1-D8 do người soạn suy ra, cần nhóm sửa) và 1 `\hinhcho` (`fig:editor`) |
 | Chương 6 | Cấu hình máy và OpenGL (xem dưới), bảng nhập thử 10 tệp (`tab:kiemchung`) và Hình 14 (`fig:dinhdang`). Chưa có số đo hiệu năng |
 | Chương 7 | Mục 7.1 đối chiếu nhiệm vụ của đề (`tab:nhiemvu`); kế hoạch 15 tuần cho đồ án tốt nghiệp (`tab:kehoach`, Gantt `fig:gantt`). Thứ tự ưu tiên do người soạn đề xuất, chưa được nhóm và GVHD xác nhận |
 
@@ -63,10 +63,10 @@ Tìm `CẦN` hoặc `\TODO{` trong `.tex`: 24 chỗ `\TODO` và 4 khung `\hinhch
 
 1. Điền phân công và tỉ lệ đóng góp (`front/phancong.tex`, chương 7).
 2. Chụp ảnh Editor thật, thay `\hinhcho`. Ảnh xếp theo chương vào `figures/chuongNN/`, tham chiếu `chuongNN/tên.png` (`\graphicspath` trỏ `figures/`).
-3. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
+3. Chương 5: đã có sơ đồ và thiết kế giao diện (xem bảng "Nội dung đã có"). Còn lại: đối chiếu từng mũi tên của các sơ đồ với mã nguồn; nhóm sửa lý do D1-D8.
 4. Chương 6: thêm vào bảng `tab:kiemchung` và Hình 14 các model glTF, GLB (`TestCharacter.glb`) và chó sói (glTF, GLB, FBX) (bảng hiện chưa có glTF dạng `.gltf`); mở trong Editor xem hiển thị chỉ cần với `TestCharacter.glb` (model chó sói nhóm đã xem được, không cần kiểm chứng thêm); đo hiệu năng (lệnh biên dịch và `ctest` đã chạy thử ngày 10/12/2026, đã ghi trong chương); mở lại `Cube.fbx`, và `spider.fbx`, `cube_with_diffuse_texture.3DS` (texture đã copy cạnh tệp) để xác nhận; chụp lại `fbx-spider.png` (ảnh hiện có thêm đèn do người chụp tạo); kiểm giấy phép tệp mẫu.
-5. Chương 2: đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
-6. Chương 3: trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
+5. Chương 2 (còn mỏng so với bài mẫu, khoảng 58% số từ; bài mẫu có thêm bảng so sánh tính năng và khảo sát có số liệu): đối chiếu từng nguồn với tài liệu chính thức; thêm ảnh giao diện Unity, Unreal, Blender, glTF Sample Viewer (tự chụp, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép; Unreal cần máy mạnh).
+6. Chương 3 (khoảng 60% số từ của bài mẫu): trích các sách của đề chỉ khi nhóm thật sự dùng: Angel (đề ghi "Engel", cần kiểm tên), Kessenich và Sellers, Wright và cộng sự, Gordon và Clevenger. `learnopengl` đã trích. Mở rộng mục OpenGL (VAO/VBO, shader, uniform block) nếu GVHD muốn.
 7. Chương 7: điền cột nhân sự, phân công, rủi ro; xác nhận kế hoạch 15 tuần.
 8. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp); phụ lục C đã có.
 9. Chạy `citation-check` trên `references.bib`; đối chiếu các mục `[CHƯA KIỂM TRA]`; thay `stlwiki` bằng nguồn chính thức.
@@ -89,7 +89,7 @@ Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng f
 
 ## 5. Điều cần giữ khi sửa
 
-- Đọc `NGUYEN-TAC-VIET-BAI.md` trước khi sửa nội dung: giữ văn bản gọn (không kể cách lấy số liệu), không nhắc công cụ AI hay tên tệp, nhánh liên quan trong nội dung báo cáo, đúng với mã nguồn, chưa đo thì ghi chưa đo. Ngày 10/12/2026 đã gỡ các chỗ nhắc `CLAUDE.md` và tên nhánh tích hợp khỏi chương 6, 7 và phụ lục A, và rút các đoạn giải thích dài ở chương 6, 7, phụ lục.
+- Đọc `NGUYEN-TAC-VIET-BAI.md` trước khi sửa nội dung (có thêm: không dùng câu báo trước cấu trúc hay khuôn nhãn đậm lặp lại; sau khi sửa phải biên dịch lại và gửi `main.pdf` cho người dùng): giữ văn bản gọn (không kể cách lấy số liệu), không nhắc công cụ AI hay tên tệp, nhánh liên quan trong nội dung báo cáo, đúng với mã nguồn, chưa đo thì ghi chưa đo. Ngày 10/12/2026 đã gỡ các chỗ nhắc `CLAUDE.md` và tên nhánh tích hợp khỏi chương 6, 7 và phụ lục A, và rút các đoạn giải thích dài ở chương 6, 7, phụ lục.
 
 - Khớp `CLAUDE.md` repo mã nguồn: một namespace `CoreEngine` cho `Core/`; tầng `Core` ← `Domain` ← `Editor`; client không thấy system; hiện chỉ có OpenGL 4.1 và wxWidgets; importer đi qua `AssimpSceneImporter` → `ModelNodeBuilder`.
 - Giới hạn ở chương 7 (không animation/xương, không normal map, Phong chưa PBR, sắp xếp trong suốt theo mesh, chọn bằng hộp bao, chưa có bản Release và CI) cần kiểm lại với mã nguồn trước khi nộp.
@@ -101,7 +101,7 @@ Giai đoạn 2 (ĐATN): hoàn thiện chương trình hiển thị các dạng f
 
 ## 6. Chưa kiểm chứng
 
-- Chưa đọc nửa sau chương 5, 6, 7 và từng mục `references.bib` (ngoài ba mục của chương 1).
+- Chưa đọc kỹ chương 6, 7 và từng mục `references.bib` (ngoài ba mục của chương 1).
 - Chưa đối chiếu số liệu trong chương với repo mã nguồn (số test, số tài liệu `docs/`); riêng kết quả `ctest` và phiên bản thư viện ở chương 6 đã lấy từ lần dựng lại ngày 10/12/2026.
 - Phần "Cấu hình máy" ở chương 6 mới đọc lại ngày 10/12/2026; chưa chạy Editor trên card rời RTX 3050.
 - Chưa biết khoa có yêu cầu riêng cho HK261 ngoài template và bài mẫu.
