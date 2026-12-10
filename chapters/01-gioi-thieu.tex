@@ -2,7 +2,9 @@
 \label{ch:gioithieu}
 
 \subsection{Đặt vấn đề}
-Trong ngành đồ họa 3D và game, trình biên tập cảnh (\textit{scene editor}) là công cụ được dùng nhiều nhất: người làm mở một mô hình, quan sát, đặt vị trí, chỉnh ánh sáng và vật liệu rồi kiểm tra kết quả ngay. Công cụ này nằm trong các engine thương mại, và các engine đó đang được dùng rất rộng. Theo báo cáo công nghệ game năm 2025 của Perforce, Unreal Engine được 65\% người trả lời sử dụng và Unity là 53\% \cite{perforce2025}. Khảo sát của JetBrains cùng năm cũng cho thấy Unity và Unreal chiếm phần lớn công việc chuyên nghiệp, còn Godot tăng nhanh ở nhóm làm game độc lập \cite{jetbrains2025}. Hình \ref{fig:engine-perforce} và hình \ref{fig:engine-jetbrains} minh họa hai nguồn số liệu này.
+Trong đồ họa máy tính, mô hình 3D được lưu ở rất nhiều định dạng tệp: glTF, FBX, OBJ, STL, PLY và nhiều loại khác. Mỗi định dạng tổ chức dữ liệu theo cách riêng (cây node, lưới tam giác, vật liệu, texture) và do các công cụ khác nhau tạo ra. Vì vậy, việc đầu tiên người làm đồ họa 3D hay game cần là mở một tệp mô hình, xoay quanh để quan sát và kiểm tra nó hiển thị đúng chưa. Công cụ làm việc này là \textbf{trình xem mô hình} (\textit{model viewer}).
+
+Việc xem mô hình hiện nằm chủ yếu trong các engine và công cụ lớn, và các engine đó đang được dùng rất rộng. Theo báo cáo công nghệ game năm 2025 của Perforce, Unreal Engine được 65\% người trả lời sử dụng và Unity là 53\% \cite{perforce2025}. Khảo sát của JetBrains cùng năm cũng cho thấy Unity và Unreal chiếm phần lớn công việc chuyên nghiệp, còn Godot tăng nhanh ở nhóm làm game độc lập \cite{jetbrains2025}. Hình \ref{fig:engine-perforce} và hình \ref{fig:engine-jetbrains} minh họa hai nguồn số liệu này.
 
 \begin{figure}[H]
     \centering
@@ -53,32 +55,32 @@ Số liệu của Perforce có hai điểm đáng chú ý. Cả Unreal lẫn Uni
 
 Số liệu của JetBrains cho thấy Unity và Unreal phổ biến nhất ở nhóm chuyên nghiệp, trong khi Godot đạt 31\% ở nhóm hobbyist. Đáng chú ý với đề tài, 19\% studio AAA và 8--9\% nhóm còn lại dùng engine tự viết bằng C++, và C++ là ngôn ngữ của 29\% người trả lời. Như vậy tự xây một engine C++ nhỏ là hướng đi có thật trong ngành, không chỉ là bài tập học thuật.
 
-Tuy nhiên, những engine này là sản phẩm thương mại cỡ lớn. Người học dùng được chúng nhưng khó nhìn vào bên trong: mã nguồn lớn, phụ thuộc nhiều lớp thư viện, và không được viết để làm tài liệu học. Một sinh viên muốn hiểu vì sao cây cảnh, hệ thống cập nhật và trình hiển thị phối hợp được với nhau thường phải đọc những phần mã không dành cho việc đó.
+Tuy nhiên, những engine này là sản phẩm thương mại cỡ lớn. Chúng làm được việc xem mô hình nhưng kèm theo cả một hệ sinh thái, và người học khó nhìn vào bên trong để hiểu một tệp mô hình đi từ đĩa đến màn hình như thế nào: mã nguồn lớn, phụ thuộc nhiều lớp thư viện, và không được viết để làm tài liệu học.
 
-Về phía dữ liệu, ngành đã có định dạng trao đổi mô hình dùng chung. glTF 2.0 của Khronos, được gọi là "JPEG của 3D", đã được công bố thành tiêu chuẩn quốc tế ISO/IEC 12113:2022 \cite{iso12113}. Nhờ vậy, một engine nhỏ vẫn có thể mở được mô hình thật từ nhiều nguồn.
+Về phía dữ liệu, ngành đã có định dạng trao đổi mô hình dùng chung. glTF 2.0 của Khronos, được gọi là "JPEG của 3D", đã được công bố thành tiêu chuẩn quốc tế ISO/IEC 12113:2022 \cite{iso12113}. Dù vậy, nhiều định dạng khác như FBX, OBJ, STL, PLY vẫn được dùng song song, nên một trình xem hữu ích phải đọc được nhiều định dạng chứ không chỉ một.
 
-Từ những vấn đề trên, nhóm hình thành ý tưởng xây dựng một engine 3D nhỏ bằng C++20 cùng một Editor kèm theo: mã nguồn đủ gọn để nhóm tự hiểu và giải thích từng quyết định thiết kế, nhưng đủ để mở một mô hình thật (glTF, GLB, FBX, OBJ), hiển thị và chỉnh sửa trong giao diện đồ họa.
+Từ những vấn đề trên, nhóm hình thành ý tưởng xây dựng một trình xem mô hình 3D: mở được nhiều định dạng tệp, hiển thị đúng hình dạng, vật liệu và ánh sáng, và cho người dùng quan sát, chọn và chỉnh các vật thể trong cảnh. Trình xem được xây trên một engine nhỏ bằng C++20 với Editor kèm theo, đủ gọn để nhóm tự hiểu và giải thích từng quyết định thiết kế.
 
 \subsection{Lý do chọn đề tài}
 Đề tài \TenDeTai\ được chọn vì ba lý do chính.
 
-\textbf{Học kiến trúc phần mềm trên một bài toán cụ thể.} Engine buộc phải xử lý các vấn đề điển hình của kỹ thuật phần mềm: phân tầng, quản lý phụ thuộc, tách nền tảng khỏi logic, thứ tự cập nhật các hệ thống, quản lý bộ nhớ. Đề tài chọn mô hình ECS kết hợp cây cảnh \code{Node}, vì đây là cách tổ chức mà các engine hiện đại dùng và cũng đủ nhỏ để một nhóm sinh viên làm trọn vẹn.
+\textbf{Bài toán xem mô hình thực tế và có nhiều mặt kỹ thuật.} Để hiển thị một tệp mô hình, chương trình phải đọc nhiều định dạng khác nhau, đưa về một cấu trúc chung (cây node, mesh, vật liệu, texture), xử lý lỗi như đường dẫn texture bị gãy, rồi mới vẽ lên màn hình. Mỗi bước là một bài toán nhỏ nhưng có thật, và kết quả kiểm chứng được bằng mắt trên chính mô hình mở ra.
 
-\textbf{Nối kiến thức đồ họa máy tính với kỹ thuật phần mềm.} Các khái niệm trong môn Đồ họa máy tính (ma trận biến đổi, chiếu sáng Phong, kết cấu, bóng đổ) được dùng trực tiếp trong mã nguồn, nên nhóm kiểm chứng được mình hiểu chúng đến đâu. Việc chọn OpenGL 4.1 và Phong thay vì PBR là có chủ ý: đây là mức đủ để thể hiện các khái niệm trên mà không làm phần hiển thị lớn hơn phần kiến trúc.
+\textbf{Nối kiến thức đồ họa máy tính với kỹ thuật phần mềm.} Các khái niệm trong môn Đồ họa máy tính (ma trận biến đổi, chiếu sáng Phong, kết cấu, bóng đổ, trong suốt) được dùng trực tiếp trong mã nguồn, nên nhóm kiểm chứng được mình hiểu chúng đến đâu. Việc chọn OpenGL 4.1 và Phong thay vì PBR là có chủ ý: đây là mức đủ để thể hiện các khái niệm trên mà không làm phần hiển thị lớn hơn phần còn lại.
 
-\textbf{Có sản phẩm kiểm chứng được.} Kết quả là một chương trình chạy được, có bộ kiểm thử và tài liệu kỹ thuật, nên mỗi mục tiêu đều đối chiếu được với bằng chứng. Nguyên tắc dẫn đường của nhóm là "đọc được và kiểm chứng được": mỗi quyết định thiết kế phải giải thích được, và mỗi tính năng phải có cách kiểm tra.
+\textbf{Xây trình xem trên một engine nhỏ để học kiến trúc.} Thay vì viết một chương trình xem rời rạc, nhóm xây trình xem trên một engine nhỏ theo mô hình ECS kết hợp cây cảnh \code{Node}, phân tầng \code{Core}, \code{Domain}, \code{Editor}. Cách này buộc nhóm giải quyết các vấn đề điển hình của kỹ thuật phần mềm: quản lý phụ thuộc, tách nền tảng khỏi logic, thứ tự cập nhật hệ thống, quản lý bộ nhớ. Nguyên tắc dẫn đường là "đọc được và kiểm chứng được": mỗi quyết định thiết kế phải giải thích được, và mỗi tính năng phải có cách kiểm tra.
 
 \subsection{Mục tiêu}
 \subsubsection{Mục tiêu tổng quát}
-Xây dựng một engine 3D và Editor bằng C++20 theo kiến trúc phân tầng, cho phép mở, xem và chỉnh sửa mô hình 3D, đồng thời giữ mã nguồn dễ đọc, dễ mở rộng và có kiểm thử. Cụ thể, đề tài hướng tới ba mục tiêu chính:
+Xây dựng một trình xem mô hình 3D bằng C++20, mở và hiển thị được nhiều định dạng tệp mô hình, trên nền một engine nhỏ theo kiến trúc phân tầng, giữ mã nguồn dễ đọc, dễ mở rộng và có kiểm thử. Cụ thể, đề tài hướng tới ba mục tiêu chính:
 
 \begin{enumerate}[label=(\arabic*)]
-    \item \textbf{Xây dựng lõi engine rõ ràng, dễ mở rộng.} Lõi gồm ECS, cây cảnh \code{Node}, vòng lặp ứng dụng và thứ tự cập nhật các hệ thống xác định theo phụ thuộc. Client chỉ viết logic bằng \code{Script} mà không phải chạm vào hệ thống bên trong, nhờ đó thêm tính năng mới không làm vỡ phần cũ.
-    \item \textbf{Hiển thị và nhập được mô hình thật.} Trình hiển thị OpenGL 4.1 vẽ mô hình với ánh sáng Phong, bóng đổ và ba chế độ alpha. Mô hình được nhập qua Assimp thành cây \code{Node} có vật liệu và texture, để mở được tệp từ các công cụ bên ngoài như Blender.
-    \item \textbf{Cung cấp Editor để thao tác trực tiếp trên cảnh.} Editor wxWidgets có cây phân cấp, bảng thuộc tính, gizmo di chuyển, xoay, co giãn và chọn vật thể, để người dùng chỉnh cảnh và thấy kết quả ngay thay vì sửa mã rồi biên dịch lại.
+    \item \textbf{Đọc được nhiều định dạng mô hình.} Mô hình ở các định dạng glTF, GLB, FBX, OBJ và một số định dạng khác được nhập qua Assimp thành cùng một cấu trúc cây \code{Node} có vật liệu và texture. Tệp từ các công cụ bên ngoài như Blender mở được, và lỗi như đường dẫn texture gãy không làm sập chương trình.
+    \item \textbf{Hiển thị đúng và cho phép quan sát.} Trình hiển thị OpenGL 4.1 vẽ mô hình với ánh sáng Phong, bóng đổ và ba chế độ alpha. Editor wxWidgets có cây phân cấp, bảng thuộc tính, camera, chọn vật thể và gizmo di chuyển, xoay, co giãn, để người dùng quan sát mô hình và chỉnh cảnh rồi thấy kết quả ngay.
+    \item \textbf{Có nền tảng engine rõ ràng, dễ mở rộng.} Engine gồm ECS, cây cảnh \code{Node}, vòng lặp ứng dụng và thứ tự cập nhật các hệ thống xác định theo phụ thuộc. Client chỉ viết logic bằng \code{Script} mà không phải chạm vào hệ thống bên trong, nhờ đó thêm tính năng mới không làm vỡ phần cũ.
 \end{enumerate}
 
-Khi hoàn thành, đề tài cho một nền tảng nhỏ để nhóm và những người học sau có thể đọc, thử nghiệm và mở rộng, thay vì phải bắt đầu từ mã nguồn của một engine thương mại.
+Khi hoàn thành, đề tài cho một trình xem mô hình chạy được, kèm một nền tảng nhỏ để nhóm và những người học sau có thể đọc, thử nghiệm và mở rộng, thay vì phải bắt đầu từ mã nguồn của một engine thương mại.
 
 \subsubsection{Mục tiêu cụ thể}
 Để đạt các mục tiêu tổng quát trên, đề tài tập trung giải quyết sáu nhiệm vụ cụ thể. Mỗi nhiệm vụ có tiêu chí hoàn thành để chương \ref{ch:tongket} đối chiếu lại.
@@ -94,7 +96,7 @@ Khi hoàn thành, đề tài cho một nền tảng nhỏ để nhóm và nhữn
         \hline
         M2 & Hiển thị 3D bằng OpenGL 4.1 với ánh sáng Phong và ba chế độ alpha & Mô hình mẫu hiển thị đúng; vật thể trong suốt được sắp xếp \\
         \hline
-        M3 & Nhập mô hình qua Assimp thành cây \code{Node} có vật liệu và texture & Mở được các định dạng glTF/GLB/FBX/OBJ; đường dẫn texture lỗi không làm sập chương trình \\
+        M3 & Nhập nhiều định dạng mô hình qua Assimp thành cây \code{Node} có vật liệu và texture & Mở được các định dạng glTF/GLB/FBX/OBJ; đường dẫn texture lỗi không làm sập chương trình \\
         \hline
         M4 & Xây dựng Editor wxWidgets: cây phân cấp, bảng thuộc tính, gizmo, chọn vật thể & Thao tác chọn, di chuyển, xoay, co giãn hoạt động; thay đổi cập nhật cảnh ngay \\
         \hline
@@ -115,27 +117,28 @@ Khi hoàn thành, đề tài cho một nền tảng nhỏ để nhóm và nhữn
     \item \textbf{Ngôn ngữ và biên dịch:} C++20, biên dịch bằng MSVC (Visual Studio 2022 trở lên) trên Windows và GCC 13 trên Linux, dùng CMake và vcpkg để quản lý phụ thuộc.
     \item \textbf{Đồ họa:} chỉ OpenGL 4.1. Mức này chạy được trên nhiều máy và đủ cho ánh sáng, bóng đổ và alpha của đề tài. Vulkan, DirectX và các API khác nằm ngoài phạm vi vì viết thêm một phần hiển thị chiếm nhiều thời gian hơn lợi ích học được.
     \item \textbf{Giao diện và cửa sổ:} chỉ wxWidgets cho cả cửa sổ lẫn Editor. Các thư viện cửa sổ khác (GLFW, ImGui) không được dùng.
-    \item \textbf{Nhập mô hình:} Assimp, với các định dạng chính glTF, GLB, FBX và OBJ.
+    \item \textbf{Nhập mô hình:} Assimp. Bốn định dạng chính là glTF, GLB, FBX và OBJ; Editor còn mở thêm DAE, 3DS, STL và PLY.
 \end{itemize}
 
 \subsubsection{Phạm vi chức năng}
-Đề tài tập trung vào ba nhóm chức năng cốt lõi:
+Đề tài tập trung vào ba nhóm chức năng cốt lõi của một trình xem mô hình:
 
 \begin{enumerate}
+    \item \textbf{Nhập mô hình:}
+    \begin{itemize}
+        \item Mở tệp mô hình bằng \textit{File $>$ Open Model} hoặc kéo thả vào cửa sổ.
+        \item Đọc tệp thành cây \code{Node} có vật liệu và texture.
+        \item Tìm lại texture khi đường dẫn trong tệp bị gãy.
+    \end{itemize}
     \item \textbf{Hiển thị:}
     \begin{itemize}
         \item Ánh sáng Phong với đèn hướng, đèn điểm và đèn rọi.
         \item Bóng đổ từ các loại đèn, lọc cứng hoặc PCF.
         \item Ba chế độ alpha (đục, cắt, trộn) và skybox.
     \end{itemize}
-    \item \textbf{Nhập mô hình:}
+    \item \textbf{Quan sát và chỉnh cảnh (Editor):}
     \begin{itemize}
-        \item Đọc tệp mô hình thành cây \code{Node} có vật liệu và texture.
-        \item Tìm lại texture khi đường dẫn trong tệp bị gãy.
-    \end{itemize}
-    \item \textbf{Editor:}
-    \begin{itemize}
-        \item Hierarchy (cây phân cấp) và Inspector (bảng thuộc tính).
+        \item Camera quan sát, Hierarchy (cây phân cấp) và Inspector (bảng thuộc tính).
         \item Gizmo di chuyển, xoay, co giãn; chọn vật thể trong viewport.
         \item Chỉnh ánh sáng và bóng đổ toàn cảnh.
     \end{itemize}
@@ -147,4 +150,4 @@ Khi hoàn thành, đề tài cho một nền tảng nhỏ để nhóm và nhữn
 Chương \ref{ch:hethonglienquan} khảo sát các hệ thống liên quan và chọn hướng tiếp cận. Chương \ref{ch:cosolythuyet} trình bày kiến thức nền tảng được dùng. Chương \ref{ch:phantich} phân tích yêu cầu chức năng và phi chức năng. Chương \ref{ch:thietke} mô tả thiết kế và lý do chọn từng giải pháp. Chương \ref{ch:hienthuc} trình bày hiện thực và kiểm thử. Chương \ref{ch:tongket} đối chiếu kết quả với mục tiêu, nêu giới hạn và kế hoạch cho giai đoạn sau.
 
 \subsection{Kết chương}
-Chương này nêu bối cảnh và bài toán xây dựng một engine 3D kèm Editor, lý do chọn đề tài, ba mục tiêu tổng quát cùng sáu mục tiêu cụ thể M1--M6, phạm vi công nghệ và chức năng, và bố cục báo cáo. Chương \ref{ch:hethonglienquan} tiếp theo khảo sát các hệ thống hiện có và chọn hướng tiếp cận.
+Chương này nêu bối cảnh và bài toán xây dựng một trình xem mô hình 3D nhiều định dạng trên nền một engine nhỏ kèm Editor, lý do chọn đề tài, ba mục tiêu tổng quát cùng sáu mục tiêu cụ thể M1--M6, phạm vi công nghệ và chức năng, và bố cục báo cáo. Chương \ref{ch:hethonglienquan} tiếp theo khảo sát các hệ thống hiện có và chọn hướng tiếp cận.

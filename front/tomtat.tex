@@ -7,11 +7,13 @@
 
 % Bản nháp. Viết lại sau cùng khi các chương đã chốt (200--300 chữ: vấn đề, giải pháp,
 % kết quả chính, hướng tiếp theo).
-Đồ án xây dựng một \textit{engine} đồ họa 3D bằng C++20 theo kiến trúc Entity--Component--System (ECS) với cây cảnh \code{Node}, kèm một \textit{Editor} cảnh để mở, xem và chỉnh sửa mô hình ba chiều. Mã nguồn chia thành ba tầng \code{Core}, \code{Domain}, \code{Editor} với quy tắc phụ thuộc một chiều; các phần phụ thuộc nền tảng (cửa sổ wxWidgets, đồ họa OpenGL 4.1) được che sau giao diện trừu tượng và tạo qua factory. Mô hình ở các định dạng glTF, GLB, FBX, OBJ được nhập bằng Assimp thành cây \code{Node} và hiển thị với ánh sáng Phong, hỗ trợ ba chế độ trong suốt của glTF.
+Mô hình 3D được lưu ở nhiều định dạng tệp khác nhau (glTF, FBX, OBJ, STL, PLY, \ldots), mỗi định dạng tổ chức dữ liệu theo cách riêng. Người làm đồ họa cần một công cụ mở được các tệp này, hiển thị đúng và cho phép quan sát. Các engine thương mại như Unity hay Unreal làm được việc đó nhưng là sản phẩm cỡ lớn, khó nhìn vào bên trong để học. Đề tài xây dựng một \textbf{trình xem mô hình 3D} bằng C++20, trên nền một engine nhỏ theo kiến trúc Entity--Component--System (ECS) với cây cảnh \code{Node}, kèm một \textit{Editor} cảnh.
 
-Editor có cây phân cấp, bảng thuộc tính theo từng loại component, công cụ di chuyển/xoay/co giãn bằng tay cầm trực quan, chọn vật thể bằng tia và camera quỹ đạo/bay. Chất lượng được bảo đảm bằng bốn bộ kiểm thử không dùng framework (ba bộ chạy không cần cửa sổ hay GPU) và ba tài liệu kỹ thuật đi kèm mã nguồn. \TODO{thêm 1--2 câu kết quả đo được: số test đạt, FPS, thời gian nạp model}
+Mô hình ở các định dạng glTF, GLB, FBX, OBJ (Editor còn mở thêm DAE, 3DS, STL, PLY) được nhập bằng Assimp thành cây \code{Node} có vật liệu và texture, rồi hiển thị bằng OpenGL 4.1 với ánh sáng Phong, bóng đổ và ba chế độ trong suốt của glTF. Editor có camera quan sát, cây phân cấp, bảng thuộc tính theo từng loại component, công cụ di chuyển/xoay/co giãn và chọn vật thể bằng tia. Mã nguồn chia thành ba tầng \code{Core}, \code{Domain}, \code{Editor} với quy tắc phụ thuộc một chiều; các phần phụ thuộc nền tảng (cửa sổ wxWidgets, OpenGL) được che sau giao diện trừu tượng và tạo qua factory.
+
+Chất lượng được bảo đảm bằng bốn bộ kiểm thử không dùng framework (ba bộ chạy không cần cửa sổ hay GPU) và ba tài liệu kỹ thuật đi kèm mã nguồn. \TODO{thêm 1--2 câu kết quả đo được: số test đạt, FPS, thời gian nạp model}
 
 Giai đoạn tiếp theo tập trung vào các giới hạn đã xác định: chưa có animation và xương, chưa có normal map, chưa có PBR, chưa có bản Release và tích hợp liên tục.
 
 \vspace{0.3cm}
-\noindent\textbf{Từ khóa:} engine đồ họa 3D, Entity--Component--System, cây cảnh, OpenGL, glTF, trình biên tập cảnh.
+\noindent\textbf{Từ khóa:} trình xem mô hình 3D, định dạng mô hình, Entity--Component--System, cây cảnh, OpenGL, glTF.
