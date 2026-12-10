@@ -19,14 +19,56 @@
     \caption{#1}\label{#2}
   \end{figure}}
 
-% Sơ đồ tuần tự bằng TikZ (dùng trong tikzpicture, trục y hướng xuống, đơn vị cm).
-%   \lifeline{id}{x}{nhãn}{độ cao}   vẽ một đối tượng và đường sống nét đứt
-%   \msg{y}{x1}{x2}{nhãn}{kiểu}      thông điệp từ x1 sang x2 tại cao độ y (kiểu: solid hoặc dashed)
-\newcommand{\lifeline}[4]{%
-  \node[draw, fill=blue!6, font=\scriptsize, align=center, minimum width=2.1cm, minimum height=0.9cm] (#1) at (#2,0) {#3};
-  \draw[dashed, gray] (#1.south) -- (#2,-#4);}
-\newcommand{\msg}[6][0.5]{%
-  \draw[-{Stealth[length=2mm]}, #6] (#3,#2) -- node[pos=#1, above, font=\scriptsize, align=center, inner sep=1.5pt]{#5} (#4,#2);}
+% Sơ đồ tuần tự bằng TikZ, theo kiểu sơ đồ PlantUML (dùng trong tikzpicture, trục y hướng xuống, đơn vị cm).
+% Thứ tự vẽ: đối tượng, khung (alt/loop), thanh kích hoạt, thông điệp, ghi chú.
+%   \seqpart{x}{nhãn}{H}         đối tượng: hộp ở y=0 và y=-H, đường sống nét đứt giữa hai hộp
+%   \seqactor{x}{nhãn}{H}        tác nhân (hình người) ở y=0 và y=-H
+%   \seqact{x}{y1}{y2}           thanh kích hoạt của đối tượng ở cột x, từ y1 đến y2
+%   \seqmsg{y}{x1}{x2}{nhãn}     lời gọi (nét liền) từ x1 sang x2 tại cao độ y
+%   \seqret{y}{x1}{x2}{nhãn}     kết quả trả về (nét đứt)
+%   \seqself{x}{y}{nhãn}         đối tượng tự gọi chính nó (chiếm 0,4 cm bên dưới y)
+%   \seqnote{x}{y}{rộng}{chữ}    ghi chú nền vàng, góc trên trái tại (x,y)
+%   \seqframe{x1}{x2}{y1}{y2}{loại}{điều kiện}   khung alt/loop và điều kiện của nhánh đầu
+%   \seqelse{x1}{x2}{y}{điều kiện}               vạch ngăn nhánh khác trong khung
+\tikzset{
+  seqbox/.style={draw=black!60, fill=blue!8, font=\scriptsize\ttfamily, align=center, minimum width=2.3cm, minimum height=0.7cm, inner sep=2pt},
+  seqnotestyle/.style={draw=black!50, fill=yellow!18, font=\scriptsize, align=left, inner sep=2pt}
+}
+\newcommand{\seqpart}[3]{%
+  \draw[dashed, black!55] (#1,-0.35) -- (#1,-#3+0.35);
+  \node[seqbox] at (#1,0) {#2};
+  \node[seqbox] at (#1,-#3) {#2};}
+\newcommand{\seqfigure}[2]{%
+  \draw[black!70] (#1,#2+0.35) circle (0.13);
+  \draw[black!70] (#1,#2+0.22) -- (#1,#2-0.12) (#1-0.22,#2+0.08) -- (#1+0.22,#2+0.08)
+    (#1,#2-0.12) -- (#1-0.15,#2-0.42) (#1,#2-0.12) -- (#1+0.15,#2-0.42);}
+% Hình người ở trên có nhãn phía trên, hình người ở dưới có nhãn phía dưới (nhãn không đè lên lời gọi đầu tiên)
+\newcommand{\seqactor}[3]{%
+  \draw[dashed, black!55] (#1,-0.5) -- (#1,-#3+0.5);
+  \seqfigure{#1}{0}
+  \node[font=\scriptsize, anchor=south] at (#1,0.52) {#2};
+  \seqfigure{#1}{-#3}
+  \node[font=\scriptsize, anchor=north] at (#1,-#3-0.47) {#2};}
+\newcommand{\seqact}[3]{%
+  \draw[fill=white, draw=black!70] (#1-0.1,#2) rectangle (#1+0.1,#3);}
+\newcommand{\seqmsg}[4]{%
+  \pgfmathsetmacro{\seqdir}{(#3>#2)?1:-1}%
+  \draw[-{Stealth[length=2mm]}] (#2+0.1*\seqdir,#1) -- node[above, font=\scriptsize, align=center, inner sep=1pt, fill=white, fill opacity=0.85, text opacity=1]{#4} (#3-0.1*\seqdir,#1);}
+\newcommand{\seqret}[4]{%
+  \pgfmathsetmacro{\seqdir}{(#3>#2)?1:-1}%
+  \draw[dashed, -{Stealth[length=2mm, open]}] (#2+0.1*\seqdir,#1) -- node[above, font=\scriptsize, align=center, inner sep=1pt, fill=white, fill opacity=0.85, text opacity=1]{#4} (#3-0.1*\seqdir,#1);}
+\newcommand{\seqself}[3]{%
+  \draw[-{Stealth[length=2mm]}] (#1+0.1,#2) -- (#1+0.7,#2) -- (#1+0.7,#2-0.4) -- (#1+0.1,#2-0.4);
+  \node[font=\scriptsize, anchor=west, inner sep=1.5pt] at (#1+0.75,#2-0.2) {#3};}
+\newcommand{\seqnote}[4]{%
+  \node[seqnotestyle, anchor=north west, text width=#3cm] at (#1,#2) {#4};}
+\newcommand{\seqframe}[6]{%
+  \draw[black!70] (#1,#3) rectangle (#2,#4);
+  \node[draw=black!70, fill=white, font=\scriptsize\bfseries, anchor=north west, inner sep=2pt] at (#1,#3) {#5};
+  \node[font=\scriptsize\bfseries, anchor=north west, inner sep=2pt, fill=white, fill opacity=0.85, text opacity=1] at (#1+1.1,#3) {[#6]};}
+\newcommand{\seqelse}[4]{%
+  \draw[dashed, black!70] (#1,#3) -- (#2,#3);
+  \node[font=\scriptsize\bfseries, anchor=north west, inner sep=2pt, fill=white, fill opacity=0.85, text opacity=1] at (#1+0.1,#3) {[#4]};}
 
 % Cột X căn trái (tránh dãn chữ xấu trong bảng hẹp)
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}

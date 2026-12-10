@@ -53,18 +53,26 @@ Khung hình chạy năm pha như hình \ref{fig:vonglap}: \code{BeginLoop} (gi�
 
 \begin{figure}[H]
     \centering
+    \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \lifeline{app}{0}{Application}{6.2}
-        \lifeline{sm}{3.6}{System-\\Manager}{6.2}
-        \lifeline{ss}{7.2}{Script-\\System}{6.2}
-        \lifeline{rs}{10.8}{Renderer-\\System}{6.2}
-        \msg{-1.3}{0}{3.6}{\code{Update(dt)}}{solid}
-        \msg{-2.3}{3.6}{7.2}{\code{OnUpdate(dt)}}{solid}
-        \msg{-3.1}{7.2}{3.6}{xong}{dashed}
-        \msg[0.75]{-4.1}{3.6}{10.8}{\code{OnUpdate(dt)}}{solid}
-        \msg[0.75]{-4.9}{10.8}{3.6}{đã vẽ}{dashed}
-        \msg{-5.7}{3.6}{0}{xong}{dashed}
-    \end{tikzpicture}
+        \seqpart{0}{Application}{9.8}
+        \seqpart{3.8}{System\\Manager}{9.8}
+        \seqpart{7.6}{Script\\System}{9.8}
+        \seqpart{11.4}{Renderer\\System}{9.8}
+        \seqact{0}{-1.2}{-8.8}
+        \seqact{3.8}{-1.2}{-8.8}
+        \seqact{7.6}{-3.2}{-5.0}
+        \seqact{11.4}{-5.9}{-7.5}
+        \seqframe{1.6}{12.6}{-2.0}{-8.0}{loop}{với mỗi system, theo thứ tự phụ thuộc}
+        \seqmsg{-1.2}{0}{3.8}{\code{Update(dt)}}
+        \seqmsg{-3.2}{3.8}{7.6}{\code{OnUpdate(dt)}}
+        \seqret{-5.0}{7.6}{3.8}{xong}
+        \seqmsg{-5.9}{3.8}{11.4}{\code{OnUpdate(dt)}}
+        \seqret{-7.5}{11.4}{3.8}{đã vẽ}
+        \seqret{-8.8}{3.8}{0}{xong}
+        \seqnote{7.75}{-3.5}{3.4}{\code{OnUpdate} của từng \code{Script} đang bật}
+        \seqnote{11.55}{-6.2}{3.0}{Xóa bộ đệm, vẽ các mesh}
+    \end{tikzpicture}}
     \caption{Trình tự cập nhật system trong một khung hình}
     \label{fig:sequence}
 \end{figure}
@@ -159,7 +167,7 @@ Khung hình chỉ được vẽ khi có ít nhất một mesh hoặc một skybo
 \end{itemize}
 
 \subsection{Luồng xử lý chính}
-Bốn luồng dưới đây là những tương tác người dùng đi qua nhiều lớp nhất, nên được vẽ riêng.
+Bốn luồng dưới đây là những tương tác người dùng đi qua nhiều lớp nhất, nên được vẽ riêng bằng sơ đồ tuần tự. Trong mỗi sơ đồ, nét liền là lời gọi hàm, nét đứt là giá trị trả về, thanh trắng trên đường sống là lúc đối tượng đang xử lý, khung \textbf{alt} là các nhánh loại trừ nhau, khung \textbf{loop} là phần lặp, và ô vàng là ghi chú.
 
 \subsubsection{Mở một model}
 Người dùng chọn File $\rightarrow$ Open Model (Ctrl+O) hoặc thả tệp lên cửa sổ; cả hai cùng gọi \code{EditorApplication::ImportModel}. Hàm này kiểm tra còn chỗ cho thực thể (ECS có số lượng tối đa), lấy resource manager từ \code{TextureLibrary} rồi gọi \code{ModelImport::Load}. \code{Load} đọc tệp thành \code{ImportedScene} bằng \code{AssimpSceneImporter}, sau đó \code{ModelNodeBuilder} dựng cây \code{Node} và gắn vào gốc cảnh. Khi xong, Editor đăng ký các texture mà importer đã tạo vào \code{TextureLibrary} (để Inspector hiện nguồn của chúng), chọn node gốc của model, làm mới Hierarchy, căn camera vào model và ghi số node, mesh, đỉnh, tam giác lên thanh trạng thái. Nếu đọc lỗi, cảnh hiện tại được giữ nguyên và thanh trạng thái báo lỗi (hình \ref{fig:seqimport}).
@@ -168,29 +176,43 @@ Người dùng chọn File $\rightarrow$ Open Model (Ctrl+O) hoặc thả tệp 
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \lifeline{w}{0}{WxEditor-\\Window}{13.6}
-        \lifeline{e}{3.3}{Editor-\\Application}{13.6}
-        \lifeline{m}{6.6}{Model-\\Import}{13.6}
-        \lifeline{i}{9.9}{AssimpScene-\\Importer}{13.6}
-        \lifeline{b}{13.2}{ModelNode-\\Builder}{13.6}
-        \lifeline{t}{16.5}{Texture-\\Library}{13.6}
-        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-0.7) {A. Nhập thành công};
-        \msg{-1.3}{0}{3.3}{\code{ImportModel(path)}}{solid}
-        \msg{-2.3}{3.3}{6.6}{\code{Load(path, ...)}}{solid}
-        \msg{-3.3}{6.6}{9.9}{\code{ImportScene(path)}}{solid}
-        \msg{-4.3}{9.9}{6.6}{\code{ImportedScene}}{dashed}
-        \msg[0.75]{-5.3}{6.6}{13.2}{\code{Build(scene, ...)}}{solid}
-        \msg[0.75]{-6.3}{13.2}{6.6}{\code{Node} gốc}{dashed}
-        \msg{-7.3}{6.6}{3.3}{\code{ModelImportResult}}{dashed}
-        \msg[0.88]{-8.3}{3.3}{16.5}{\code{Register(...)}}{solid}
-        \msg{-9.3}{3.3}{0}{\code{RefreshScene()}}{solid}
-        \node[font=\scriptsize, anchor=west] at (3.45,-10.0) {\code{FocusSelected()}};
-        \msg{-10.9}{3.3}{0}{\code{SetStatusText(...)}}{solid}
-        \draw[gray, dotted] (-1,-11.6) -- (17.7,-11.6);
-        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-12.0) {B. Nhập lỗi (không có \code{Root}): cảnh giữ nguyên};
-        \msg{-12.9}{3.3}{0}{\code{SetStatusText(...)}}{solid}
+        \seqactor{0}{Người dùng}{18.6}
+        \seqpart{2.6}{WxEditor\\Window}{18.6}
+        \seqpart{5.2}{Editor\\Application}{18.6}
+        \seqpart{7.8}{Model\\Import}{18.6}
+        \seqpart{10.4}{AssimpScene\\Importer}{18.6}
+        \seqpart{13.0}{ModelNode\\Builder}{18.6}
+        \seqpart{15.6}{Texture\\Library}{18.6}
+        \seqact{0}{-1.1}{-17.8}
+        \seqact{2.6}{-1.1}{-17.8}
+        \seqact{5.2}{-1.9}{-17.0}
+        \seqact{15.6}{-4.1}{-4.9}
+        \seqact{15.6}{-11.2}{-11.7}
+        \seqact{7.8}{-5.7}{-9.7}
+        \seqact{10.4}{-6.5}{-7.3}
+        \seqact{13.0}{-8.1}{-8.9}
+        \seqframe{1.4}{16.95}{-10.3}{-17.0}{alt}{Nhập thành công (có node gốc)}
+        \seqelse{1.4}{16.95}{-15.25}{Đọc lỗi (không có node gốc): cảnh giữ nguyên}
+        \seqmsg{-1.1}{0}{2.6}{Ctrl+O / thả tệp}
+        \seqmsg{-1.9}{2.6}{5.2}{\code{ImportModel(path)}}
+        \seqmsg{-4.1}{5.2}{15.6}{\code{GetResourceManager()}}
+        \seqret{-4.9}{15.6}{5.2}{\code{BaseResourceManager*}}
+        \seqmsg{-5.7}{5.2}{7.8}{\code{Load(path, ...)}}
+        \seqmsg{-6.5}{7.8}{10.4}{\code{ImportScene(path)}}
+        \seqret{-7.3}{10.4}{7.8}{\code{ImportedScene}}
+        \seqmsg{-8.1}{7.8}{13.0}{\code{Build(scene, ...)}}
+        \seqret{-8.9}{13.0}{7.8}{\code{Node} gốc}
+        \seqret{-9.7}{7.8}{5.2}{\code{ModelImportResult}}
+        \seqmsg{-11.2}{5.2}{15.6}{\code{Register(texture, source)}\\với mỗi texture}
+        \seqself{5.2}{-12.0}{chọn node gốc của model}
+        \seqmsg{-12.8}{5.2}{2.6}{\code{RefreshScene()}}
+        \seqself{5.2}{-13.6}{\code{FocusSelected()}: căn camera vào model}
+        \seqmsg{-14.9}{5.2}{2.6}{\code{SetStatusText}\\(đã mở, số node, mesh, ...)}
+        \seqmsg{-16.4}{5.2}{2.6}{\code{SetStatusText}\\(không mở được)}
+        \seqret{-17.8}{2.6}{0}{Model hiện trong viewport\\và Hierarchy}
+        \seqnote{5.35}{-2.35}{4.4}{Còn chỗ cho thực thể không? Nếu cảnh đầy: báo trên thanh trạng thái và dừng}
     \end{tikzpicture}}
-    \caption{Trình tự mở một model}
+    \caption{Sơ đồ tuần tự mở một model}
     \label{fig:seqimport}
 \end{figure}
 
@@ -201,28 +223,36 @@ Mỗi khung hình, \code{EditorApplication::HandleViewportInput} xử lý chuộ
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \lifeline{mo}{0}{Mouse-\\Input}{12.8}
-        \lifeline{ea}{4.2}{Editor-\\Application}{12.8}
-        \lifeline{tg}{8.4}{Transform-\\Gizmo}{12.8}
-        \lifeline{vp}{13.6}{Viewport-\\Picker}{12.8}
-        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-1.0) {A. Nhấp vào vật thể};
-        \msg{-1.8}{4.2}{0}{đọc nút trái: nhấn}{solid}
-        \msg{-2.6}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
-        \msg{-3.4}{8.4}{4.2}{\code{false}}{dashed}
-        \msg{-4.2}{4.2}{0}{đọc nút trái: nhả}{solid}
-        \msg[0.75]{-5.0}{4.2}{13.6}{\code{Pick(root, camera, pos, size)}}{solid}
-        \msg[0.75]{-5.8}{13.6}{4.2}{\code{Node*}}{dashed}
-        \node[font=\scriptsize, anchor=west] at (4.35,-6.4) {\code{Select(node)}};
-        \draw[gray, dotted] (-1,-7.0) -- (14.8,-7.0);
-        \node[font=\scriptsize\itshape, anchor=west] at (0.3,-7.4) {B. Kéo một tay cầm};
-        \msg{-8.2}{4.2}{0}{đọc nút trái: nhấn}{solid}
-        \msg{-9.0}{4.2}{8.4}{\code{BeginDrag(pos)}}{solid}
-        \msg{-9.8}{8.4}{4.2}{\code{true}}{dashed}
-        \msg{-10.6}{4.2}{8.4}{\code{Drag(pos, snap)} mỗi khung}{solid}
-        \msg{-11.4}{4.2}{8.4}{\code{EndDrag()} khi nhả chuột}{solid}
-        \node[font=\scriptsize, anchor=west] at (4.35,-12.0) {\code{RefreshInspector()}};
+        \seqactor{0}{Người dùng}{15.8}
+        \seqpart{3.6}{Editor\\Application}{15.8}
+        \seqpart{7.2}{Transform\\Gizmo}{15.8}
+        \seqpart{10.8}{Viewport\\Picker}{15.8}
+        \seqpart{14.4}{WxEditor\\Window}{15.8}
+        \seqact{0}{-1.1}{-14.6}
+        \seqact{3.6}{-1.1}{-14.6}
+        \seqact{7.2}{-1.9}{-2.7}
+        \seqact{7.2}{-5.9}{-6.3}
+        \seqact{7.2}{-8.1}{-8.5}
+        \seqact{10.8}{-11.6}{-12.4}
+        \seqframe{1.4}{15.9}{-3.3}{-15.0}{alt}{trúng một tay cầm (\code{BeginDrag} trả \code{true})}
+        \seqframe{1.8}{9.1}{-4.2}{-6.6}{loop}{mỗi khung hình khi còn giữ nút trái}
+        \seqelse{1.4}{15.9}{-9.6}{không trúng tay cầm (\code{BeginDrag} trả \code{false})}
+        \seqmsg{-1.1}{0}{3.6}{Nhấn nút trái trong viewport}
+        \seqmsg{-1.9}{3.6}{7.2}{\code{BeginDrag(pos)}}
+        \seqret{-2.7}{7.2}{3.6}{\code{true} / \code{false}}
+        \seqmsg{-5.1}{0}{3.6}{Kéo chuột}
+        \seqmsg{-5.9}{3.6}{7.2}{\code{Drag(pos, snap)}}
+        \seqmsg{-7.3}{0}{3.6}{Nhả nút trái}
+        \seqmsg{-8.1}{3.6}{7.2}{\code{EndDrag()}}
+        \seqmsg{-8.9}{3.6}{14.4}{\code{RefreshInspector()}}
+        \seqmsg{-10.9}{0}{3.6}{Nhả nút trái (con trỏ\\không dịch quá 4 điểm ảnh)}
+        \seqmsg{-11.6}{3.6}{10.8}{\code{Pick(root, camera, pos, size)}}
+        \seqret{-12.4}{10.8}{3.6}{\code{Node*}}
+        \seqself{3.6}{-13.0}{\code{Select(node)}}
+        \seqmsg{-14.2}{3.6}{14.4}{\code{RefreshSelection()}}
+        \seqnote{9.3}{-4.45}{3.2}{Đổi Transform của node đang chọn; giữ Ctrl để làm tròn bước}
     \end{tikzpicture}}
-    \caption{Trình tự chọn node và kéo gizmo}
+    \caption{Sơ đồ tuần tự chọn node và kéo gizmo}
     \label{fig:seqpick}
 \end{figure}
 
@@ -233,18 +263,36 @@ Người dùng chọn một mục trong menu Create hoặc trong menu chuột ph
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \lifeline{w}{0}{WxEditor-\\Window}{7.0}
-        \lifeline{e}{4.2}{Editor-\\Application}{7.0}
-        \lifeline{n}{8.4}{Node}{7.0}
-        \lifeline{p}{12.6}{Node-\\Presets}{7.0}
-        \msg{-1.3}{0}{4.2}{\code{CreateNode(preset, parent)}}{solid}
-        \msg{-2.3}{4.2}{8.4}{\code{CreateChild(name)}}{solid}
-        \msg{-3.1}{8.4}{4.2}{\code{Node*}}{dashed}
-        \msg[0.75]{-4.1}{4.2}{12.6}{\code{Apply(node, preset)}}{solid}
-        \msg{-5.1}{4.2}{0}{\code{RefreshScene()}}{solid}
-        \msg{-6.1}{4.2}{0}{\code{SetStatusText(...)}}{solid}
+        \seqactor{0}{Người dùng}{14.6}
+        \seqpart{2.9}{WxEditor\\Window}{14.6}
+        \seqpart{5.8}{Editor\\Application}{14.6}
+        \seqpart{8.7}{Node}{14.6}
+        \seqpart{11.6}{Node\\Presets}{14.6}
+        \seqpart{14.5}{EditorCamera\\Script}{14.6}
+        \seqact{0}{-1.1}{-13.8}
+        \seqact{2.9}{-1.1}{-13.8}
+        \seqact{5.8}{-2.1}{-13.0}
+        \seqact{8.7}{-4.1}{-4.9}
+        \seqact{8.7}{-9.0}{-9.4}
+        \seqact{11.6}{-5.7}{-6.1}
+        \seqact{14.5}{-7.4}{-8.2}
+        \seqframe{4.7}{15.9}{-6.3}{-10.4}{alt}{preset là vật thể đặt ở gốc cảnh}
+        \seqelse{4.7}{15.9}{-9.7}{đèn, camera, hoặc node con của node khác: giữ vị trí của preset}
+        \seqmsg{-1.1}{0}{2.9}{Chọn mục Create}
+        \seqmsg{-2.1}{2.9}{5.8}{\code{CreateNode(preset, null)}}
+        \seqmsg{-4.1}{5.8}{8.7}{\code{CreateChild(name)}}
+        \seqret{-4.9}{8.7}{5.8}{\code{Node*}}
+        \seqmsg{-5.7}{5.8}{11.6}{\code{Apply(node, preset)}}
+        \seqmsg{-7.4}{5.8}{14.5}{\code{GetPivot()}}
+        \seqret{-8.2}{14.5}{5.8}{điểm camera đang nhìn}
+        \seqmsg{-9.0}{5.8}{8.7}{\code{SetPosition(...)}}
+        \seqself{5.8}{-11.0}{chọn node mới}
+        \seqmsg{-12.0}{5.8}{2.9}{\code{RefreshScene()}}
+        \seqmsg{-13.0}{5.8}{2.9}{\code{SetStatusText(Created ...)}}
+        \seqret{-13.8}{2.9}{0}{Node mới trong Hierarchy}
+        \seqnote{5.95}{-2.45}{6.2}{Node cha: tham số, hoặc node đang chọn, hoặc gốc cảnh. Tên trùng thì thêm hậu tố (1), (2), ...}
     \end{tikzpicture}}
-    \caption{Trình tự thêm node từ preset}
+    \caption{Sơ đồ tuần tự thêm node từ preset}
     \label{fig:seqpreset}
 \end{figure}
 
@@ -255,17 +303,32 @@ Khi người dùng kéo một node trong Hierarchy, \code{HierarchyPanel} nhớ 
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \lifeline{h}{0}{Hierarchy-\\Panel}{6.2}
-        \lifeline{e}{4.2}{Editor-\\Application}{6.2}
-        \lifeline{n}{8.4}{Node}{6.2}
-        \lifeline{w}{12.6}{WxEditor-\\Window}{6.2}
-        \msg{-1.3}{0}{4.2}{\code{ReparentNode(node, target)}}{solid}
-        \msg{-2.3}{4.2}{8.4}{\code{SetParent(target, true)}}{solid}
-        \msg{-3.1}{8.4}{4.2}{\code{true} / \code{false}}{dashed}
-        \msg[0.75]{-4.1}{4.2}{12.6}{\code{RefreshScene()} khi \code{true}}{solid}
-        \msg{-5.1}{4.2}{0}{kết quả}{dashed}
+        \seqactor{0}{Người dùng}{15.0}
+        \seqpart{3.6}{Hierarchy\\Panel}{15.0}
+        \seqpart{7.2}{Editor\\Application}{15.0}
+        \seqpart{10.8}{Node}{15.0}
+        \seqpart{14.4}{WxEditor\\Window}{15.0}
+        \seqact{3.6}{-1.1}{-13.2}
+        \seqact{7.2}{-4.5}{-13.2}
+        \seqact{10.8}{-7.8}{-9.0}
+        \seqact{14.4}{-10.5}{-10.9}
+        \seqframe{2.0}{15.9}{-5.2}{-14.0}{alt}{node là gốc, đích trùng cha hiện tại, hoặc đích không thuộc cảnh}
+        \seqframe{2.4}{15.5}{-9.5}{-13.5}{alt}{\code{SetParent} trả \code{true}}
+        \seqelse{2.0}{15.9}{-6.9}{hợp lệ}
+        \seqelse{2.4}{15.5}{-12.0}{\code{SetParent} trả \code{false}: cây giữ nguyên}
+        \seqmsg{-1.1}{0}{3.6}{Bắt đầu kéo một node}
+        \seqmsg{-3.3}{0}{3.6}{Thả lên node đích\\(hoặc ra ngoài mọi node)}
+        \seqmsg{-4.5}{3.6}{7.2}{\code{ReparentNode(node,}\\\code{target)}}
+        \seqret{-6.2}{7.2}{3.6}{\code{false}}
+        \seqmsg{-7.8}{7.2}{10.8}{\code{SetParent(target, true)}}
+        \seqret{-9.0}{10.8}{7.2}{\code{true} / \code{false}}
+        \seqmsg{-10.5}{7.2}{14.4}{\code{RefreshScene()}}
+        \seqret{-11.4}{7.2}{3.6}{\code{true}}
+        \seqret{-12.9}{7.2}{3.6}{\code{false}}
+        \seqnote{3.7}{-1.4}{3.4}{\code{OnBeginDrag} nhớ node đang kéo; node gốc không kéo được}
+        \seqnote{10.95}{-7.1}{3.6}{Cờ \code{true}: giữ nguyên biến đổi thế giới}
     \end{tikzpicture}}
-    \caption{Trình tự đổi node cha bằng kéo thả}
+    \caption{Sơ đồ tuần tự đổi node cha bằng kéo thả}
     \label{fig:seqreparent}
 \end{figure}
 
