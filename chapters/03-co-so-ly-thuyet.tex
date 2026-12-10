@@ -112,6 +112,49 @@ Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật cam
 
 \textbf{Trong đề tài.} Hộp bao được tính trong không gian cục bộ của mesh (từ các đỉnh), còn tia được đổi sang không gian đó bằng ma trận nghịch đảo của ma trận mô hình. Nhờ vậy node bị xoay hoặc co giãn vẫn dùng được hộp bao cùng trục; hướng tia không chuẩn hóa lại để tham số $t$ vẫn là khoảng cách trong thế giới. Mesh phẳng như mặt phẳng được nới hộp một lượng rất nhỏ để vẫn chọn được.
 
+\subsection{Các định dạng tệp mô hình}
+\label{sec:dinhdang}
+Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu sau: hình học (đỉnh, pháp tuyến, tọa độ UV, chỉ số tam giác), vật liệu và texture, cây node với phép biến đổi cục bộ, đèn và camera, và dữ liệu hoạt ảnh (xương, clip). Các định dạng khác nhau ở chỗ lưu nhóm nào, lưu dạng văn bản hay nhị phân, và do ai đặt ra. Editor của đề tài mở tám định dạng; bảng \ref{tab:dinhdang} tóm tắt từng định dạng, và các đoạn sau giải thích những điểm đáng chú ý.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|Y|Y|Y|}
+        \hline
+        \textbf{Định dạng} & \textbf{Cách lưu} & \textbf{Dữ liệu chính} & \textbf{Nguồn gốc} \\
+        \hline
+        glTF / GLB & glTF: JSON kèm tệp phụ (\code{.bin}, ảnh); GLB: một tệp nhị phân gói sẵn & Cây node, mesh, vật liệu, texture, đèn mở rộng, hoạt ảnh, xương \cite{gltfspec} & Khronos; chuẩn ISO/IEC 12113 \cite{iso12113} \\
+        \hline
+        FBX & Nhị phân (phổ biến) hoặc văn bản, cây các bản ghi & Cây node, mesh, vật liệu, texture, hoạt ảnh, xương \cite{fbxsdk,fbxblender} & Autodesk; đặc tả đóng, Autodesk chỉ cung cấp FBX SDK \\
+        \hline
+        OBJ (+ MTL) & Văn bản; vật liệu ở tệp \code{.mtl} đi kèm & Danh sách đỉnh, pháp tuyến, UV, mặt đa giác; nhóm \code{o}/\code{g}; vật liệu tham chiếu theo tên \cite{objspec} & Wavefront, đầu thập niên 1990 \\
+        \hline
+        DAE (COLLADA) & XML & Hình học, vật liệu, cảnh, hoạt ảnh, xương \cite{collada,iso17506} & Sony, nay do Khronos quản lý; ISO 17506:2022 \\
+        \hline
+        3DS & Nhị phân, cây các khối (\textit{chunk}), little-endian & Mesh (đỉnh, mặt, UV, nhóm làm mượt), vật liệu, đèn, camera, hoạt ảnh khung khóa \cite{spec3ds} & 3D Studio của Autodesk; đặc tả không chính thức \\
+        \hline
+        STL & Văn bản hoặc nhị phân & Chỉ tam giác: ba đỉnh và một pháp tuyến mỗi mặt; không có vật liệu, texture, cây node \cite{stlwiki} & 3D Systems, dùng nhiều cho in 3D \\
+        \hline
+        PLY & Văn bản hoặc nhị phân (tiêu đề văn bản) & Đỉnh và mặt, thêm các thuộc tính tùy chọn (pháp tuyến, UV, màu, độ trong suốt); chỉ một đối tượng \cite{plyspec} & Phòng đồ họa Stanford, giữa thập niên 1990 \\
+        \hline
+    \end{tabularx}
+    \caption{Các định dạng mô hình mà Editor mở được}
+    \label{tab:dinhdang}
+\end{table}
+
+\textbf{Định dạng truyền tải và định dạng của công cụ.} glTF và COLLADA là định dạng trao đổi do tổ chức chuẩn công bố, đặc tả mở, nên dễ đọc đúng. FBX là định dạng của một hãng; đặc tả không công bố, và bản mô tả nhị phân do cộng đồng Blender viết cũng không chính thức và không đầy đủ \cite{fbxblender}. Vì vậy một trình đọc FBX không dùng FBX SDK (như Assimp) khó bảo đảm đọc đúng mọi tệp. Một biểu hiện gặp thật là đường dẫn texture tuyệt đối của máy tác giả (mục \ref{sec:khokhan}).
+
+3DS là định dạng nhị phân cũ: mỗi khối có mã 2 byte và độ dài 4 byte, nên trình đọc bỏ qua được khối không biết. Tài liệu mô tả định dạng này (bản 0.93, tháng 1/1997) nói Autodesk chưa công bố đặc tả chính thức và nhiều mã khối vẫn chưa rõ \cite{spec3ds}. Số đỉnh và số mặt của mỗi mesh được lưu bằng số nguyên không dấu 2 byte, nên một mesh chứa tối đa 65\,535 đỉnh hoặc mặt.
+
+\textbf{Định dạng đơn giản.} OBJ, STL và PLY chỉ mô tả hình học (OBJ thêm vật liệu qua tệp \code{.mtl}), không có hoạt ảnh. OBJ có thể nhóm mặt theo tên nhưng không định nghĩa cây cảnh với phép biến đổi cha--con; STL không có vật liệu hay texture, và pháp tuyến có thể bị ghi bằng $(0,0,0)$ để phần mềm tự tính lại từ thứ tự đỉnh \cite{stlwiki}; chuẩn STL cũng không có màu, các phần mở rộng ghi màu là không chuẩn. PLY mô tả một đối tượng, với các thuộc tính khai báo trong tiêu đề nên tệp tự mô tả \cite{plyspec}. Mô hình đọc từ ba định dạng này hiển thị với vật liệu mặc định (nếu tệp không có vật liệu) và là một cây \code{Node} rất nông.
+
+\textbf{Vật liệu và alpha.} glTF lưu vật liệu theo mô hình PBR metallic/roughness và có khóa \code{alphaMode}; các định dạng còn lại dùng mô hình kiểu Phong hoặc không có vật liệu. Engine của đề tài dùng Phong, nên vật liệu được quy về màu nền, độ phản chiếu, độ bóng và hai texture (khuếch tán, phản chiếu). Chế độ alpha lấy từ \code{alphaMode} với glTF; định dạng khác dùng Blend khi độ đục nhỏ hơn 1 và Opaque trong trường hợp còn lại. Đây là lý do model dùng metallic/roughness hiển thị không đúng như bản gốc (quyết định D4, chương \ref{ch:thietke}).
+
+\textbf{Dữ liệu bị bỏ khi nhập.} Từ cấu trúc \code{ImportedScene} của engine, các nhóm dữ liệu sau được giữ: cây node với phép biến đổi cục bộ (vị trí, góc quay, tỉ lệ), mesh, vật liệu, texture và đèn. Các nhóm sau chưa được xử lý dù tệp có chứa: hoạt ảnh và xương, normal map, emissive map, opacity map, và phần shear của ma trận biến đổi (ma trận có shear được tách thành vị trí, góc quay, tỉ lệ và phần shear bị bỏ). Với tệp có quá nhiều node, importer gộp thành một node để không vượt giới hạn thực thể của ECS. Các giới hạn này khớp với danh sách ở mục \ref{sec:gioihan}.
+
+\textbf{Phạm vi kiểm chứng.} Assimp đọc nhiều định dạng hơn tám định dạng trong bảng, nhưng Editor chỉ liệt kê tám định dạng này trong hộp thoại mở tệp, và chương \ref{ch:hienthuc} chỉ ghi kết quả cho những định dạng đã thử.
+
 \subsection{Nhập mô hình}
 glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}. Cách này tách việc đọc tệp (phụ thuộc thư viện ngoài) khỏi việc dựng cảnh (thuộc engine), nên đổi thư viện đọc không ảnh hưởng tới cây cảnh.
 

@@ -109,6 +109,7 @@ Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo th
 \end{table}
 
 \subsection{Khó khăn và cách xử lý}
+\label{sec:khokhan}
 Ba sự cố dưới đây được ghi trong quy tắc thiết kế của repo (\code{CLAUDE.md}); \TODO{đối chiếu với lịch sử git và \code{CHANGES.md}, ghi mã commit sửa lỗi cho từng sự cố}
 
 \textbf{Thân model glTF bị đen do lật tọa độ kết cấu hai lần.} Triệu chứng: model glTF hiển thị màu đen. Nguyên nhân gốc: importer dùng cờ lật V của Assimp (\code{aiProcess_FlipUVs}) trong khi bộ nhập glTF của Assimp đã lật V, và \code{OpenglTexture::FromFile} lại lật ảnh theo chiều dọc khi nạp; lật thêm một lần làm sai tọa độ. Cách sửa: giữ tọa độ kết cấu theo quy ước của Assimp (gốc ở góc dưới trái) và không dùng \code{FlipUVs}. Kiểm chứng: các bài test \code{SceneImportTextureCoordinates} và \code{SceneImportTextureFallback}, và mở thử một model glTF và một model FBX.
