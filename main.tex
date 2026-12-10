@@ -83,7 +83,10 @@
   \begin{tabular}[c]{@{}l@{}}\textbf{\small Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
   \textbf{\small Khoa Khoa Học \& Kỹ Thuật Máy Tính}\end{tabular}}
 \fancyfoot[L]{\footnotesize Báo cáo Đồ án chuyên ngành (\MaMon) - \KhoaHoc}
-\fancyfoot[R]{\footnotesize Trang \thepage/\pageref{LastPage}}
+% Theo template khoa: phần đầu đánh số La Mã (chỉ "Trang iv"), phần nội dung đánh số Ả Rập từ 1 và ghi "Trang x/N".
+\newif\ifnoidungchinh
+\noidungchinhfalse
+\fancyfoot[R]{\footnotesize Trang \thepage\ifnoidungchinh/\pageref{LastPage}\fi}
 
 \def\mathrlap{\mathpalette\mathrlapinternal} 
 \def\mathclap{\mathpalette\mathclapinternal}
@@ -165,6 +168,7 @@
 \clearpage
 \pagenumbering{arabic}
 \setcounter{page}{1}
+\noidungchinhtrue
 
 \input{chapters/01-gioi-thieu}
 \newpage
