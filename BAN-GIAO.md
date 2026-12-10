@@ -6,7 +6,7 @@ Ngày cập nhật: 2026-12-10. Repo: `InputProcessor_REPORT` (LaTeX). Repo mã 
 
 ## 1. Hiện trạng
 
-Báo cáo biên dịch được: 63 trang vật lý. Đánh số theo template khoa (`\frontmatter`/`\mainmatter`): trang bìa không số; trang phân công hiện "Trang 1"; từ lời cảm ơn trở đi là số La Mã (i, ii, ...) và footer chỉ ghi "Trang iv", không có tổng; từ chương 1 là số Ả Rập từ 1, footer ghi "Trang x/53" (53 trang nội dung). Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N` cho phần nội dung. Đã kiểm bằng `pdftotext` ngày 10/12/2026: trang PDF 6 đến 10 ghi iv đến viii, trang 11 đến 63 ghi 1/53 đến 53/53; các trang lời cảm ơn, lời cam đoan, tóm tắt (i đến iii) không hiện footer. Thứ tự biên dịch: `pdflatex main`, `biber main`, rồi `pdflatex main` hai lần. Thiếu `biber` thì trích dẫn hiện tên khóa thay vì số `[n]`.
+Báo cáo biên dịch được: 66 trang vật lý (đo lại 10/12/2026 sau khi thêm chương 6 và 7). Đánh số theo template khoa (`\frontmatter`/`\mainmatter`): trang bìa không số; trang phân công hiện "Trang 1"; từ lời cảm ơn trở đi là số La Mã (i, ii, ...) và footer chỉ ghi "Trang iv", không có tổng; từ chương 1 là số Ả Rập từ 1, footer ghi "Trang x/56" (56 trang nội dung). Cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N` cho phần nội dung. Đã kiểm bằng `pdftotext` ngày 10/12/2026: trang PDF 6 đến 10 ghi iv đến viii, trang 11 đến 66 ghi 1/56 đến 56/56; các trang lời cảm ơn, lời cam đoan, tóm tắt (i đến iii) không hiện footer. Thứ tự biên dịch: `pdflatex main`, `biber main`, rồi `pdflatex main` hai lần. Thiếu `biber` thì trích dẫn hiện tên khóa thay vì số `[n]`.
 
 Bài mẫu đối chiếu: `examples/2212243_2212432_DACN_251.pdf` (Secret Tea, 75 trang vật lý, 66 trang nội dung; thư mục `examples/` nằm ở repo gốc, chưa được theo dõi bởi git). Template khoa: thư mục `template/` (giải nén từ `HCMUT_Thesis_Dissertation_Template.zip`).
 
@@ -26,10 +26,14 @@ Bài mẫu đối chiếu: `examples/2212243_2212432_DACN_251.pdf` (Secret Tea, 
 - **Đồng bộ chương 2 đến 7 với chương 1:** sản phẩm gọi là trình xem mô hình 3D trên engine nhỏ kèm Editor; liệt kê đủ 8 định dạng ở chương 3, 4, 6, 7; chương 2 có thêm hàng "Định dạng mô hình mở được" trong bảng so sánh (nội dung hàng này về Unity, Unreal, Blender viết từ hiểu biết chung, chưa đối chiếu tài liệu); chương 7 gắn M1, M3, M5 với vai trò nền của trình xem.
 - **Trích dẫn:** `references.bib` hiện có 32 mục. Tám mục thêm cho mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) đều ghi `[CHƯA KIỂM TRA]`: chỉ đọc qua kết quả tìm kiếm; `spec3ds` chỉ đọc được khoảng hai phần ba trang; `stlwiki` là Wikipedia, nên thay bằng nguồn chính thức.
 - **Bố cục trang, header, footer** theo `template/` và bài mẫu (xem phần "Điều cần giữ").
+- **Bìa** (`front/bia.tex`): sửa khung cho tiêu đề không đè vạch khung (khung 20mm đến 200mm, quanh vùng chữ 30mm đến 190mm; tên đề tài trong `parbox` 0,86 bề rộng chữ). Khung vẽ bằng `tikz` `remember picture`, cần biên dịch hai lượt mới hiện đúng. Chưa thêm dòng HỘI ĐỒNG, GVPB của template.
+- **Chương 7** viết lại theo nội dung giảng viên đề xuất (mục 3b): thêm mục 7.1 "Đối chiếu với nhiệm vụ của đề tài" (`sec:nhiemvu`, bảng `tab:nhiemvu`, năm nhiệm vụ giai đoạn đồ án chuyên ngành); kế hoạch 15 tuần đổi tên thành kế hoạch giai đoạn đồ án tốt nghiệp (`sec:kehoach`): tuần 1-2 kiểm chứng tám định dạng, sau đó normal/emissive, PBR, picking, animation, Release/CI, tuần 14-15 báo cáo tốt nghiệp; Gantt khớp bảng. Thứ tự ưu tiên là đề xuất của người soạn, nhóm và GVHD chưa xác nhận.
+- **Chương 6, mục "Kiểm chứng theo định dạng"** (`sec:kiemchungdinhdang`, bảng `tab:kiemchung`): nhập thử 10 tệp (một GLB, ba FBX, OBJ, DAE, hai 3DS, STL, PLY) bằng `ModelImport::Load` không cần màn hình, kèm quan sát hiển thị trong Editor ngày 10/12/2026 cho tám tệp ngoài repo (spider.obj đúng texture; spider.fbx mất texture khi ảnh không nằm cạnh; STL rất tối; DAE có xoay -90 độ và co giãn 0,025). Đã thử `animation_with_skeleton.fbx`, bỏ khỏi bảng vì không trực quan.
+- **Model mẫu và test** ở repo mã nguồn: `tests/assets/models/<định dạng>/` (obj, fbx, dae, 3ds, stl, ply, kèm texture) và test `ModelImportFormats` trong `tests/test_editor.cpp`, đã merge vào `master` (commit `77065bb`; `test_editor` đạt 13 test, 330 check). Số liệu ở bảng `tab:kiemchung` khớp test này.
 
 ### Còn phải điền
 
-Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 25 chỗ `\TODO` và 4 khung ảnh rỗng `\hinhcho` (đếm bằng grep ngày 10/12/2026, bảng dưới vẫn đúng).
+Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 26 chỗ `\TODO` và 4 khung ảnh rỗng `\hinhcho` (đếm bằng grep ngày 10/12/2026 sau khi sửa chương 6 và 7; bảng dưới đã cập nhật).
 
 | Tệp | `\TODO` | `\hinhcho` |
 |---|---|---|
@@ -40,7 +44,7 @@ Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 25 chỗ
 | `chapters/04-phan-tich-yeu-cau.tex` | 1 | 0 |
 | `chapters/05-thiet-ke-giai-phap.tex` | 1 | 1 |
 | `chapters/06-hien-thuc-kiem-thu.tex` | 4 | 3 |
-| `chapters/07-tong-ket-ke-hoach.tex` | 10 | 0 |
+| `chapters/07-tong-ket-ke-hoach.tex` | 11 | 0 |
 | `chapters/phuluc.tex` | 1 | 0 |
 
 ## 2. Việc cần nhóm cung cấp
@@ -58,7 +62,7 @@ Tìm chuỗi `CẦN` hoặc `\TODO{` trong các file `.tex`. Hiện có 25 chỗ
 3. **"Kết chương".** Đã có ở cả bảy chương (mục này từng ghi thiếu chương 3 đến 7, nay đã lỗi thời). Cần đọc lại để kết chương 3 nhắc tới mục 3.10 nếu muốn.
 4. **Chương 7.** Bài mẫu chia "đã hoàn thành" và "chưa hoàn thành", có bảng kế hoạch theo tuần và Gantt theo giai đoạn. Cột "Mức đạt" M1-M6 đã có nội dung, còn thiếu người phụ trách và Gantt.
 5. **Kiểu tiêu đề chương.** Bài mẫu: chữ thường, căn trái, số không có dấu chấm. Khung hiện tại: IN HOA, căn giữa, "1.". Preamble lấy từ template gốc của khoa; hỏi GVHD theo mẫu hay theo template trước khi đổi.
-6. **Bìa.** Template có thêm dòng HỘI ĐỒNG, GVPB và các gạch trang trí; bìa hiện tại theo bố cục bìa của nhánh `main` cũ. Template dùng lớp `book` với `\chapter`, báo cáo dùng `article` với `\section`: chưa đổi.
+6. **Bìa.** Template có thêm dòng HỘI ĐỒNG, GVPB và các gạch trang trí; bìa hiện tại theo bố cục bìa của nhánh `main` cũ (đã sửa lỗi khung đè tiêu đề, xem "Đã làm"). Template dùng lớp `book` với `\chapter`, báo cáo dùng `article` với `\section`: chưa đổi.
 7. **Trang "Bảng phân công".** Bài mẫu không có trang này. Bỏ hoặc dời xuống phụ lục nếu GVHD không yêu cầu; dùng form riêng của GVHD nếu có.
 8. **Lời cam đoan.** Bài mẫu có 6 ý; chưa đối chiếu `front/loicamdoan.tex`.
 9. **Nguồn web.** Bài mẫu dùng chú thích chân trang kèm "truy cập ngày ..."; ở đây dùng `biblatex` kiểu IEEE, ngày truy cập ghi trong `note` của `references.bib`.
@@ -99,9 +103,9 @@ Chỉ trích những sách nhóm thật sự đã dùng, ở đúng nội dung �
 4. Chương 6: ghi phiên bản thư viện từ `vcpkg.json`, chép lệnh biên dịch từ README của repo mã nguồn và chạy thử, đo hiệu năng (NFR5 ở chương 4 đang chờ ngưỡng).
 5. Chương 2: mở từng nguồn trích dẫn và đối chiếu số phiên bản, giấy phép, yêu cầu phần cứng với tài liệu chính thức.
 6. (Đã làm) Đồng bộ cách gọi sản phẩm ở chương 2 và 7 với chương 1.
-7. Chương 7: điền bảng kế hoạch tuần, phân công và rủi ro.
+7. Chương 7: điền cột nhân sự của bảng kế hoạch tuần, phân công và rủi ro (đã có khung và mục 7.1 đối chiếu nhiệm vụ).
 8. (Đã có) "Kết chương" ở các chương 3 đến 7.
-8b. **Mới:** chương 6, thêm bảng kiểm chứng theo định dạng: mở một tệp mẫu thật cho mỗi định dạng trong 8 định dạng, ghi mở được hay không, có vật liệu và texture không, lỗi gặp. Nên có glTF, FBX và OBJ kèm texture. Mở từng nguồn của mục 3.10 để đối chiếu, nhất là `spec3ds` (có khối texture không) và `stlwiki`.
+8b. **Làm một phần:** chương 6 đã có bảng kiểm chứng theo định dạng (`tab:kiemchung`) và quan sát hiển thị tám tệp. Còn thiếu: mở lại `Cube.fbx` và `TestCharacter.glb` trong Editor; mở lại `spider.fbx` và `cube_with_diffuse_texture.3DS` sau khi có texture cạnh tệp (đã copy vào `tests/assets/models`) để xác nhận texture hiện; chụp ảnh các kết quả thay `\hinhcho`; kiểm giấy phép các tệp mẫu của Assimp. Mở từng nguồn của mục 3.10 để đối chiếu, nhất là `spec3ds` (có khối texture không) và `stlwiki`.
 8c. **Mới:** trích các sách của đề (mục 3b) ở chương 3 hoặc phần OpenGL, chỉ những sách đã dùng.
 8d. **Mới:** chương 2, thêm ảnh giao diện cho Unity, Unreal Engine, Blender, glTF Sample Viewer (mỗi hệ thống một ảnh), vì chương đang mô tả bố cục Hierarchy, Inspector, Scene view hoàn toàn bằng chữ. Tự chụp màn hình khi chạy từng phần mềm, ghi phiên bản và "Nguồn: ảnh chụp của nhóm"; không chép ảnh từ web nếu chưa có phép. Unreal cần máy mạnh (tài liệu Epic khuyến nghị 32 GB RAM); nếu không chạy được thì dùng ảnh có nguồn rõ hoặc bỏ ảnh Unreal. Chỉ dùng logo thì sạch hơn nhưng không thay được ảnh giao diện; logo là nhãn hiệu đã đăng ký, nếu dùng thì lấy từ trang truyền thông chính thức của hãng và kiểm điều khoản thương hiệu (chưa tra). Nên có `\hinhcho` làm khung tạm cho đến khi có ảnh.
 9. Phụ lục A (cây thư mục repo) và B (phím tắt, ảnh chụp). Phụ lục C đã có.
