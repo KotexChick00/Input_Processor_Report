@@ -3,7 +3,8 @@
 \documentclass[12pt, a4paper, oneside]{article}
 \usepackage[utf8]{vietnam}
 \usepackage[utf8]{inputenc}
-\usepackage[left=40mm, right=25mm, top=40mm, bottom=25mm]{geometry}
+% Bố cục trang theo HCMUT Thesis Template (template/bkthesis.sty): A4, vùng chữ 160x247 mm, lề trái 30, trên 20 (phải 20, dưới 30)
+\usepackage[a4paper, total={160mm,247mm}, left=30mm, top=20mm]{geometry}
 \usepackage{amsmath,amsfonts,amssymb}
 \usepackage{indentfirst,enumitem}
 \usepackage{graphicx}
@@ -73,15 +74,10 @@
 
 \pagestyle{fancy}
 \fancyhf{} % Xóa cấu hình mặc định
-% Header như bài mẫu: logo + tên trường/khoa, đường kẻ dưới. Footer: tên báo cáo + học kỳ (trái), Trang x/N (phải).
-\setlength{\headheight}{40pt}
+% Header/footer theo HCMUT Thesis Template: header để trống kèm đường kẻ, footer có đường kẻ và số trang ở giữa.
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\footrulewidth}{0.4pt}
-\fancyhead[L]{\raisebox{-0.45\height}{\includegraphics[height=1.15cm]{HCMUT.png}}\hspace{0.3cm}%
-  \begin{tabular}[c]{@{}l@{}}\textbf{\normalsize Trường Đại Học Bách Khoa - Đại học Quốc gia TP.HCM}\\
-  \textbf{\normalsize Khoa Khoa Học \& Kỹ Thuật Máy Tính}\end{tabular}}
-\fancyfoot[L]{\footnotesize Báo cáo Đồ án chuyên ngành (\MaMon) - \KhoaHoc}
-\fancyfoot[R]{\footnotesize Trang \thepage/\pageref{LastPage}}
+\fancyfoot[C]{\thepage}
 
 \def\mathrlap{\mathpalette\mathrlapinternal} 
 \def\mathclap{\mathpalette\mathclapinternal}
@@ -123,7 +119,7 @@
 \lstset{style=mystyle}
 \input{verilogstyle}
 \input{styles}
-\setlength{\headheight}{40pt}
+\setlength{\headheight}{14.94pt}
 
 % ---------------------------------------------------------------------------
 % PHẦN BỔ SUNG SO VỚI TEMPLATE GỐC (preamble phía trên giữ nguyên)
