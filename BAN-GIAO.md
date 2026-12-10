@@ -7,7 +7,7 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 ## 1. Hiện trạng
 
 - **Biên dịch:** `pdflatex main`, `biber main`, `pdflatex main` hai lần (bìa dùng `tikz` `remember picture` cần hai lượt). Thiếu `biber` thì trích dẫn hiện tên khóa thay vì `[n]`.
-- **Git:** nhánh `claude/caveman-mode-4fbeb3` đi trước `main` (`7ec6a5c` là commit cuối của `main` khi viết bàn giao trước); chưa push. Repo mã nguồn: nhánh `claude/editor-perf-metrics` (commit `4f7c762`, bộ đếm FPS và thời gian nạp trên thanh trạng thái của Editor) chưa push, chưa gộp vào `master`.
+- **Git:** repo report làm việc trên nhánh phái sinh rồi gộp vào `main`. **Quy tắc:** khi người dùng nói "push report lên repo" thì (1) gộp nhánh hiện tại vào `main`, (2) push `main` lên `origin`; chỉ áp dụng cho repo report, không áp dụng cho repo mã nguồn, không tự mở pull request. Repo mã nguồn: nhánh `claude/editor-perf-metrics` (commit `4f7c762`, bộ đếm FPS và thời gian nạp trên thanh trạng thái của Editor) đã push, chưa gộp vào `master`.
 - **Kích thước:** 89 trang vật lý, 79 trang nội dung (footer `x/79` từ chương 1). Đánh số theo template khoa; cờ `\ifnoidungchinh` trong `main.tex` bật tổng `/N`.
 - **Mẫu đối chiếu:** `examples/2212243_2212432_DACN_251.pdf` (thư mục `examples/` chưa theo dõi bởi git); template khoa ở `template/`.
 - **Tài liệu tham khảo:** `references.bib` 32 mục. Tám mục của mục 3.10 (`objspec`, `stlwiki`, `plyspec`, `collada`, `iso17506`, `fbxsdk`, `fbxblender`, `spec3ds`) ghi `[CHƯA KIỂM TRA]`; `iso12113` mới đối chiếu qua tìm kiếm.
