@@ -113,15 +113,15 @@ Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
     \item \code{TestCharacter.glb}: hiện nhân vật dạng khối với texture ca-rô trên áo, đứng trên mặt phẳng và đổ bóng khi có đèn hướng.
     \item \code{spider.obj}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng); đây là kết quả tốt nhất trong các tệp thử.
     \item \code{cubes_with_mirroring_and_pivot.fbx}: hiện ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; cây \code{Node} giữ chuỗi node pivot do Assimp tách ra (các node có hậu tố Translation, Rotation, ...).
-    \item \code{spider.fbx}: đúng hình nhưng màu xám, không có texture, vì ảnh \code{SpiderTex.jpg} không nằm cạnh tệp ở thời điểm quan sát (trong repo hiện nay ảnh nằm cạnh tệp, ở \code{tests/assets/models/fbx}, nên cần chụp lại để kiểm tra có hiện texture không); cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
+    \item \code{spider.fbx}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng) khi ảnh nằm cạnh tệp như trong repo; cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
     \item \code{Spider_binary.stl}: hiện được nhưng rất tối, gần đen, vì STL không có vật liệu; chân nhện hướng lên trên vì STL không quy định trục đứng.
     \item \code{cube_with_2UVs.DAE}: hiện khối tím đậm theo màu vật liệu; node gốc mang xoay $-90^{\circ}$ quanh X và co giãn $0{,}025$ lấy từ đơn vị và trục của tệp.
     \item \code{fels.3ds}: hiện khối đá xám, bóng mượt, hộp bao chọn lớn hơn vật thể.
-    \item \code{cube_with_diffuse_texture.3DS}: hiện khối xám, không có texture vì ảnh đi kèm chưa có ở thời điểm quan sát (repo hiện có \code{TEST.PNG} cạnh tệp, nên cần chụp lại).
+    \item \code{cube_with_diffuse_texture.3DS}: hiện khối có texture (các mặt tô màu, ghi chữ như \code{oben} và \code{rechte Seite}) khi ảnh đi kèm nằm cạnh tệp như trong repo.
     \item \code{cube_uv.ply}: hiện khối lập phương xám, không texture (tệp có UV nhưng không kèm ảnh).
 \end{itemize}
 
-Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mười tệp trên (chụp ngày 10/12/2026).
+Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mười tệp trên (chụp ngày 10/12/2026; riêng \code{spider.fbx} và \code{cube_with_diffuse_texture.3DS} chụp lại ngày 15/12/2026 với tệp ảnh đi kèm).
 
 \begin{figure}[H]
     \raggedright
@@ -144,7 +144,7 @@ Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mườ
     \vspace{4pt}
     \begin{subfigure}[t]{0.31\textwidth}
         \includegraphics[width=\textwidth]{chuong06/fbx-spider.png}
-        \caption{\footnotesize FBX: \code{spider.fbx}, mất texture}
+        \caption{\footnotesize FBX: \code{spider.fbx}}
     \end{subfigure}%
     \hspace{0.03\textwidth}%
     \begin{subfigure}[t]{0.31\textwidth}
@@ -170,7 +170,7 @@ Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mườ
     \hspace{0.03\textwidth}%
     \begin{subfigure}[t]{0.31\textwidth}
         \includegraphics[width=\textwidth]{chuong06/3ds-cube.png}
-        \caption{\footnotesize 3DS: khối có texture, chưa có ảnh}
+        \caption{\footnotesize 3DS: khối có texture}
     \end{subfigure}
 
     \vspace{4pt}
