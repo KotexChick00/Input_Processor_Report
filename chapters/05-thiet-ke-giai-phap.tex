@@ -223,34 +223,34 @@ Mỗi khung hình, \code{EditorApplication::HandleViewportInput} xử lý chuộ
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \seqactor{0}{Người dùng}{15.8}
-        \seqpart{3.6}{Editor\\Application}{15.8}
-        \seqpart{7.2}{Transform\\Gizmo}{15.8}
-        \seqpart{10.8}{Viewport\\Picker}{15.8}
-        \seqpart{14.4}{WxEditor\\Window}{15.8}
-        \seqact{0}{-1.1}{-14.6}
-        \seqact{3.6}{-1.1}{-14.6}
-        \seqact{7.2}{-1.9}{-2.7}
-        \seqact{7.2}{-5.9}{-6.3}
-        \seqact{7.2}{-8.1}{-8.5}
-        \seqact{10.8}{-11.6}{-12.4}
-        \seqframe{1.4}{15.9}{-3.3}{-15.0}{alt}{trúng một tay cầm (\code{BeginDrag} trả \code{true})}
-        \seqframe{1.8}{9.1}{-4.2}{-6.6}{loop}{mỗi khung hình khi còn giữ nút trái}
-        \seqelse{1.4}{15.9}{-9.6}{không trúng tay cầm (\code{BeginDrag} trả \code{false})}
-        \seqmsg{-1.1}{0}{3.6}{Nhấn nút trái trong viewport}
-        \seqmsg{-1.9}{3.6}{7.2}{\code{BeginDrag(pos)}}
-        \seqret{-2.7}{7.2}{3.6}{\code{true} / \code{false}}
-        \seqmsg{-5.1}{0}{3.6}{Kéo chuột}
-        \seqmsg{-5.9}{3.6}{7.2}{\code{Drag(pos, snap)}}
-        \seqmsg{-7.3}{0}{3.6}{Nhả nút trái}
-        \seqmsg{-8.1}{3.6}{7.2}{\code{EndDrag()}}
-        \seqmsg{-8.9}{3.6}{14.4}{\code{RefreshInspector()}}
-        \seqmsg{-10.9}{0}{3.6}{Nhả nút trái (con trỏ\\không dịch quá 4 điểm ảnh)}
-        \seqmsg{-11.6}{3.6}{10.8}{\code{Pick(root, camera, pos, size)}}
-        \seqret{-12.4}{10.8}{3.6}{\code{Node*}}
-        \seqself{3.6}{-13.0}{\code{Select(node)}}
-        \seqmsg{-14.2}{3.6}{14.4}{\code{RefreshSelection()}}
-        \seqnote{9.3}{-4.45}{3.2}{Đổi Transform của node đang chọn; giữ Ctrl để làm tròn bước}
+        \seqactor{0}{Người dùng}{19.0}
+        \seqpart{3.6}{Editor\\Application}{19.0}
+        \seqpart{7.2}{Transform\\Gizmo}{19.0}
+        \seqpart{10.8}{Viewport\\Picker}{19.0}
+        \seqpart{14.4}{WxEditor\\Window}{19.0}
+        \seqact{0}{-1.1}{-17.6}
+        \seqact{3.6}{-1.2}{-17.6}
+        \seqact{7.2}{-2.0}{-2.9}
+        \seqact{7.2}{-6.7}{-7.1}
+        \seqact{7.2}{-9.5}{-9.9}
+        \seqact{10.8}{-14.2}{-15.1}
+        \seqframe{1.4}{15.9}{-3.7}{-18.0}{alt}{trúng một tay cầm (\code{BeginDrag} trả \code{true})}
+        \seqframe{1.8}{9.1}{-4.7}{-7.6}{loop}{mỗi khung hình khi còn giữ nút trái}
+        \seqelse{1.4}{15.9}{-11.4}{không trúng tay cầm (\code{BeginDrag} trả \code{false})}
+        \seqmsg{-1.2}{0}{3.6}{Nhấn nút trái trong viewport}
+        \seqmsg{-2.0}{3.6}{7.2}{\code{BeginDrag(pos)}}
+        \seqret{-2.9}{7.2}{3.6}{\code{true} / \code{false}}
+        \seqmsg{-5.9}{0}{3.6}{Kéo chuột}
+        \seqmsg{-6.7}{3.6}{7.2}{\code{Drag(pos, snap)}}
+        \seqmsg{-8.7}{0}{3.6}{Nhả nút trái}
+        \seqmsg{-9.5}{3.6}{7.2}{\code{EndDrag()}}
+        \seqmsg{-10.6}{3.6}{14.4}{\code{RefreshInspector()}}
+        \seqmsg{-13.2}{0}{3.6}{Nhả nút trái (con trỏ\\không dịch quá 4 điểm ảnh)}
+        \seqmsg{-14.2}{3.6}{10.8}{\code{Pick(root, camera, pos, size)}}
+        \seqret{-15.1}{10.8}{3.6}{\code{Node*}}
+        \seqself{3.6}{-16.0}{\code{Select(node)}}
+        \seqmsg{-17.2}{3.6}{14.4}{\code{RefreshSelection()}}
+        \seqnote{9.6}{-5.0}{3.2}{Đổi Transform của node đang chọn; giữ Ctrl để làm tròn bước}
     \end{tikzpicture}}
     \caption{Sơ đồ tuần tự chọn node và kéo gizmo}
     \label{fig:seqpick}
