@@ -183,10 +183,24 @@ Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mườ
 Nhóm đã thử thêm \code{animation\_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
 
 \subsubsection{Chiếu sáng và trong suốt}
-Ba loại đèn và ba chế độ alpha. \hinhcho{So sánh Opaque / Mask / Blend}{fig:alpha}{Ảnh chụp cùng một vật thể ở ba chế độ alpha}
+Hình \ref{fig:alpha} là tệp kiểm tính năng \code{alpha_modes.gltf} trong repo, mở trong Editor. Tệp gồm ba mặt phẳng: \code{orientation_quad} mang ảnh chữ F để kiểm tra chiều UV (chữ F không bị lật), \code{backdrop_quad} là nền xanh đặc, và \code{alpha_disc_quad} là mặt phẳng dùng \code{alphaMode} \code{BLEND} với vùng trong suốt dần, nên nền phía sau lộ ra qua nó. Status bar báo tệp có 4 node, 3 mesh, 12 đỉnh, 6 tam giác. Chế độ \code{MASK} có tệp riêng, \code{alpha_modes_mask.gltf}. \TODO{chụp thêm ảnh alpha\_modes\_mask.gltf nếu muốn đối chiếu Mask với Blend; chụp lights.gltf nếu muốn minh họa ba loại đèn}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong06/alpha-modes.png}
+    \caption[Tệp alpha\_modes.gltf trong Editor (nguồn: ảnh chụp của nhóm)]{Tệp \code{alpha_modes.gltf} trong Editor (nguồn: ảnh chụp của nhóm)}
+    \label{fig:alpha}
+\end{figure}
 
 \subsubsection{Chỉnh sửa trong Editor}
-Chọn bằng chuột, gizmo, Inspector. \hinhcho{Gizmo và hộp bao vật thể đang chọn}{fig:gizmo}{Ảnh chụp thao tác di chuyển bằng gizmo}
+Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move (phím W) trên model Fox. Node đang chọn có hộp bao màu cam quanh nó, ba tay cầm xuất hiện tại gốc của node, và tay cầm đang tương tác được tô sáng vàng. Khi kéo, Inspector hiện giá trị Position mới của node. Giữ Ctrl khi kéo thì giá trị làm tròn theo bước. Công cụ Rotate (phím E) và Scale (phím R) dùng cùng cơ chế.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{chuong06/gizmo.png}
+    \caption{Kéo tay cầm trục X của công cụ Move trên model Fox (nguồn: ảnh chụp của nhóm)}
+    \label{fig:gizmo}
+\end{figure}
 
 \subsection{Đo hiệu năng}
 \label{sec:hieunang}
