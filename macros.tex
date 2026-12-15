@@ -59,7 +59,7 @@
   \draw[dashed, -{Stealth[length=2mm, open]}] (#2+0.1*\seqdir,#1) -- node[above, font=\scriptsize, align=center, inner sep=1pt, fill=white, fill opacity=0.85, text opacity=1]{#4} (#3-0.1*\seqdir,#1);}
 \newcommand{\seqself}[3]{%
   \draw[-{Stealth[length=2mm]}] (#1+0.1,#2) -- (#1+0.7,#2) -- (#1+0.7,#2-0.4) -- (#1+0.1,#2-0.4);
-  \node[font=\scriptsize, anchor=west, inner sep=1.5pt] at (#1+0.75,#2-0.2) {#3};}
+  \node[font=\scriptsize, anchor=west, inner sep=1.5pt, fill=white, fill opacity=0.85, text opacity=1] at (#1+0.75,#2-0.2) {#3};}
 \newcommand{\seqnote}[4]{%
   \node[seqnotestyle, anchor=north west, text width=#3cm] at (#1,#2) {#4};}
 \newcommand{\seqframe}[6]{%

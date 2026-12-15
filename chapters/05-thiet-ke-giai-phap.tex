@@ -176,41 +176,41 @@ Người dùng chọn File $\rightarrow$ Open Model (Ctrl+O) hoặc thả tệp 
     \centering
     \resizebox{\textwidth}{!}{%
     \begin{tikzpicture}[x=1cm, y=1cm]
-        \seqactor{0}{Người dùng}{18.6}
-        \seqpart{2.6}{WxEditor\\Window}{18.6}
-        \seqpart{5.2}{Editor\\Application}{18.6}
-        \seqpart{7.8}{Model\\Import}{18.6}
-        \seqpart{10.4}{AssimpScene\\Importer}{18.6}
-        \seqpart{13.0}{ModelNode\\Builder}{18.6}
-        \seqpart{15.6}{Texture\\Library}{18.6}
-        \seqact{0}{-1.1}{-17.8}
-        \seqact{2.6}{-1.1}{-17.8}
-        \seqact{5.2}{-1.9}{-17.0}
-        \seqact{15.6}{-4.1}{-4.9}
-        \seqact{15.6}{-11.2}{-11.7}
-        \seqact{7.8}{-5.7}{-9.7}
-        \seqact{10.4}{-6.5}{-7.3}
-        \seqact{13.0}{-8.1}{-8.9}
-        \seqframe{1.4}{16.95}{-10.3}{-17.0}{alt}{Nhập thành công (có node gốc)}
-        \seqelse{1.4}{16.95}{-15.25}{Đọc lỗi (không có node gốc): cảnh giữ nguyên}
+        \seqactor{0}{Người dùng}{23.6}
+        \seqpart{2.6}{WxEditor\\Window}{23.6}
+        \seqpart{5.2}{Editor\\Application}{23.6}
+        \seqpart{7.8}{Model\\Import}{23.6}
+        \seqpart{10.4}{AssimpScene\\Importer}{23.6}
+        \seqpart{13.0}{ModelNode\\Builder}{23.6}
+        \seqpart{15.6}{Texture\\Library}{23.6}
+        \seqact{0}{-1.1}{-22.3}
+        \seqact{2.6}{-1.1}{-22.3}
+        \seqact{5.2}{-2.0}{-21.4}
+        \seqact{15.6}{-4.8}{-5.7}
+        \seqact{15.6}{-13.5}{-14.0}
+        \seqact{7.8}{-6.6}{-11.2}
+        \seqact{10.4}{-7.6}{-8.5}
+        \seqact{13.0}{-9.4}{-10.3}
+        \seqframe{1.4}{16.95}{-12.0}{-21.4}{alt}{Nhập thành công (có node gốc)}
+        \seqelse{1.4}{16.95}{-18.9}{Đọc lỗi (không có node gốc): cảnh giữ nguyên}
         \seqmsg{-1.1}{0}{2.6}{Ctrl+O / thả tệp}
-        \seqmsg{-1.9}{2.6}{5.2}{\code{ImportModel(path)}}
-        \seqmsg{-4.1}{5.2}{15.6}{\code{GetResourceManager()}}
-        \seqret{-4.9}{15.6}{5.2}{\code{BaseResourceManager*}}
-        \seqmsg{-5.7}{5.2}{7.8}{\code{Load(path, ...)}}
-        \seqmsg{-6.5}{7.8}{10.4}{\code{ImportScene(path)}}
-        \seqret{-7.3}{10.4}{7.8}{\code{ImportedScene}}
-        \seqmsg{-8.1}{7.8}{13.0}{\code{Build(scene, ...)}}
-        \seqret{-8.9}{13.0}{7.8}{\code{Node} gốc}
-        \seqret{-9.7}{7.8}{5.2}{\code{ModelImportResult}}
-        \seqmsg{-11.2}{5.2}{15.6}{\code{Register(texture, source)}\\với mỗi texture}
-        \seqself{5.2}{-12.0}{chọn node gốc của model}
-        \seqmsg{-12.8}{5.2}{2.6}{\code{RefreshScene()}}
-        \seqself{5.2}{-13.6}{\code{FocusSelected()}: căn camera vào model}
-        \seqmsg{-14.9}{5.2}{2.6}{\code{SetStatusText}\\(đã mở, số node, mesh, ...)}
-        \seqmsg{-16.4}{5.2}{2.6}{\code{SetStatusText}\\(không mở được)}
-        \seqret{-17.8}{2.6}{0}{Model hiện trong viewport\\và Hierarchy}
-        \seqnote{5.35}{-2.35}{4.4}{Còn chỗ cho thực thể không? Nếu cảnh đầy: báo trên thanh trạng thái và dừng}
+        \seqmsg{-2.0}{2.6}{5.2}{\code{ImportModel(path)}}
+        \seqnote{5.35}{-2.6}{2.3}{Còn chỗ cho thực thể? Nếu đầy: báo trên thanh trạng thái và dừng}
+        \seqmsg{-4.8}{5.2}{15.6}{\code{GetResourceManager()}}
+        \seqret{-5.7}{15.6}{5.2}{\code{BaseResourceManager*}}
+        \seqmsg{-6.6}{5.2}{7.8}{\code{Load(path, ...)}}
+        \seqmsg{-7.6}{7.8}{10.4}{\code{ImportScene(path)}}
+        \seqret{-8.5}{10.4}{7.8}{\code{ImportedScene}}
+        \seqmsg{-9.4}{7.8}{13.0}{\code{Build(scene, ...)}}
+        \seqret{-10.3}{13.0}{7.8}{\code{Node} gốc}
+        \seqret{-11.2}{7.8}{5.2}{kết quả nhập}
+        \seqmsg{-13.5}{5.2}{15.6}{\code{Register(texture, source)}\\với mỗi texture}
+        \seqself{5.2}{-14.4}{chọn node gốc của model}
+        \seqmsg{-15.6}{5.2}{2.6}{\code{RefreshScene()}}
+        \seqself{5.2}{-16.4}{\code{FocusSelected()}: căn camera vào model}
+        \seqmsg{-18.0}{5.2}{2.6}{\code{SetStatusText}\\(đã mở model)}
+        \seqmsg{-20.8}{5.2}{2.6}{\code{SetStatusText}\\(không mở được)}
+        \seqret{-22.3}{2.6}{0}{Model hiện ra}
     \end{tikzpicture}}
     \caption{Sơ đồ tuần tự mở một model}
     \label{fig:seqimport}
