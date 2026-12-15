@@ -68,11 +68,11 @@ Cột "Mức đạt" dựa trên đối chiếu mã nguồn, quy tắc kiến tr
     \item Không chuẩn hóa đơn vị của model nhập vào (kích thước có thể rất khác nhau).
     \item Chọn vật thể theo hộp bao, không theo tam giác.
     \item Chỉ có OpenGL 4.1 và wxWidgets.
-    \item Chưa có bản Release và tích hợp liên tục.
+    \item Chưa có tích hợp liên tục (CI) và quy trình đóng gói bản phát hành; preset dựng Release đã có trong \code{CMakePresets.json}.
 \end{itemize}
 
 \subsection{Quá trình thực hiện}
-Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhánh tích hợp của repo (tổng 160 commit) ở bảng \ref{tab:commit}. Số commit chỉ phản ánh số lần ghi lại thay đổi, không phản ánh khối lượng công việc.
+Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhánh master của repo (tổng 179 commit) ở bảng \ref{tab:commit}. Số commit chỉ phản ánh số lần ghi lại thay đổi, không phản ánh khối lượng công việc.
 
 \begin{table}[H]
     \centering
@@ -88,7 +88,7 @@ Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhán
         \hline
         11/2026 & 43 \\
         \hline
-        12/2026 (đến ngày 10) & 66 \\
+        12/2026 (đến ngày 10) & 85 \\
         \hline
     \end{tabular}
     \caption{Số commit theo tháng}
@@ -120,7 +120,7 @@ Kế hoạch dưới đây dài 15 tuần. Hai tuần đầu kiểm chứng vi�
         \hline
         10--12 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system hoạt ảnh vào \code{SystemManager}, skinning ở vertex shader & \TODO{tên} & Phát được một clip skeletal \\
         \hline
-        13 & Đóng gói Release và CI & Thêm preset Release; CI dựng và chạy ba bộ test không cần GPU & \TODO{tên} & Bản build tự động \\
+        13 & Đóng gói Release và CI & Đóng gói bản Release (preset Release đã có); CI dựng và chạy ba bộ test không cần GPU & \TODO{tên} & Bản build tự động \\
         \hline
         14--15 & Kiểm thử, báo cáo tốt nghiệp & Chạy và ghi lại kết quả mọi bộ test, đo hiệu năng, bổ sung ảnh chụp, viết báo cáo tốt nghiệp & \TODO{tên} & Bộ test đầy đủ, báo cáo cuối \\
         \hline

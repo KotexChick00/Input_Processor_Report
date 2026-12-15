@@ -65,7 +65,7 @@ Mở mô hình bằng Ctrl+O hoặc kéo thả tệp vào cửa sổ (tám đị
 
 \subsubsection{Kiểm chứng theo định dạng}
 \label{sec:kiemchungdinhdang}
-Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 11 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công tám tệp ngoài repo và hai tệp glTF trong repo (\code{TestCharacter.glb}, \code{Fox.gltf}) trong Editor để xem hiển thị (đoạn dưới bảng); \code{Cube.fbx} chưa được mở lại trong lần này. Tệp ngoài repo lấy từ thư mục \code{test/models} của Assimp; giấy phép từng tệp chưa kiểm. Model \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
+Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 11 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công mười tệp, gồm tám tệp mẫu ở các định dạng khác nhau và hai tệp glTF (\code{TestCharacter.glb}, \code{Fox.gltf}) trong Editor để xem hiển thị (đoạn dưới bảng); \code{Cube.fbx} chưa được mở lại trong lần này. Các tệp mẫu nằm trong thư mục \code{tests/assets/models} của repo, mỗi định dạng một thư mục; một phần lấy từ thư mục \code{test/models} của Assimp, giấy phép từng tệp chưa kiểm. Model \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
 
 \begin{table}[H]
     \centering
@@ -86,6 +86,8 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
         \hline
         FBX & \code{spider.fbx} (nhị phân, vật liệu, 123 KB) & 22 & 19 & 4104 & 1368 \\
         \hline
+        FBX & \code{Wolf_One_fbx7.4_binary.fbx} (nhị phân, con sói; số liệu lấy từ \code{test_editor}) & 71 & 5 & 23552 & 11776 \\
+        \hline
         OBJ & \code{spider.obj} (cùng model, kèm \code{.mtl}) & 20 & 19 & 4104 & 1368 \\
         \hline
         DAE & \code{cube_with_2UVs.DAE} (hai bộ UV) & 3 & 1 & 36 & 12 \\
@@ -94,32 +96,32 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
         \hline
         3DS & \code{cube_with_diffuse_texture.3DS} & 2 & 1 & 36 & 12 \\
         \hline
-        STL & \code{Spider\_binary.stl} (chỉ hình học) & 2 & 1 & 4104 & 1368 \\
+        STL & \code{Spider_binary.stl} (chỉ hình học) & 2 & 1 & 4104 & 1368 \\
         \hline
-        PLY & \code{cube\_uv.ply} (ASCII, có UV) & 1 & 1 & 24 & 12 \\
+        PLY & \code{cube_uv.ply} (ASCII, có UV) & 1 & 1 & 24 & 12 \\
         \hline
     \end{tabularx}
     \caption{Kết quả nhập thử theo định dạng}
     \label{tab:kiemchung}
 \end{table}
 
-Con nhện có ba bản (FBX, OBJ, STL) cùng 4104 đỉnh và 1368 tam giác; FBX và OBJ đều có 19 mesh, STL có một mesh vì không lưu vật liệu. Hình học nhất quán giữa ba định dạng; số node chênh nhau (22, 20 và 2) vì mỗi định dạng lưu cây khác nhau.
+Dòng \code{Wolf_One_fbx7.4_binary.fbx} lấy từ bảng giá trị kỳ vọng của \code{test_editor} (tệp mới thêm vào repo); nhóm chưa mở thủ công tệp này trong Editor. Con nhện có ba bản (FBX, OBJ, STL) cùng 4104 đỉnh và 1368 tam giác; FBX và OBJ đều có 19 mesh, STL có một mesh vì không lưu vật liệu. Hình học nhất quán giữa ba định dạng; số node chênh nhau (22, 20 và 2) vì mỗi định dạng lưu cây khác nhau.
 
 Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
 \begin{itemize}
-    \item \code{Fox.gltf}: hiện đúng hình con cáo với màu cam nâu lấy từ texture; cây node gồm chuỗi xương (\code{root}, \code{\_rootJoint}, \code{b\_Hip\_01}, \ldots) và node mesh \code{fox}. Editor chưa phát animation nên cáo đứng ở tư thế gốc.
+    \item \code{Fox.gltf}: hiện đúng hình con cáo với màu cam nâu lấy từ texture; cây node gồm chuỗi xương (\code{root}, \code{_rootJoint}, \code{b_Hip_01}, \ldots) và node mesh \code{fox}. Editor chưa phát animation nên cáo đứng ở tư thế gốc.
     \item \code{TestCharacter.glb}: hiện nhân vật dạng khối với texture ca-rô trên áo, đứng trên mặt phẳng và đổ bóng khi có đèn hướng.
     \item \code{spider.obj}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng); đây là kết quả tốt nhất trong các tệp thử.
     \item \code{cubes_with_mirroring_and_pivot.fbx}: hiện ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; cây \code{Node} giữ chuỗi node pivot do Assimp tách ra (các node có hậu tố Translation, Rotation, ...).
-    \item \code{spider.fbx}: đúng hình nhưng màu xám, không có texture, vì ảnh \code{SpiderTex.jpg} không nằm cạnh tệp (nhóm để ảnh ở thư mục khác); cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
-    \item \code{Spider\_binary.stl}: hiện được nhưng rất tối, gần đen, vì STL không có vật liệu; chân nhện hướng lên trên vì STL không quy định trục đứng.
+    \item \code{spider.fbx}: đúng hình nhưng màu xám, không có texture, vì ảnh \code{SpiderTex.jpg} không nằm cạnh tệp ở thời điểm quan sát (trong repo hiện nay ảnh nằm cạnh tệp, ở \code{tests/assets/models/fbx}, nên cần chụp lại để kiểm tra có hiện texture không); cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
+    \item \code{Spider_binary.stl}: hiện được nhưng rất tối, gần đen, vì STL không có vật liệu; chân nhện hướng lên trên vì STL không quy định trục đứng.
     \item \code{cube_with_2UVs.DAE}: hiện khối tím đậm theo màu vật liệu; node gốc mang xoay $-90^{\circ}$ quanh X và co giãn $0{,}025$ lấy từ đơn vị và trục của tệp.
     \item \code{fels.3ds}: hiện khối đá xám, bóng mượt, hộp bao chọn lớn hơn vật thể.
-    \item \code{cube_with_diffuse_texture.3DS}: hiện khối xám, không có texture vì nhóm chưa tải tệp ảnh đi kèm.
+    \item \code{cube_with_diffuse_texture.3DS}: hiện khối xám, không có texture vì ảnh đi kèm chưa có ở thời điểm quan sát (repo hiện có \code{TEST.PNG} cạnh tệp, nên cần chụp lại).
     \item \code{cube_uv.ply}: hiện khối lập phương xám, không texture (tệp có UV nhưng không kèm ảnh).
 \end{itemize}
 
-Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mười tệp trên (tám tệp ngoài repo và hai tệp glTF trong repo).
+Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mười tệp trên (chụp ngày 10/12/2026).
 
 \begin{figure}[H]
     \raggedright
@@ -180,7 +182,7 @@ Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mườ
     \label{fig:dinhdang}
 \end{figure}
 
-Nhóm đã thử thêm \code{animation\_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
+Nhóm đã thử thêm \code{animation_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
 
 \subsubsection{Chiếu sáng và trong suốt}
 Hai tệp kiểm tính năng trong repo cho thấy chế độ alpha của vật liệu. \code{alpha_modes.gltf} gồm ba mặt phẳng: \code{orientation_quad} mang ảnh chữ F để kiểm tra chiều UV (chữ F không bị lật), \code{backdrop_quad} là nền xanh đặc, và \code{alpha_disc_quad} dùng \code{alphaMode} \code{BLEND}. Trong hình \ref{fig:alpha}(a), đĩa này trong suốt dần từ tâm ra ngoài nên nền xanh phía sau lộ ra qua nó. \code{alpha_modes_mask.gltf} có cùng bố cục nhưng đĩa dùng \code{MASK}: trong hình \ref{fig:alpha}(b), đĩa hiện đặc, mép dứt khoát, không còn vùng mờ dần, vì mỗi điểm ảnh hoặc bị loại hoặc được giữ nguyên theo ngưỡng \code{alphaCutoff}. Khi mở \code{alpha_modes.gltf}, thanh trạng thái báo tệp có 4 node, 3 mesh, 12 đỉnh, 6 tam giác. Các ảnh dưới đây chỉ chụp vùng viewport của Editor.
@@ -224,7 +226,7 @@ Hai tệp kiểm tính năng trong repo cho thấy chế độ alpha của vật
 \end{figure}
 
 \subsubsection{Chỉnh sửa trong Editor}
-Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move (phím W) trên model Fox. Node đang chọn có hộp bao màu cam quanh nó, ba tay cầm xuất hiện tại gốc của node, và tay cầm đang tương tác được tô sáng vàng. Khi kéo, Inspector hiện giá trị Position mới của node. Giữ Ctrl khi kéo thì giá trị làm tròn theo bước. Công cụ Rotate (phím E) và Scale (phím R) dùng cùng cơ chế.
+Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move (phím Ctrl+W) trên model Fox. Node đang chọn có hộp bao màu cam quanh nó, ba tay cầm xuất hiện tại gốc của node, và tay cầm đang tương tác được tô sáng vàng. Khi kéo, Inspector hiện giá trị Position mới của node. Giữ Ctrl khi kéo thì giá trị làm tròn theo bước. Công cụ Rotate (Ctrl+E) và Scale (Ctrl+R) dùng cùng cơ chế.
 
 \begin{figure}[H]
     \centering
@@ -282,7 +284,7 @@ Dự án không dùng framework kiểm thử; mỗi bộ là một chương trì
     \label{tab:test}
 \end{table}
 
-Tổng cộng khoảng 584 dòng kiểm tra (\code{CHECK}/\code{assert}) theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. Kết quả chạy chỉ cho biết mỗi bộ đạt hay không (mã thoát bằng 0), không cho số kiểm tra đạt trên tổng.
+Tổng cộng khoảng 719 dòng kiểm tra (\code{CHECK}/\code{assert}) trên nhánh master, gồm 296 ở \code{test_core}, 184 ở \code{test_editor}, 174 ở \code{test_engine_logic} và 65 ở \code{test_wx_integration}, theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. Kết quả chạy chỉ cho biết mỗi bộ đạt hay không (mã thoát bằng 0), không cho số kiểm tra đạt trên tổng.
 
 \begin{table}[H]
     \centering
