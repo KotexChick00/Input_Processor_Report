@@ -35,7 +35,7 @@ Engine của đề tài tách mỗi khung thành năm pha, như hình \ref{fig:v
 \textbf{Trong đề tài.} Script chạy \code{OnFixedUpdate} trong pha thứ hai (không hoặc nhiều lần mỗi khung) rồi \code{OnUpdate} trong pha thứ tư, nên logic cần kết quả lặp lại đặt ở bước cố định, còn logic gắn với khung hình (như camera Editor) đặt ở \code{OnUpdate}.
 
 \subsection{Entity--Component--System}
-ECS tách dữ liệu và hành vi: \textit{entity} chỉ là định danh, \textit{component} là dữ liệu thuần, \textit{system} là logic chạy trên các entity có component phù hợp. So với kế thừa sâu, ECS giảm ràng buộc giữa các loại vật thể và dễ thêm hành vi mới \cite{gea3}.
+ECS tách dữ liệu và hành vi: \textit{entity} chỉ là định danh, \textit{component} là dữ liệu thuần, \textit{system} là logic chạy trên các entity có component phù hợp. So với kế thừa sâu, kiến trúc dựa trên component (mà ECS là một dạng) giảm ràng buộc giữa các loại vật thể và dễ thêm hành vi mới \cite{gea3}.
 
 \textbf{Thứ tự chạy các system.} Mỗi system có độ ưu tiên (\code{ESystemPriority}: High 100, Medium 200, Low 300, Last 1000) và có thể khai báo phụ thuộc. Engine sắp xếp bằng thuật toán Kahn \cite{kahn1962}: lặp lại việc lấy ra một đỉnh chưa có cạnh vào, ưu tiên theo độ ưu tiên khi có nhiều lựa chọn; nếu không lấy hết được đỉnh nào thì đồ thị có chu trình và hệ thống báo lỗi. Độ phức tạp $O(V+E)$ với $V$ là số system, $E$ là số phụ thuộc. Phụ thuộc vào một system chưa được thêm vào thì bị bỏ qua.
 
@@ -54,7 +54,7 @@ Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cụ
     p_{clip} = P \cdot V \cdot M_{world} \cdot p_{model}
     \label{eq:mvp}
 \end{equation}
-trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite{rtr4}.
+trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite[Ch.~4]{rtr4}.
 
 Khi đổi cha của một node, có hai lựa chọn: giữ nguyên ma trận cục bộ (node nhảy sang vị trí mới) hoặc giữ nguyên ma trận thế giới (node đứng yên trong cảnh, ma trận cục bộ được tính lại bằng $M_{local} = M_{parent}^{-1} \cdot M_{world}$).
 
@@ -71,7 +71,7 @@ Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
     I = k_a I_a + k_d \max(0, \hat{n}\cdot\hat{l})\, I_l + k_s \max(0, \hat{r}\cdot\hat{v})^{\alpha} I_l
     \label{eq:phong}
 \end{equation}
-với $\hat{n}$ là pháp tuyến, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Engine hỗ trợ ba loại nguồn sáng: có hướng, điểm, và đèn chiếu (có suy giảm theo khoảng cách và góc nón). Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; mô hình dựa trên vật lý (PBR) \cite{pbrbook} nằm ngoài phạm vi hiện tại.
+với $\hat{n}$ là pháp tuyến, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Engine hỗ trợ ba loại nguồn sáng: có hướng, điểm, và đèn chiếu (có suy giảm theo khoảng cách và góc nón). Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; mô hình dựa trên vật lý (PBR) \cites[Ch.~9]{rtr4}{pbrbook} nằm ngoài phạm vi hiện tại.
 
 \subsubsection{Trong suốt và thứ tự vẽ}
 glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ qua alpha), \textit{Mask} (loại mảnh có alpha dưới ngưỡng) và \textit{Blend} (trộn màu). Vật thể \textit{Blend} phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng. Sắp xếp theo từng mesh chứ không theo từng tam giác, nên có thể sai khi các mesh trong suốt cắt nhau (một giới hạn đã biết).
@@ -79,7 +79,7 @@ glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ 
 \textbf{Trong đề tài.} Chế độ Mask được cài đặt bằng ngưỡng \code{AlphaCutoff} của vật liệu: mảnh có alpha nhỏ hơn ngưỡng bị loại, giá trị 0 nghĩa là không kiểm tra. Vật thể Blend được sắp theo \code{RenderOrder} rồi theo khoảng cách tới camera.
 
 \subsection{Bóng đổ}
-Bóng đổ bằng \textit{shadow map} gồm hai lượt vẽ \cite{rtr4,learnopengl}. Lượt một vẽ cảnh từ vị trí nguồn sáng và chỉ ghi độ sâu vào một ảnh (bản đồ bóng). Lượt hai vẽ cảnh từ camera; với mỗi mảnh, đổi vị trí thế giới sang không gian của nguồn sáng, đọc độ sâu $d_{map}$ đã lưu tại đúng vị trí đó và so với độ sâu $d$ của mảnh:
+Bóng đổ bằng \textit{shadow map} gồm hai lượt vẽ \cites[Ch.~7]{rtr4}{learnopengl}. Lượt một vẽ cảnh từ vị trí nguồn sáng và chỉ ghi độ sâu vào một ảnh (bản đồ bóng). Lượt hai vẽ cảnh từ camera; với mỗi mảnh, đổi vị trí thế giới sang không gian của nguồn sáng, đọc độ sâu $d_{map}$ đã lưu tại đúng vị trí đó và so với độ sâu $d$ của mảnh:
 \begin{equation}
     \text{mảnh trong bóng} \;\Longleftrightarrow\; d - b > d_{map}
     \label{eq:shadow}
@@ -108,7 +108,7 @@ Camera của Editor có hai chế độ. Chế độ quỹ đạo tính vị tr�
 Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật camera), khoảng cách đổi theo cuộn chuột, còn thao tác dịch (\textit{pan}) di chuyển điểm trục theo hai trục của màn hình, với tốc độ tỉ lệ khoảng cách và góc nhìn. Chế độ bay tự do (giữ chuột phải, di chuyển bằng phím) dùng cùng hai góc nhưng đổi trực tiếp vị trí camera.
 
 \subsection{Chọn vật thể bằng tia}
-Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới: tọa độ chuẩn hóa $(x_{ndc}, y_{ndc})$ ở mặt gần và mặt xa được đưa ngược qua $(P\cdot V)^{-1}$ để lấy hai điểm, tia đi từ điểm gần tới điểm xa. Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
+Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới: tọa độ chuẩn hóa $(x_{ndc}, y_{ndc})$ ở mặt gần và mặt xa được đưa ngược qua $(P\cdot V)^{-1}$ để lấy hai điểm, tia đi từ điểm gần tới điểm xa. Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite[Sec.~22.7]{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
 
 \textbf{Trong đề tài.} Hộp bao được tính trong không gian cục bộ của mesh (từ các đỉnh), còn tia được đổi sang không gian đó bằng ma trận nghịch đảo của ma trận mô hình. Nhờ vậy node bị xoay hoặc co giãn vẫn dùng được hộp bao cùng trục; hướng tia không chuẩn hóa lại để tham số $t$ vẫn là khoảng cách trong thế giới. Mesh phẳng như mặt phẳng được nới hộp một lượng rất nhỏ để vẫn chọn được.
 
