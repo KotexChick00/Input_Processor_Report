@@ -183,13 +183,44 @@ Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mườ
 Nhóm đã thử thêm \code{animation\_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
 
 \subsubsection{Chiếu sáng và trong suốt}
-Hình \ref{fig:alpha} là tệp kiểm tính năng \code{alpha_modes.gltf} trong repo, mở trong Editor. Tệp gồm ba mặt phẳng: \code{orientation_quad} mang ảnh chữ F để kiểm tra chiều UV (chữ F không bị lật), \code{backdrop_quad} là nền xanh đặc, và \code{alpha_disc_quad} là mặt phẳng dùng \code{alphaMode} \code{BLEND} với vùng trong suốt dần, nên nền phía sau lộ ra qua nó. Status bar báo tệp có 4 node, 3 mesh, 12 đỉnh, 6 tam giác. Chế độ \code{MASK} có tệp riêng, \code{alpha_modes_mask.gltf}. \TODO{chụp thêm ảnh alpha\_modes\_mask.gltf nếu muốn đối chiếu Mask với Blend; chụp lights.gltf nếu muốn minh họa ba loại đèn}
+Hai tệp kiểm tính năng trong repo cho thấy chế độ alpha của vật liệu. \code{alpha_modes.gltf} gồm ba mặt phẳng: \code{orientation_quad} mang ảnh chữ F để kiểm tra chiều UV (chữ F không bị lật), \code{backdrop_quad} là nền xanh đặc, và \code{alpha_disc_quad} dùng \code{alphaMode} \code{BLEND}. Trong hình \ref{fig:alpha}(a), đĩa này trong suốt dần từ tâm ra ngoài nên nền xanh phía sau lộ ra qua nó. \code{alpha_modes_mask.gltf} có cùng bố cục nhưng đĩa dùng \code{MASK}: trong hình \ref{fig:alpha}(b), đĩa hiện đặc, mép dứt khoát, không còn vùng mờ dần, vì mỗi điểm ảnh hoặc bị loại hoặc được giữ nguyên theo ngưỡng \code{alphaCutoff}. Khi mở \code{alpha_modes.gltf}, thanh trạng thái báo tệp có 4 node, 3 mesh, 12 đỉnh, 6 tam giác. Các ảnh dưới đây chỉ chụp vùng viewport của Editor.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{chuong06/alpha-modes.png}
-    \caption[Tệp alpha\_modes.gltf trong Editor (nguồn: ảnh chụp của nhóm)]{Tệp \code{alpha_modes.gltf} trong Editor (nguồn: ảnh chụp của nhóm)}
+    \begin{subfigure}[t]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/alpha-modes.png}
+        \caption{\footnotesize \code{BLEND}: \code{alpha_modes.gltf}}
+    \end{subfigure}%
+    \hspace{0.03\textwidth}%
+    \begin{subfigure}[t]{0.48\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/alpha-modes-mask.png}
+        \caption{\footnotesize \code{MASK}: \code{alpha_modes_mask.gltf}}
+    \end{subfigure}
+    \caption[So sánh BLEND và MASK trong Editor (nguồn: ảnh chụp của nhóm)]{So sánh \code{BLEND} và \code{MASK} trong Editor (nguồn: ảnh chụp của nhóm)}
     \label{fig:alpha}
+\end{figure}
+
+Để xem ba loại đèn, nhóm mở \code{alpha_modes.gltf}, thêm một \code{Plane} làm mặt đất bằng menu Create, rồi thêm lần lượt từng đèn cũng bằng menu Create (hình \ref{fig:den}). Đèn có hướng chiếu đều lên cả mặt đất; đèn điểm tạo một vùng sáng tỏa tròn quanh vị trí đèn; đèn chiếu tạo một vệt sáng hình nón có rìa mờ. Ở cả ba ảnh, hai mặt phẳng của model đổ bóng xuống mặt đất. Trong hình \ref{fig:den}(a), đèn có hướng đang được chọn nên Editor vẽ biểu tượng của nó (các mũi tên chỉ hướng chiếu) cùng tay cầm của công cụ Move trong viewport.
+
+\begin{figure}[H]
+    \raggedright
+    \captionsetup[subfigure]{justification=raggedright,singlelinecheck=false}
+    \begin{subfigure}[t]{0.31\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/light-directional.png}
+        \caption{\footnotesize Đèn có hướng}
+    \end{subfigure}%
+    \hspace{0.03\textwidth}%
+    \begin{subfigure}[t]{0.31\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/light-point.png}
+        \caption{\footnotesize Đèn điểm}
+    \end{subfigure}%
+    \hspace{0.03\textwidth}%
+    \begin{subfigure}[t]{0.31\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/light-spot.png}
+        \caption{\footnotesize Đèn chiếu}
+    \end{subfigure}
+    \caption{Ba loại đèn của engine trong Editor (nguồn: ảnh chụp của nhóm)}
+    \label{fig:den}
 \end{figure}
 
 \subsubsection{Chỉnh sửa trong Editor}
