@@ -171,7 +171,7 @@ Các mẫu thiết kế \cite[Ch.~3--5]{gof} là lời giải đã được đú
         \noalign{\vskip0.5pt}
         \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mẫu} & \textbf{Nơi dùng} \\
         \hline
-        Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}) \\
+        Simple Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}): hàm tĩnh \code{Create} chọn bản cài đặt theo enum; không thuộc 23 mẫu của GoF \\
         \hline
         Strategy & Thay triển khai qua giao diện: \code{IWindow}, \code{IRendererPlatform}; chiến lược làm mềm bóng \code{ISoftShadowStrategy} (\code{Hard}, \code{PCF}) \\
         \hline
