@@ -34,6 +34,8 @@
 Các thư viện được khai báo trong \code{vcpkg.json} (assimp, glm, spdlog, stb, wxwidgets, glad); phiên bản được khóa bằng baseline trong \code{vcpkg-configuration.json}. Bản đã cài trên máy dựng của nhóm: Assimp 6.0.6, GLM 1.0.3, spdlog 1.17.0, stb 2026-08-02, wxWidgets 3.3.3, GLAD 0.1.36; trình biên dịch MSVC 14.52 (Visual Studio 2026, bản Community). Cấu hình máy dùng để dựng, chạy kiểm thử và mở thử các model: CPU AMD Ryzen 7 6800H (8 nhân, 16 luồng), RAM 15,2 GB, Windows 11 Pro (10.0.26300). Máy có hai GPU: card rời NVIDIA GeForce RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon Graphics (512 MB dành riêng, driver 32.0.21045.29003). Khi chạy Editor, Windows chọn card tích hợp AMD, nên các quan sát hiển thị ở mục \ref{sec:kiemchungdinhdang} thuộc card này; nhóm chưa chạy Editor trên card rời. OpenGL: card AMD cho 4.6 (Compatibility) và 4.1 (Core, đúng mức engine yêu cầu); card NVIDIA cho 4.6 và 4.1 (Core).
 
 \subsection{Cách biên dịch và chạy}
+Báo cáo mô tả mã nguồn tại commit \code{4f7c762}: nhánh \code{master} (đến \code{3bb4f0d}) cộng một commit thêm bộ đếm FPS và thời gian nạp model vào thanh trạng thái của Editor. Commit này chưa được gộp vào \code{master}.
+
 Các lệnh dưới đây lấy từ tệp \code{README.md} và tài liệu hướng dẫn dựng của repo mã nguồn, dùng bộ preset trong \code{CMakePresets.json}. Trên Windows, chạy trong Developer PowerShell (preset dùng \code{cl.exe} và Ninja) và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg; lần cấu hình đầu tiên cần internet vì vcpkg cài các thư viện theo manifest.
 
 \begin{verbatim}
@@ -50,7 +52,7 @@ ctest --preset vcpkg-debug -R editor
 build/vcpkg-debug/test_core Memory
 \end{verbatim}
 
-Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 10/12/2026, tại commit \code{d25e47c}, \code{ctest --preset vcpkg-debug} đạt 4/4: \code{core} 0,18 giây, \code{engine_logic} 0,36 giây, \code{wx_integration} 0,85 giây, \code{editor} 1,33 giây, tổng 2,74 giây.
+Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 18/12/2026, tại commit \code{4f7c762}, dựng từ đầu trong thư mục mới, \code{ctest --preset vcpkg-debug} đạt 4/4: \code{core} 0,21 giây, \code{engine_logic} 0,48 giây, \code{wx_integration} 1,61 giây, \code{editor} 1,81 giây, tổng 4,14 giây.
 
 \subsection{Kết quả hiện thực}
 \subsubsection{Nhập mô hình}
@@ -237,7 +239,7 @@ Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move 
 
 \subsection{Đo hiệu năng}
 \label{sec:hieunang}
-Ngày 10/12/2026 nhóm đo FPS và thời gian nạp model trên bản Release dựng bằng MSVC (preset \code{vcpkg-release}), trên máy ở mục 6.1 (AMD Ryzen 7 6800H, Windows chọn card tích hợp AMD Radeon). Editor có bộ đếm FPS ở ô phải của thanh trạng thái (trung bình mỗi 0,5 giây) và hiện thời gian nạp model ở thanh trạng thái sau khi mở tệp. Để đo, nhóm đặt \code{ApplicationConfiguration::MaxFPS} lên 100000 (mặc định 60 làm FPS luôn dính ở 60), cảnh là \code{Fox.gltf} (576 tam giác, 27 node) với bóng PCF bật, camera đứng yên. Mỗi lần đo là một lần mở \code{Fox.gltf} rồi đọc số ổn định.
+Ngày 10/12/2026 nhóm đo FPS và thời gian nạp model trên bản Release dựng bằng MSVC (preset \code{vcpkg-release}) từ commit \code{4f7c762}, trên máy ở mục 6.1 (AMD Ryzen 7 6800H, Windows chọn card tích hợp AMD Radeon). Editor có bộ đếm FPS ở ô phải của thanh trạng thái (trung bình mỗi 0,5 giây) và hiện thời gian nạp model ở thanh trạng thái sau khi mở tệp. Để đo, nhóm sửa tay \code{ApplicationConfiguration::MaxFPS} lên 100000 và không commit thay đổi này (mặc định 60 làm FPS luôn dính ở 60), cảnh là \code{Fox.gltf} (576 tam giác, 27 node) với bóng PCF bật, camera đứng yên. Mỗi lần đo là một lần mở \code{Fox.gltf} rồi đọc số ổn định.
 
 \begin{table}[H]
     \centering
@@ -286,28 +288,56 @@ Dự án không dùng framework kiểm thử; mỗi bộ là một chương trì
 
 Tổng cộng khoảng 719 dòng kiểm tra (\code{CHECK}/\code{assert}) trên nhánh master, gồm 296 ở \code{test_core}, 184 ở \code{test_editor}, 174 ở \code{test_engine_logic} và 65 ở \code{test_wx_integration}, theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. Kết quả chạy chỉ cho biết mỗi bộ đạt hay không (mã thoát bằng 0), không cho số kiểm tra đạt trên tổng.
 
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|X|}
+{\renewcommand{\arraystretch}{1.3}
+\begin{xltabular}{\textwidth}{|l|X|X|}
+    \caption{Đối chiếu yêu cầu với kiểm chứng}\label{tab:truyvetkiemchung}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Yêu cầu} & \textbf{Kiểm chứng bằng} & \textbf{Kết quả} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Yêu cầu} & \textbf{Kiểm chứng bằng} & \textbf{Kết quả} \\
+    \hline
+    \endhead
+        FR1 & \code{test_engine_logic} (importer) & Đạt (bộ \code{engine_logic} đạt ngày 18/12/2026) \\
         \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Yêu cầu} & \textbf{Kiểm chứng bằng} & \textbf{Kết quả} \\
+        FR2, FR3 & \code{test_engine_logic} (nhập chế độ alpha), \code{test_wx_integration} (bóng và ngưỡng alpha); quan sát ở hình \ref{fig:den} và \ref{fig:alpha} & Một phần: phần nhập và bóng đạt (bộ \code{engine_logic}, \code{wx_integration} đạt ngày 18/12/2026); hiển thị đúng mới kiểm bằng mắt \\
         \hline
-        FR1 & \code{test_engine_logic} (importer) & Đạt (bộ \code{engine_logic} đạt ngày 10/12/2026) \\
+        FR4 & \code{test_core} (cây \code{Node}, đổi node cha) & Một phần: logic cây đạt (bộ \code{core} đạt ngày 18/12/2026); \code{HierarchyPanel} chưa có test \\
         \hline
-        FR6, FR7 & \code{test_editor} (picking) & Đạt (bộ \code{editor} đạt ngày 10/12/2026) \\
+        FR5 & Chưa có test cho \code{InspectorPanel} và \code{IComponentInspector} & Chưa kiểm tự động \\
         \hline
-        FR8 & \code{test_editor} (camera) & Đạt (bộ \code{editor} đạt ngày 10/12/2026) \\
+        FR6, FR7 & \code{test_editor} (picking) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
+        \hline
+        FR8 & \code{test_editor} (camera) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
+        \hline
+        FR9 & \code{test_editor} (nhóm \code{NodePresets}) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
+        \hline
+        FR10 & \code{test_editor} (nhóm \code{TextureLibrary}) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
+        \hline
+        FR11 & \code{test_core} và \code{test_wx_integration} (thiết lập bóng của \code{LightManager}) & Một phần: thiết lập bóng đạt (hai bộ đạt ngày 18/12/2026); \code{LightingPanel} chưa có test \\
+        \hline
+        FR12 & Chưa có test cho thanh trạng thái & Chưa kiểm tự động \\
+        \hline
+        FR13 & Đối chiếu mã nguồn; chưa có test riêng & Chưa kiểm tự động \\
         \hline
         NFR1 & Tìm lệnh \texttt{\#include} ngược tầng bằng \code{grep} trong \code{Core} và \code{Domain} & Đạt: ngày 10/12/2026 không có lệnh \texttt{\#include} nào từ \code{Core} sang \code{Editor} hay \code{Model}, hay từ \code{Domain} sang \code{Editor}. Chưa có script tự động \\
         \hline
+        NFR2, NFR3 & \code{test_core} thay cửa sổ bằng \code{FakeWindow} qua \code{InjectedWindow}; ba trong bốn bộ test chạy không cần cửa sổ hay GPU & Đạt (bộ \code{core} đạt ngày 18/12/2026) \\
+        \hline
+        NFR4 & Dựng và chạy test bằng MSVC trên Windows & Một phần: MSVC đạt; GCC 13 trên Linux chưa dựng \\
+        \hline
         NFR5 & Đo FPS và thời gian nạp với \code{Fox.gltf} (mục \ref{sec:hieunang}) & Đạt: khoảng 4470 FPS, nạp 2,2 đến 13,8 ms (bảng \ref{tab:hieunang}); mới đo một cảnh nhỏ \\
         \hline
-    \end{tabularx}
-    \caption{Đối chiếu yêu cầu với kiểm chứng}
-    \label{tab:truyvetkiemchung}
-\end{table}
+        NFR6 & Đối chiếu thư mục \code{docs} (phụ lục C) & Đạt: có ba tài liệu kỹ thuật \\
+        \hline
+        NFR7 & \code{test_editor} và \code{test_engine_logic} (tệp \code{invalid.gltf} bị từ chối) & Đạt về việc từ chối tệp lỗi (hai bộ đạt ngày 18/12/2026) \\
+        \hline
+        NFR8 & Đối chiếu mã nguồn; chưa có test riêng & Chưa kiểm tự động \\
+        \hline
+\end{xltabular}}
 
 \subsection{Khó khăn và cách xử lý}
 \label{sec:khokhan}
@@ -320,6 +350,6 @@ Ba sự cố dưới đây được ghi trong tài liệu quy tắc thiết kế
 \textbf{Bóng của vật thể dạng MASK có hình vuông.} Triệu chứng: đĩa có alpha cắt đổ bóng hình vuông thay vì hình đĩa. Nguyên nhân gốc: shader độ sâu của bóng không loại bỏ các điểm ảnh dưới ngưỡng alpha. Cách sửa: shader bóng nhận ngưỡng cắt alpha của vật liệu (\code{PhongMaterialData} đặt các uniform \code{SHADER_UNIFORM_SHADOW_ALPHA_*}), nên vật thể MASK chỉ đổ bóng phần đặc. Kiểm chứng: các kiểm tra ngưỡng alpha của \code{ShadowApplication} trong \code{test_wx_integration}, và xem bóng của \code{alpha_modes_mask.gltf} trong Editor. Commit sửa: \code{80e9fa7}.
 
 \subsection{Kết chương}
-Chương này trình bày môi trường, cách dựng và chạy, các kết quả hiện thực, bốn bộ kiểm thử và ba sự cố điển hình. Ngày 10/12/2026, cả bốn bộ test đạt khi dựng lại từ đầu; các tệp mẫu của cả tám định dạng trong thư mục kiểm thử nhập được bằng \code{ModelImport::Load}, và mở trong Editor cho thấy những điểm cần lưu ý như texture không nằm cạnh tệp, model STL rất tối hay model DAE mang sẵn phép xoay và co giãn.
+Chương này trình bày môi trường, cách dựng và chạy, các kết quả hiện thực, bốn bộ kiểm thử và ba sự cố điển hình. Ngày 18/12/2026, cả bốn bộ test đạt; các tệp mẫu của cả tám định dạng trong thư mục kiểm thử nhập được bằng \code{ModelImport::Load}, và mở trong Editor cho thấy những điểm cần lưu ý như texture không nằm cạnh tệp, model STL rất tối hay model DAE mang sẵn phép xoay và co giãn.
 
-Phần còn thiếu gồm số đo hiệu năng (FPS, thời gian nạp model), ảnh chụp Editor và lần chạy Editor trên card đồ họa rời; các chỗ này được đánh dấu để bổ sung trước khi nộp. Chương \ref{ch:tongket} đối chiếu kết quả với mục tiêu và đề xuất kế hoạch tiếp theo.
+Chương \ref{ch:tongket} đối chiếu kết quả với mục tiêu và đề xuất kế hoạch tiếp theo.
