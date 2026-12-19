@@ -1,8 +1,13 @@
 \newpage
 \section*{PHỤ LỤC}
+\phantomsection
 \addcontentsline{toc}{section}{PHỤ LỤC}
 
-\subsection*{Phụ lục A -- Cấu trúc thư mục mã nguồn}
+\subsection*{Phụ lục A -- Mã nguồn: cấu trúc, biên dịch và tham số}
+% Bảng và hình của phụ lục đánh số riêng: A.1, A.2...
+\setcounter{table}{0}\setcounter{figure}{0}
+\renewcommand{\thetable}{A.\arabic{table}}\renewcommand{\theHtable}{A.\arabic{table}}
+\renewcommand{\thefigure}{A.\arabic{figure}}\renewcommand{\theHfigure}{A.\arabic{figure}}
 Cây thư mục chính của repo mã nguồn (chỉ liệt kê mức thư mục chính):
 
 \begingroup\footnotesize
@@ -25,7 +30,7 @@ InputProcessor/
 |-- Editor/                ứng dụng Editor, namespace Editor
 |   |-- Window/            WxEditorWindow, nhập liệu wx
 |   |-- Panels/            Hierarchy, Inspector, Lighting
-|   |-- Inspectors/        bộ kiểm tra từng loại component
+|   |-- Inspectors/        inspector của từng loại component
 |   |-- Gizmo/             Transform, Light, SelectionBounds, Grid
 |   |-- Viewport/          ViewportPicker
 |   |-- Scene/             ModelImport, NodePresets, NodeBounds
@@ -33,7 +38,7 @@ InputProcessor/
 |   `-- Camera/            EditorCameraScript
 |-- tests/                 test_core, test_engine_logic,
 |                          test_editor, test_wx_integration, assets/
-|-- docs/                  ba tài liệu kỹ thuật (phụ lục C)
+|-- docs/                  ba tài liệu kỹ thuật
 |-- msvc/                  project Visual Studio (sinh tự động)
 |-- main.cpp               DomainDemo
 |-- CMakeLists.txt  CMakePresets.json  vcpkg.json
@@ -41,24 +46,155 @@ InputProcessor/
 \end{verbatim}
 \endgroup
 
-\subsection*{Phụ lục B -- Hướng dẫn sử dụng Editor}
-Editor khởi động với cảnh trống. Phím tắt và thao tác chuột lấy từ mã nguồn Editor (\code{WxEditorWindow}, \code{EditorApplication}, \code{EditorCameraScript}); phím của viewport chỉ nhận khi viewport đang có tiêu điểm. Các phím W, E, R, F dùng kèm Ctrl. \TODO{mã trên master (3bb4f0d) hiện bắt W/E/R/F không kèm Ctrl; cần đồng bộ mã với báo cáo trước khi nộp, rồi xóa ghi chú này}
+Báo cáo mô tả mã nguồn ở phiên bản \code{4f7c762}. Các bước biên dịch và chạy dùng bộ preset trong \code{CMakePresets.json}:
+\begin{enumerate}
+    \item Mở Developer PowerShell và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg. Lần cấu hình đầu tiên cần internet để vcpkg cài thư viện.
+    \item Cấu hình và dựng: \texttt{cmake -{}-preset vcpkg-debug}, rồi \texttt{cmake -{}-build -{}-preset vcpkg-debug}. Bản Release dùng preset \code{vcpkg-release}.
+    \item Chạy toàn bộ kiểm thử: \texttt{ctest -{}-preset vcpkg-debug}; thêm \code{-R editor} để chạy riêng một bộ. Bộ \code{wx_integration} cần màn hình và OpenGL 4.1.
+    \item Chạy \code{Editor.exe} trong thư mục \code{build/vcpkg-debug} và mở mô hình bằng Ctrl+O.
+\end{enumerate}
+
+Bảng \ref{tab:thamso} gom các tham số mặc định của engine và Editor mà các chương trước dẫn chiếu, kèm tệp nguồn chứa chúng.
 
 \begin{table}[H]
     \centering
+    \footnotesize
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|Y|Y|}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|X|>{\raggedright\arraybackslash}p{4.7cm}|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tham số} & \textbf{Giá trị} & \textbf{Tệp nguồn} \\
+        \hline
+        Bước cập nhật cố định & 0{,}02 s (50 lần mỗi giây) & \code{Application.hpp} \\
+        \hline
+        Thời gian tối đa một khung & 0{,}3333 s, tức tối đa khoảng 16 bước bù mỗi khung & \code{Application.hpp} \\
+        \hline
+        Giới hạn khung hình & 60 FPS & \code{Application.hpp} \\
+        \hline
+        Mức ưu tiên system & High 100, Medium 200, Low 300, Last 1000; số nhỏ chạy trước & \code{ECSType.hpp} \\
+        \hline
+        Sức chứa ECS & 64 khối $\times$ 64 component, tức 4096 component mỗi loại; Editor chừa lại 64 thực thể khi nhập mô hình & \code{ComponentContainer.hpp}, \code{EditorApplication.cpp} \\
+        \hline
+        Số nguồn sáng tối đa & 4 directional light, 16 point light, 8 spot light & \code{LightData.hpp} \\
+        \hline
+        Shadow map & Atlas chia lưới $2\times 2$ (tối đa 4 shadow map cho directional light và spot light), cạnh mặc định 4096; tối đa 2 cubemap cho point light & \code{LightData.hpp}, \code{ShadowSettings.hpp} \\
+        \hline
+        Đơn vị texture & Texture vật liệu ở các đơn vị thấp; cubemap bóng ở đơn vị 13 và 14, atlas bóng ở đơn vị 15 & \code{ShaderUniforms.hpp} \\
+        \hline
+        Camera của Editor & Phối cảnh, góc nhìn dọc 60\textdegree, mặt gần 0{,}05, mặt xa 1000; phân bố độ sâu như ví dụ ở mục \ref{sec:phepchieu} & \code{EditorApplication.cpp} \\
+        \hline
+        Ánh sáng ambient của Editor & (0{,}15; 0{,}15; 0{,}18) & \code{EditorApplication.cpp} \\
+        \hline
+    \end{tabularx}
+    \caption{Các tham số mặc định của engine và Editor}
+    \label{tab:thamso}
+\end{table}
+
+Bảng \ref{tab:tpcore} và bảng \ref{tab:tpeditor} nêu trách nhiệm của các thành phần trong sơ đồ thành phần của \code{Core} (hình \ref{fig:componentcore}) và của Editor (hình \ref{fig:componenteditor}).
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
+    \caption{Thành phần của \code{Core}}\label{tab:tpcore}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endhead
+    \code{Application} & Điều khiển vòng đời: \code{Init} (cửa sổ, renderer, system, sự kiện), vòng lặp, \code{Shutdown}; client ghi đè \code{OnInitClient}, \code{OnLoopClient}, \code{OnShutdownClient} \\
+    \hline
+    \code{IWindow}\newline\code{IWindowVisitor}\newline\code{WindowPlatformFactory} & Trừu tượng hóa cửa sổ nền tảng và tạo bản cài đặt theo \code{WindowPlatformSpec} \\
+    \hline
+    \code{KeyboardInput}\newline\code{MouseInput}\newline\code{EventDispatcher} & Đầu vào dạng truy vấn trạng thái và dạng sự kiện; \code{EventDispatcher} chuyển sự kiện tới các bên đăng ký, bên nào trả \code{true} thì dừng truyền \\
+    \hline
+    \code{Time}\newline\code{Logger} & Thời gian khung hình và bước cố định; ghi nhật ký qua các macro \code{IP_ENGINE_*} và \code{IP_CLIENT_*} \\
+    \hline
+    \code{SystemManager} & Giữ các system, sắp thứ tự theo phụ thuộc (mục \ref{sec:tkvonglap}), gọi \code{FixedUpdate} và \code{Update} \\
+    \hline
+    \code{ComponentManager}\newline\code{EntityManager}\newline\code{Node}\newline\code{Actor} & Kho component, định danh entity, scene graph và actor \\
+    \hline
+    \code{ScriptSystem}\newline\code{Script} & Cập nhật các script đang bật \\
+    \hline
+    \code{RendererSystem} & Vẽ mesh, skybox, ánh sáng và bóng đổ mỗi khung; sắp vật thể Blend \\
+    \hline
+    \code{ShadowRenderer} & Vẽ shadow map (atlas cho directional light và spot light, cubemap cho point light) trước lượt vẽ cảnh \\
+    \hline
+    \code{LightManager}\newline\code{CameraManager} & Giữ các đèn, ánh sáng ambient và thiết lập bóng của cả cảnh, dựng \code{LightBlock}; giữ camera chính \\
+    \hline
+    \code{IRendererPlatform}\newline\code{OpenglRendererPlatform} & Phần riêng của API đồ họa; bản OpenGL sở hữu các bộ quản lý tài nguyên và framebuffer \\
+    \hline
+    \code{BaseResourceManager} & Tạo và sở hữu buffer, shader, texture, cubemap, tra theo mã \\
+    \hline
+    \code{MemoryManager}\newline\code{MemoryChunkManager} & Bộ nhớ theo khung hình và theo khối cố định qua ba bộ cấp phát: \code{LinearAllocator} (chỉ xóa cả khối), \code{StackAllocator} (giải phóng theo thứ tự ngược), \code{PoolAllocator} (khối cố định, giải phóng bất kỳ); tài nguyên OpenGL nạp chồng \code{operator new} để lấy bộ nhớ từ \code{MemoryChunk} bọc một \code{PoolAllocator} (mục \ref{sec:tkcore}) \\
+    \hline
+\end{xltabular}
+
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{5.4cm}|X|}
+    \caption{Thành phần của Editor}\label{tab:tpeditor}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thành phần} & \textbf{Trách nhiệm} \\
+    \hline
+    \endhead
+    \code{EditorApplication} & Kế thừa \code{Application}; giữ cảnh (node gốc), vùng chọn và camera của Editor; cung cấp các lệnh \code{NewScene}, \code{ImportModel}, \code{CreateNode}, \code{DeleteNode}, \code{RenameNode}, \code{ReparentNode}, \code{Select}, \code{FocusSelected}; xử lý chuột và phím trong viewport mỗi khung \\
+    \hline
+    \code{WxEditorWindow} & Cài đặt \code{IWindow} từ đầu: \code{wxFrame}, wxAUI, menu, thanh công cụ, thanh trạng thái; nhận cửa sổ qua \code{ApplicationConfiguration::InjectedWindow} \\
+    \hline
+    \code{WxEditorViewportCanvas}\newline\code{WxEditorKeyboardInput}\newline\code{WxEditorMouseInput} & Viewport OpenGL và đầu vào của Editor, dẫn xuất từ \code{KeyboardInput} và \code{MouseInput}; không dùng lại \code{WxWindow} hay mã đầu vào wx của \code{Core} \\
+    \hline
+    \code{HierarchyPanel} & Hiện cây \code{Node}; chọn, đổi tên, xóa, thêm node con và kéo thả đổi node cha bằng cách gọi lệnh của \code{EditorApplication} \\
+    \hline
+    \code{InspectorPanel}\newline\code{IComponentInspector} & Bảng thuộc tính của node đang chọn; mỗi loại component (Transform, Mesh, vật liệu, cấu hình vẽ, ba loại đèn, camera, skybox) có một inspector riêng đăng ký ở \code{InspectorPanel::SetEditor} \\
+    \hline
+    \code{LightingPanel} & Chỉnh ánh sáng ambient và thiết lập bóng đổ của cả cảnh qua \code{EditorApplication}, nơi gọi \code{LightManager} \\
+    \hline
+    \code{TransformGizmo} & Tay cầm Move, Rotate, Scale; \code{BeginDrag}, \code{Drag}, \code{EndDrag}; giữ Ctrl để làm tròn bước \\
+    \hline
+    \code{LightGizmo}\newline\code{SelectionBoundsGizmo}\newline\code{GridGizmo} & Vẽ tia của đèn, hộp bao của node đang chọn, và lưới nền bằng một mặt phẳng bám theo camera với shader riêng \\
+    \hline
+    \code{ViewportPicker} & Đổi điểm bấm thành tia và chọn node có hộp bao bị tia cắt gần nhất (mục \ref{sec:chonvatthe}) \\
+    \hline
+    \code{EditorCameraScript} & \code{Script} điều khiển camera: orbit camera quanh pivot theo công thức (\ref{eq:editorcamera}) và chế độ bay khi giữ chuột phải \\
+    \hline
+    \code{NodePresets} & Dựng chín loại node mẫu và cảnh mặc định \\
+    \hline
+    \code{ModelImport} & Gọi \code{AssimpSceneImporter} và \code{ModelNodeBuilder}, trả \code{ModelImportResult} (gốc mô hình, số node, mesh, vertex, tam giác, danh sách texture) \\
+    \hline
+    \code{TextureLibrary} & Nạp texture và cubemap qua resource manager của renderer, nhớ nguồn tệp của chúng để Inspector hiển thị \\
+    \hline
+\end{xltabular}
+
+\subsection*{Phụ lục B -- Hướng dẫn sử dụng Editor}
+% Bảng và hình của phụ lục đánh số riêng: B.1, B.2...
+\setcounter{table}{0}\setcounter{figure}{0}
+\renewcommand{\thetable}{B.\arabic{table}}\renewcommand{\theHtable}{B.\arabic{table}}
+\renewcommand{\thefigure}{B.\arabic{figure}}\renewcommand{\theHfigure}{B.\arabic{figure}}
+Editor khởi động với cảnh trống. Bảng \ref{tab:phimtat} liệt kê phím tắt và thao tác chuột; phím của viewport chỉ nhận khi viewport đang có tiêu điểm. Các phím W, E, R, F không dùng kèm Ctrl và chỉ có tác dụng khi không giữ chuột phải. \TODO{mã trên master (3bb4f0d) hiện bắt W/E/R/F không kèm Ctrl; cần đồng bộ mã với báo cáo trước khi nộp, rồi xóa ghi chú này}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.2}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5cm}|Y|}
         \hline
         \noalign{\vskip0.5pt}
         \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thao tác} & \textbf{Tác dụng} \\
         \hline
         Ctrl+N & Tạo cảnh mới \\
         \hline
-        Ctrl+O & Mở model (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY); có thể thả tệp lên cửa sổ \\
+        Ctrl+O & Mở mô hình (tám định dạng ở bảng \ref{tab:dinhdang}); có thể thả tệp lên cửa sổ \\
         \hline
-        Ctrl+W / Ctrl+E / Ctrl+R & Chọn công cụ Move / Rotate / Scale \\
+        W / E / R & Chọn công cụ Move / Rotate / Scale \\
         \hline
-        Ctrl+F & Căn camera vào node đang chọn \\
+        F & Căn camera vào node đang chọn \\
         \hline
         Delete & Xóa node đang chọn \\
         \hline
@@ -80,21 +216,15 @@ Editor khởi động với cảnh trống. Phím tắt và thao tác chuột l�
         \hline
     \end{tabularx}
     \caption{Phím tắt và thao tác chuột trong Editor}
+    \label{tab:phimtat}
 \end{table}
 
-Menu \textit{Create} thêm nhanh các node mẫu; menu \textit{View} bật tắt lưới, bảng Lighting, đặt lại camera. Hình \ref{fig:editor} (chương \ref{ch:thietke}) là Editor lúc mới mở; hình \ref{fig:editormodel} là Editor sau khi nhập một model, có thêm đèn hướng và mặt phẳng.
+Menu \textit{Create} thêm nhanh các node mẫu; menu \textit{View} bật tắt lưới, bảng Lighting, đặt lại camera. Hình \ref{fig:editor} (chương \ref{ch:thietke}) là Editor lúc mới mở; hình \ref{fig:editormodel} là Editor sau khi nhập một mô hình, có thêm directional light và mặt phẳng.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{chuong05/editor-model.png}
-    \caption{Editor với một model đã nhập (nguồn: ảnh chụp của nhóm)}
+    \caption{Editor với một mô hình đã nhập. Nguồn: ảnh chụp của nhóm}
     \label{fig:editormodel}
 \end{figure}
 
-\subsection*{Phụ lục C -- Tài liệu kỹ thuật đi kèm}
-Ba tài liệu trong thư mục \code{docs} của repo:
-\begin{itemize}
-    \item \code{01-LY-THUYET-NEN-TANG}: vòng lặp game, ECS, sắp xếp topo, cây cảnh và ma trận, đường ống đồ họa.
-    \item \code{02-KIEN-TRUC-MA-NGUON}: phân tầng, bản đồ thư mục, vòng đời, một frame, các module, Editor.
-    \item \code{03-TOAN-HOC-VA-VAT-LY-NEN-TANG}: vector, ma trận, quaternion, phép chiếu, giao tia và các giới hạn của mô hình chiếu sáng.
-\end{itemize}
