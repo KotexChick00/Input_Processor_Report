@@ -22,7 +22,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
         \hline
         M3 & Đọc tám định dạng về một cấu trúc chung có vật liệu và texture & Đạt & Mười hai tệp nhập thành công (bảng \ref{tab:kiemchung}); texture có đường dẫn gãy được tìm lại, tệp lỗi bị từ chối mà cảnh không đổi (TC4, TC8 ở bảng \ref{tab:cakiemthu}) \\
         \hline
-        M4 & Giao diện quan sát và chỉnh cảnh & Đạt một phần & Chọn vật thể và kéo gizmo đạt kiểm thử tự động (TC9, TC10); kiểm thử thủ công (bảng \ref{tab:kiemthuuc}): bảy trong tám kịch bản đạt; MT3 đạt một phần vì mã còn nhận phím W, E, R, F không kèm Ctrl \\
+        M4 & Giao diện quan sát và chỉnh cảnh & Đạt & Chọn vật thể và kéo gizmo đạt kiểm thử tự động (TC9, TC10); cả tám kịch bản kiểm thử thủ công MT1--MT8 đạt (bảng \ref{tab:kiemthuuc}) \\
         \hline
         M5 & Phân tầng một chiều, tách phần phụ thuộc nền tảng & Đạt một phần & Không có lệnh \texttt{\#include} ngược tầng; Editor còn hai chỗ lấy trực tiếp \code{RendererSystem} (mục \ref{sec:tongquanbatang}) \\
         \hline
@@ -33,7 +33,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
     \label{tab:doichieu}
 \end{table}
 
-Ba mục tiêu M1, M3 và M6 đã đạt. M4 đã có đủ chức năng, nhưng kiểm thử thủ công mới đạt trọn vẹn bảy trong tám kịch bản, riêng MT3 còn lệch yêu cầu phím Ctrl. M2 giữ mức đạt một phần vì tệp kiểm của Khronos cho thấy chế độ wrap của texture và cờ \code{doubleSided} chưa được đọc, dù ba chế độ trong suốt và thứ tự vẽ đã được kiểm. M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M4: nâng M4 sau khi sửa mã nhận phím Ctrl và chạy lại MT3}
+Bốn mục tiêu M1, M3, M4 và M6 đã đạt. M2 giữ mức đạt một phần vì tệp kiểm của Khronos cho thấy chế độ wrap của texture và cờ \code{doubleSided} chưa được đọc, dù ba chế độ trong suốt và thứ tự vẽ đã được kiểm. M5 cần sửa hai chỗ trong mã của Editor.
 
 So với các hệ thống ở chương \ref{ch:hethonglienquan} (bảng \ref{tab:sosanhviewer}), trình xem của đề tài kết hợp được việc đọc nhiều định dạng với các công cụ chỉnh cảnh trên một mã nguồn nhỏ có kiểm thử tự động. Tuy nhiên, chất lượng hiển thị còn kém glTF Sample Viewer và F3D vì chưa có PBR, và Editor chỉ có một phần nhỏ chức năng của Unity hay Blender.
 
@@ -172,4 +172,4 @@ Ba rủi ro chính của giai đoạn này và biện pháp tương ứng đư�
 \subsection{Kết luận}
 Đề tài đã xây dựng một trình xem mô hình 3D đọc được tám định dạng tệp, hiển thị bằng OpenGL 4.1 với chiếu sáng Phong, bóng đổ và ba chế độ trong suốt, kèm Editor để quan sát và chỉnh cảnh. Đóng góp chính là cách đưa dữ liệu khác nhau của các định dạng về một cấu trúc chung mà vẫn giữ cây node, vật liệu và alpha mode của tệp, đặt trên một engine phân tầng kiểm thử được mà không cần GPU.
 
-Trong sáu mục tiêu, ba mục tiêu đã đạt và ba mục tiêu đạt một phần (bảng \ref{tab:doichieu}). Hạn chế lớn nhất là hình ảnh chưa được đối chiếu với phần mềm tham chiếu và vật liệu mới dừng ở mô hình Phong. Giai đoạn đồ án tốt nghiệp sẽ bắt đầu từ hai điểm này, sau đó mở rộng sang animation và đóng gói bản phát hành.
+Trong sáu mục tiêu, bốn mục tiêu đã đạt và hai mục tiêu đạt một phần (bảng \ref{tab:doichieu}). Hạn chế lớn nhất là hình ảnh chưa được đối chiếu với phần mềm tham chiếu và vật liệu mới dừng ở mô hình Phong. Giai đoạn đồ án tốt nghiệp sẽ bắt đầu từ hai điểm này, sau đó mở rộng sang animation và đóng gói bản phát hành.
