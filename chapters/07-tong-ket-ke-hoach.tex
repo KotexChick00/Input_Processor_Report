@@ -18,7 +18,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
         \hline
         M1 & Quản lý đối tượng theo cây cha--con, thứ tự cập nhật xác định & Đạt & Kiểm thử tự động cho thứ tự phụ thuộc, vòng đời và trường hợp phụ thuộc vòng (\code{test_core}, bảng \ref{tab:test}) \\
         \hline
-        M2 & Hiển thị bằng OpenGL 4.1 với Phong, bóng đổ, ba chế độ trong suốt & Đạt một phần & Mười tệp của tám định dạng hiện đủ hình học và texture theo quan sát bằng mắt (bảng \ref{tab:quansat}); chưa so ảnh với phần mềm tham chiếu, chưa kiểm thứ tự vẽ khi có nhiều vật thể trong suốt \\
+        M2 & Hiển thị bằng OpenGL 4.1 với Phong, bóng đổ, ba chế độ trong suốt & Đạt một phần & Mười tệp của tám định dạng hiện đủ hình học và texture theo quan sát bằng mắt (bảng \ref{tab:quansat}); ba chế độ alpha khớp ảnh tham chiếu của Khronos và thứ tự vẽ ba mặt phẳng trong suốt đúng ở cả hai hướng nhìn; nhưng \code{TextureSettingsTest} chỉ đạt ba trong tám hàng vì chưa đọc chế độ wrap và \code{doubleSided} (mục \ref{sec:khronos}) \\
         \hline
         M3 & Đọc tám định dạng về một cấu trúc chung có vật liệu và texture & Đạt & Mười hai tệp nhập thành công (bảng \ref{tab:kiemchung}); texture có đường dẫn gãy được tìm lại, tệp lỗi bị từ chối mà cảnh không đổi (TC4, TC8 ở bảng \ref{tab:cakiemthu}) \\
         \hline
@@ -33,7 +33,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
     \label{tab:doichieu}
 \end{table}
 
-Ba mục tiêu M1, M3 và M6 đã đạt. M2 và M4 đã có đủ chức năng nhưng còn thiếu bằng chứng kiểm thử, còn M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M2 và M4: nâng M4 sau khi chạy MT1--MT8, nâng M2 sau khi so ảnh với phần mềm tham chiếu và kiểm thứ tự vẽ trong suốt}
+Ba mục tiêu M1, M3 và M6 đã đạt. M4 đã có đủ chức năng nhưng còn thiếu bằng chứng kiểm thử thủ công. M2 giữ mức đạt một phần vì tệp kiểm của Khronos cho thấy chế độ wrap của texture và cờ \code{doubleSided} chưa được đọc, dù ba chế độ trong suốt và thứ tự vẽ đã được kiểm. M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M4: nâng M4 sau khi chạy MT1--MT8}
 
 So với các hệ thống ở chương \ref{ch:hethonglienquan} (bảng \ref{tab:sosanhviewer}), trình xem của đề tài kết hợp được việc đọc nhiều định dạng với các công cụ chỉnh cảnh trên một mã nguồn nhỏ có kiểm thử tự động. Tuy nhiên, chất lượng hiển thị còn kém glTF Sample Viewer và F3D vì chưa có PBR, và Editor chỉ có một phần nhỏ chức năng của Unity hay Blender.
 
@@ -56,7 +56,7 @@ Các giới hạn được gom theo năm nhóm ở bảng \ref{tab:gioihan}, kè
     \endhead
     \multicolumn{3}{|l|}{\textbf{Kiểm chứng}} \\
     \hline
-    Hiển thị mới được đánh giá bằng mắt, chưa so ảnh với phần mềm tham chiếu và chưa dùng bộ tệp kiểm tính năng của Khronos & Chưa khẳng định được màu sắc và thứ tự vẽ nhiều vật thể trong suốt là đúng & Tuần 1--2 \\
+    Hiển thị được đánh giá bằng mắt trên mười hai tệp, mới đối chiếu với hai tệp kiểm của Khronos (mục \ref{sec:khronos}), chưa so từng điểm ảnh với phần mềm tham chiếu & Chưa khẳng định được màu sắc đúng; các tính năng khác của glTF chưa có tệp kiểm & Tuần 1--2 \\
     \hline
     Các panel và camera chưa có kiểm thử tự động (FR5, FR8, FR12; bảng \ref{tab:truyvetkiemchung}) & Lỗi giao diện có thể xuất hiện lại mà không bị phát hiện & Tuần 14--15 \\
     \hline
@@ -69,6 +69,8 @@ Các giới hạn được gom theo năm nhóm ở bảng \ref{tab:gioihan}, kè
     Chưa xử lý gamma: texture được dùng như dữ liệu tuyến tính, framebuffer không bật sRGB & Màu và vùng chuyển sáng tối khác với phần mềm tham chiếu như Blender & Tuần 1--2 \\
     \hline
     Chưa hỗ trợ normal map, emissive map, opacity map & Mất chi tiết bề mặt, vùng phát sáng và vùng trong suốt khai báo bằng ảnh riêng & Tuần 3--4 \\
+    \hline
+    Importer chưa đọc chế độ wrap của sampler (clamp, mirror) và cờ \code{doubleSided}; mesh nhập vào không bị cull mặt sau & Texture dùng clamp hoặc mirror bị lặp lại, tấm một mặt hiện cả mặt sau (\code{TextureSettingsTest}, hình \ref{fig:khrtex}) & Chưa xếp lịch \\
     \hline
     Chưa có công tắc chế độ hiển thị (khung dây, texture, chiếu sáng) & Khó xem riêng từng thành phần khi kiểm tra mô hình & Tuần 3--4 \\
     \hline

@@ -129,7 +129,7 @@ Panel Inspector giữ một danh sách gồm chín inspector, mỗi inspector ph
 \label{sec:ketqua}
 \subsubsection{Nhập và hiển thị theo định dạng}
 \label{sec:kiemchungdinhdang}
-Nhóm thử mười hai tệp thuộc cả tám định dạng. Các tệp nằm trong thư mục \code{tests/assets/models} của repo (riêng \code{Cube.fbx} nằm ngoài thư mục \code{tests}), một phần lấy từ thư mục \code{test/models} của Assimp. \TODO{nguồn của các tệp còn lại trong \code{tests/assets/models} và các tệp kiểm tính năng trong \code{tests/assets/features} (nhóm tự tạo hay lấy từ đâu); giấy phép của từng tệp lấy từ Assimp} Mô hình \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
+Nhóm thử mười hai tệp thuộc cả tám định dạng. Các tệp nằm trong thư mục \code{tests/assets/models} của repo (riêng \code{Cube.fbx} nằm ngoài thư mục \code{tests}), phần lớn lấy nguyên từ thư mục \code{test/models} của Assimp (trùng từng byte với bản trong kho Assimp, nằm ngoài thư mục \code{test/models-nonbsd} nên theo giấy phép BSD 3 điều khoản của Assimp): ba bản của con nhện, \code{cube_with_2UVs.DAE}, \code{cube_with_diffuse_texture.3DS}, \code{cube_uv.ply}, \code{Spider_binary.stl} cùng các ảnh texture đi kèm. \code{TestCharacter.glb} do tập lệnh của nhóm sinh ra, \code{Cube.fbx} xuất từ Blender, còn các tệp trong \code{tests/assets/features} (glTF tối giản, ảnh định hướng và ảnh skybox có nhãn) do nhóm tự tạo, nên các tệp này không có vấn đề bản quyền. Tệp \code{Wolf_One_fbx7.4_binary.fbx} cùng bốn ảnh texture trong \code{fbx/textures} không có trong kho Assimp. Tệp lấy từ gói \texttt{Wolf Rigged and Game Ready} của 3DHaupt, tải từ trang mô hình miễn phí \emph{Wolf Rigged Animated and Game Ready} trên CGTrader: tệp FBX trùng từng byte với bản trong gói, bốn ảnh texture trùng từng điểm ảnh. Bản miễn phí dùng giấy phép Editorial, không cho dùng thương mại \cite{wolf3dhaupt}. Mô hình \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
 
 Hình \ref{fig:import} là Editor sau khi mở \code{Fox.gltf}: cây node hiện trong Hierarchy, texture hiện trên mô hình, và thanh trạng thái báo số node, mesh, vertex, tam giác.
 
@@ -325,6 +325,37 @@ Hình \ref{fig:den} dùng lại cảnh có đĩa Blend, thêm một mặt đất
     \label{fig:den}
 \end{figure}
 
+\subsubsection{Đối chiếu với tệp kiểm của Khronos}
+\label{sec:khronos}
+Để có chuẩn so sánh ngoài các tệp tự làm, hai tệp kiểm của Khronos, \code{AlphaBlendModeTest.glb} và \code{TextureSettingsTest.glb}, được lấy từ kho glTF Sample Assets \cite{gltfsampleassets} (tác giả Ed Mackey, giấy phép CC BY 4.0) và đặt ở \code{tests/assets/}\allowbreak\code{features/khronos}. Mỗi tệp đi kèm ảnh tham chiếu do Khronos dựng bằng glTF Sample Viewer. Hai tệp được mở trong bản Release dựng từ \code{4f7c762} trên Windows rồi so bằng mắt với ảnh tham chiếu; chưa so từng điểm ảnh vì Editor chiếu sáng bằng Phong còn Sample Viewer dùng PBR, nên màu hai bên không thể trùng.
+
+Ở \code{AlphaBlendModeTest} (hình \ref{fig:khralpha}), tấm Opaque đặc, tấm Blend trong suốt để lộ nền đá, còn ba tấm Mask chỉ giữ phần texture có alpha không nhỏ hơn ngưỡng nên mép cắt hạ dần từ mức 0,25 xuống 0,75 như ảnh tham chiếu. Ba chế độ trong suốt của glTF vì vậy được hiển thị đúng; khác biệt duy nhất nhìn thấy là Editor tối hơn.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{chuong06/khronos-alpha.png}
+    \caption[\code{AlphaBlendModeTest}: Editor (trên) và ảnh tham chiếu của Khronos (dưới)]{\code{AlphaBlendModeTest}: Editor (trên) và ảnh tham chiếu của Khronos (dưới). Nguồn: ảnh chụp của nhóm; ảnh tham chiếu \cite{gltfsampleassets}}
+    \label{fig:khralpha}
+\end{figure}
+
+Ở \code{TextureSettingsTest} (hình \ref{fig:khrtex}), cột Test của một engine đúng phải giống cột Sample pass ở cả tám hàng. Editor chỉ đúng ba hàng: \code{double-sided} và hai hàng \code{texture repeat}. Hai hàng \code{texture clamp} hiện dấu X thay vì ô xanh, hai hàng \code{texture mirror} hiện dấu X thay vì dấu tích, và hàng \code{single-sided} cũng hiện dấu X vì tấm quay lưng, lẽ ra bị ẩn, vẫn được vẽ. Nguyên nhân nằm ở importer: mọi texture dùng chung cấu hình lấy mẫu với wrap lặp lại (mục \ref{sec:laymau}), chế độ wrap của sampler trong tệp không được đọc; mesh nhập vào tắt cull face theo mặc định và cờ \code{doubleSided} cũng không được đọc. Đây là sai lệch thật của hiển thị, được ghi vào bảng giới hạn ở mục \ref{sec:gioihan}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{chuong06/khronos-texture.png}
+    \caption[\code{TextureSettingsTest}: Editor (trái) và ảnh tham chiếu của Khronos (phải)]{\code{TextureSettingsTest}: Editor (trái) và ảnh tham chiếu của Khronos (phải). Nguồn: ảnh chụp của nhóm; ảnh tham chiếu \cite{gltfsampleassets}}
+    \label{fig:khrtex}
+\end{figure}
+
+Thứ tự vẽ vật thể trong suốt được kiểm bằng hai tệp glTF tự viết, không có vấn đề bản quyền: \code{overlap_blend.gltf} có ba mặt phẳng song song, chế độ \code{BLEND}, alpha 0,5, màu lam, lục, đỏ và cách nhau 0,4 theo trục Z; \code{overlap_blend_back.gltf} là cùng cảnh quay nửa vòng quanh trục Y. Hình \ref{fig:thutu} chụp cả hai tệp. Tại vùng chồng của ba mặt phẳng, ảnh nhìn từ phía đỏ có giá trị (R, G, B) là (52, 30, 19), tức đỏ trội nhất; ảnh nhìn từ phía lam là (8, 18, 28), tức lam trội nhất. Ở cả hai hướng, tấm gần camera trội hơn tấm giữa và tấm giữa trội hơn tấm xa, đúng kết quả của việc vẽ từ xa đến gần và không phụ thuộc thứ tự node trong tệp. Phép kiểm này chỉ bao phủ các mesh không cắt nhau; mesh cắt nhau vẫn thuộc giới hạn sắp xếp theo mesh ở mục \ref{sec:gioihan}. Giá trị màu được đọc từ ảnh chụp màn hình nên có sai số nén ảnh.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.58\textwidth]{chuong06/trong-suot-thu-tu.png}
+    \caption[Ba mặt phẳng trong suốt nhìn từ phía đỏ (trái) và phía lam (phải). Nguồn: ảnh chụp của nhóm]{Ba mặt phẳng trong suốt nhìn từ phía đỏ (trái) và phía lam (phải). Nguồn: ảnh chụp của nhóm}
+    \label{fig:thutu}
+\end{figure}
+
 \subsubsection{Chỉnh sửa trong Editor}
 Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move trên \code{Fox.gltf}. Node đang chọn có hộp bao màu cam, ba tay cầm đặt tại gốc của node và tay cầm đang kéo được tô vàng. Công cụ Rotate và Scale dùng cùng cách tương tác.
 
@@ -423,7 +454,7 @@ Các panel và thao tác camera của Editor chưa có kiểm thử tự động
     \hline
     MT2 & UC1 & Mở \code{invalid.gltf} & Editor báo không mở được, cảnh giữ nguyên & \TODO{kết quả} \\
     \hline
-    MT3 & UC2 & Chọn mô hình bằng chuột; kéo gizmo ở ba chế độ W, E, R, có và không giữ Ctrl & Transform đổi theo tay cầm; giữ Ctrl thì làm tròn theo bước; Inspector hiện giá trị mới khi thả chuột & \TODO{kết quả} \\
+    MT3 & UC2 & Chọn mô hình bằng chuột; chọn công cụ bằng Ctrl+W, Ctrl+E, Ctrl+R rồi kéo gizmo, có và không giữ Ctrl khi kéo & Transform đổi theo tay cầm; giữ Ctrl thì làm tròn theo bước; Inspector hiện giá trị mới khi thả chuột & \TODO{kết quả} \\
     \hline
     MT4 & UC3 & Với một Cube: đổi Diffuse, gán ảnh vào Diffuse Texture, thêm rồi gỡ Point Light & Mỗi thay đổi hiện ngay trong viewport; component xuất hiện rồi biến mất trong Inspector & \TODO{kết quả} \\
     \hline
@@ -431,7 +462,7 @@ Các panel và thao tác camera của Editor chưa có kiểm thử tự động
     \hline
     MT6 & UC4 & Nhấn Ctrl+N, chọn No; nhấn lại, chọn Yes & Lần đầu cảnh giữ nguyên; lần sau cảnh trống, camera về vị trí ban đầu & \TODO{kết quả} \\
     \hline
-    MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & \TODO{kết quả} \\
+    MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn Ctrl+F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & \TODO{kết quả} \\
     \hline
     MT8 & UC6 & Đổi ambient, bật tắt bóng, đổi Hard và PCF ở bảng Lighting; thêm Skybox vào node gốc rồi chọn ảnh & Viewport đổi ngay theo từng thiết lập; skybox hiện làm nền & \TODO{kết quả} \\
     \hline
@@ -482,7 +513,7 @@ Bảng \ref{tab:truyvetkiemchung} đối chiếu từng yêu cầu ở chương 
     \endhead
     FR1 & TC1, TC2, TC8; mười hai tệp ở bảng \ref{tab:kiemchung} & Đạt \\
     \hline
-    FR2, FR3 & TC5, TC6; bóng và ngưỡng alpha trong \code{test_wx_integration}; hình \ref{fig:alpha}, \ref{fig:den} & Đạt phần nhập và bóng; hình hiển thị mới được đánh giá bằng mắt \\
+    FR2, FR3 & TC5, TC6; bóng và ngưỡng alpha trong \code{test_wx_integration}; hình \ref{fig:alpha}, \ref{fig:den}, \ref{fig:khralpha}, \ref{fig:khrtex}, \ref{fig:thutu} & Đạt phần nhập, bóng, ba chế độ alpha và thứ tự vẽ; chưa đạt các chế độ wrap và \code{doubleSided} (mục \ref{sec:khronos}) \\
     \hline
     FR4 & Cây \code{Node} và đổi node cha trong \code{test_core}; MT5, MT6 & Phần xử lý cây đạt; phần giao diện theo kết quả MT5, MT6 \\
     \hline

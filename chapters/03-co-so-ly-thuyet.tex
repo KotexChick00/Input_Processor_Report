@@ -269,7 +269,7 @@ Bảng \ref{tab:loaiden} so sánh ba loại nguồn sáng.
     \label{tab:loaiden}
 \end{table}
 
-Với point light và spot light, cường độ suy giảm theo khoảng cách $d$ tới nguồn có tầm $r$, dựa trên \cite[Sec.~5.2.2]{rtr4}, \TODO{nhóm mở RTR4 kiểm số mục và dạng công thức}:
+Với point light và spot light, cường độ suy giảm theo khoảng cách $d$ tới nguồn có tầm $r$, theo hàm suy giảm có cửa sổ của Karis \cite{karis2013}:
 \begin{equation}
     \mathrm{atten}(d) = \frac{\mathrm{clamp}\left(1 - (d/r)^4,\ 0,\ 1\right)^2}{d^2 + 1}
     \label{eq:atten}

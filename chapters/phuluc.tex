@@ -177,7 +177,7 @@ Bảng \ref{tab:tpcore} và bảng \ref{tab:tpeditor} nêu trách nhiệm của 
 \setcounter{table}{0}\setcounter{figure}{0}
 \renewcommand{\thetable}{B.\arabic{table}}\renewcommand{\theHtable}{B.\arabic{table}}
 \renewcommand{\thefigure}{B.\arabic{figure}}\renewcommand{\theHfigure}{B.\arabic{figure}}
-Editor khởi động với cảnh trống. Bảng \ref{tab:phimtat} liệt kê phím tắt và thao tác chuột; phím của viewport chỉ nhận khi viewport đang có tiêu điểm. Các phím W, E, R, F không dùng kèm Ctrl và chỉ có tác dụng khi không giữ chuột phải. \TODO{mã trên master (3bb4f0d) hiện bắt W/E/R/F không kèm Ctrl; cần đồng bộ mã với báo cáo trước khi nộp, rồi xóa ghi chú này}
+Editor khởi động với cảnh trống. Bảng \ref{tab:phimtat} liệt kê phím tắt và thao tác chuột; phím của viewport chỉ nhận khi viewport đang có tiêu điểm. Các phím chọn công cụ và căn camera phải nhấn kèm Ctrl (Ctrl+W, Ctrl+E, Ctrl+R, Ctrl+F); các tổ hợp này chỉ có tác dụng khi không giữ chuột phải.
 
 \begin{table}[H]
     \centering
@@ -192,9 +192,9 @@ Editor khởi động với cảnh trống. Bảng \ref{tab:phimtat} liệt kê 
         \hline
         Ctrl+O & Mở mô hình (tám định dạng ở bảng \ref{tab:dinhdang}); có thể thả tệp lên cửa sổ \\
         \hline
-        W / E / R & Chọn công cụ Move / Rotate / Scale \\
+        Ctrl+W / Ctrl+E / Ctrl+R & Chọn công cụ Move / Rotate / Scale \\
         \hline
-        F & Căn camera vào node đang chọn \\
+        Ctrl+F & Căn camera vào node đang chọn \\
         \hline
         Delete & Xóa node đang chọn \\
         \hline
