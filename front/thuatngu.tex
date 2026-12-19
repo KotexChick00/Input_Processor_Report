@@ -1,0 +1,188 @@
+\newpage
+\begin{center}
+    \textbf{DANH MỤC THUẬT NGỮ}
+\end{center}
+\phantomsection
+\addcontentsline{toc}{section}{DANH MỤC THUẬT NGỮ}
+
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{3.8cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thuật ngữ} & \textbf{Nghĩa} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Thuật ngữ} & \textbf{Nghĩa} \\
+    \hline
+    \endhead
+    AABB & Axis-aligned bounding box: hộp bao có các cạnh song song với ba trục tọa độ \\
+    \hline
+    Actor & Đối tượng trong cảnh của engine, gồm một entity và các component gắn vào nó \\
+    \hline
+    Alpha mode & Cách vật liệu dùng kênh alpha: Opaque (bỏ qua), Mask (cắt theo ngưỡng), Blend (trộn màu) \\
+    \hline
+    Ambient, diffuse, specular & Ba thành phần của mô hình Phong: ánh sáng nền đều, ánh sáng tán xạ theo góc tới, vùng sáng bóng theo hướng nhìn \\
+    \hline
+    Animation & Hoạt ảnh: sự thay đổi của mô hình theo thời gian (khung khóa, xương) \\
+    \hline
+    API & Application programming interface: giao diện lập trình ứng dụng \\
+    \hline
+    Atlas & Một ảnh lớn chia ô để chứa nhiều ảnh nhỏ, ví dụ nhiều shadow map \\
+    \hline
+    Bias & Độ lệch nhỏ cộng vào phép so sánh độ sâu để bề mặt không tự đổ bóng lên chính nó \\
+    \hline
+    Blending & Trộn màu của fragment mới với màu đã có trong framebuffer \\
+    \hline
+    Blinn--Phong & Biến thể của Phong dùng vector nửa đường giữa hướng sáng và hướng nhìn thay cho hướng phản xạ \\
+    \hline
+    Callback & Hàm được đăng ký trước để hệ thống gọi lại khi có sự kiện \\
+    \hline
+    Client & Mã ứng dụng dùng engine, đứng ngoài engine \\
+    \hline
+    Clip space & Không gian tọa độ sau phép chiếu, trước khi chia cho $w$ \\
+    \hline
+    Component & Khối dữ liệu gắn vào một entity (vị trí, mesh, vật liệu...) \\
+    \hline
+    Core profile & Chế độ OpenGL chỉ giữ API hiện đại, bỏ fixed-function pipeline \\
+    \hline
+    Cubemap & Sáu ảnh vuông ghép thành một khối, lấy mẫu bằng một vector hướng \\
+    \hline
+    Depth buffer, depth test & Bộ đệm lưu độ sâu của từng điểm ảnh; phép so sánh độ sâu để chỉ giữ điểm gần camera nhất \\
+    \hline
+    Directional light & Nguồn sáng có hướng, tia song song như ánh nắng \\
+    \hline
+    ECS & Entity--Component--System: kiến trúc tách dữ liệu (component) khỏi logic (system) \\
+    \hline
+    Emissive map, opacity map & Texture lưu phần tự phát sáng; texture lưu độ trong suốt của bề mặt \\
+    \hline
+    Engine & Nền tảng phần mềm cung cấp vòng lặp, quản lý cảnh và hiển thị để dựng ứng dụng 3D \\
+    \hline
+    Entity & Định danh của một đối tượng trong ECS, không chứa dữ liệu hay logic \\
+    \hline
+    Euler (góc) & Ba góc quay quanh ba trục (yaw, pitch, roll) dùng để mô tả một phép quay \\
+    \hline
+    Extension (glTF) & Phần mở rộng chính thức hoặc của hãng thêm vào đặc tả glTF \\
+    \hline
+    Face culling & Loại bỏ các tam giác quay mặt sau về phía camera \\
+    \hline
+    Factory & Hàm hoặc lớp tạo đối tượng cụ thể theo tham số, ẩn lớp cụ thể khỏi nơi dùng \\
+    \hline
+    Fixed timestep & Cập nhật trạng thái theo bước thời gian không đổi, có thể nhiều lần mỗi khung hình \\
+    \hline
+    Fixed-function pipeline & Pipeline cũ của OpenGL với các bước cố định, không lập trình bằng shader \\
+    \hline
+    FPS & Frames per second: số khung hình vẽ được mỗi giây \\
+    \hline
+    Fragment & Mẫu điểm ảnh sinh ra khi raster hóa một tam giác, trước khi ghi vào framebuffer \\
+    \hline
+    Framebuffer & Đích ghi kết quả vẽ (màn hình hoặc ảnh ngoài màn hình) \\
+    \hline
+    Gimbal lock & Mất một bậc tự do khi biểu diễn góc quay bằng ba góc Euler \\
+    \hline
+    Gizmo & Công cụ đồ họa trong viewport có các tay cầm để di chuyển, xoay, co giãn đối tượng \\
+    \hline
+    GLSL & OpenGL Shading Language: ngôn ngữ viết shader của OpenGL \\
+    \hline
+    GPU, CPU & Bộ xử lý đồ họa; bộ xử lý trung tâm \\
+    \hline
+    HDR & High dynamic range: dải độ sáng rộng hơn dải hiển thị của màn hình \\
+    \hline
+    Hierarchy, Inspector & Panel hiển thị cây node; panel hiển thị và sửa thuộc tính của node đang chọn \\
+    \hline
+    Importer & Thành phần đọc tệp mô hình và chuyển thành dữ liệu của engine \\
+    \hline
+    Little-endian & Cách lưu số nhiều byte với byte thấp đứng trước \\
+    \hline
+    Mesh & Lưới đa giác: tập vertex và chỉ số tam giác mô tả hình dạng bề mặt \\
+    \hline
+    Metallic, roughness & Hai tham số vật liệu PBR: mức kim loại và độ nhám bề mặt \\
+    \hline
+    Mipmap & Chuỗi ảnh thu nhỏ dần một nửa của một texture, dùng khi texture hiện nhỏ trên màn hình \\
+    \hline
+    NDC & Normalized device coordinates: tọa độ thiết bị chuẩn hóa sau phép chia cho $w$ \\
+    \hline
+    Node & Phần tử của scene graph, mang phép biến đổi cục bộ và có thể có node con \\
+    \hline
+    Node mẫu & Node dựng sẵn (khối hộp, mặt phẳng, đèn, camera...) để thêm nhanh vào cảnh \\
+    \hline
+    Normal, normal map & Vector pháp tuyến của bề mặt; texture lưu pháp tuyến chi tiết của bề mặt \\
+    \hline
+    Orbit camera, fly camera & Camera xoay quanh một điểm trục; camera bay tự do bằng bàn phím và chuột \\
+    \hline
+    Panel, dock & Khung con của cửa sổ Editor; cơ chế ghép, tách các khung đó \\
+    \hline
+    PBR & Physically based rendering: kết xuất dựa trên vật lý \\
+    \hline
+    PCF & Percentage-closer filtering: lấy trung bình nhiều phép so sánh độ sâu để cạnh bóng mềm \\
+    \hline
+    Pipeline & Chuỗi bước GPU thực hiện để biến dữ liệu vertex thành điểm ảnh \\
+    \hline
+    Pivot & Điểm trục mà camera xoay quanh \\
+    \hline
+    Point light, spot light & Đèn điểm tỏa mọi hướng; đèn chiếu trong một hình nón \\
+    \hline
+    Program & Các shader đã biên dịch và liên kết thành một đơn vị chạy trên GPU \\
+    \hline
+    Quaternion & Bộ bốn số biểu diễn góc quay, tránh gimbal lock và nội suy mượt \\
+    \hline
+    Rasterization & Bước biến tam giác thành các fragment trên lưới điểm ảnh \\
+    \hline
+    Renderer & Thành phần vẽ cảnh lên framebuffer \\
+    \hline
+    Resource manager & Thành phần nạp và giữ tài nguyên dùng chung (texture, mesh, shader) \\
+    \hline
+    Rigging & Gắn bộ xương điều khiển vào mesh để tạo animation \\
+    \hline
+    Sampler & Biến shader đọc texture; tham số lọc và wrap khi lấy mẫu texture \\
+    \hline
+    Scene graph & Cây cảnh: cấu trúc cây biểu diễn quan hệ cha--con giữa các node \\
+    \hline
+    Script & Đoạn logic do người lập trình viết và gắn vào một actor \\
+    \hline
+    Shader & Chương trình chạy trên GPU (vertex shader, fragment shader) \\
+    \hline
+    Shadow acne & Vệt sọc trên bề mặt được chiếu do so sánh độ sâu thiếu bias \\
+    \hline
+    Shadow map & Ảnh độ sâu vẽ từ vị trí nguồn sáng, dùng để xác định điểm nằm trong bóng \\
+    \hline
+    Shear & Phép trượt, thành phần biến đổi mà vị trí, góc quay, tỉ lệ không biểu diễn được \\
+    \hline
+    Skin, skinning & Ràng buộc vertex của mesh với xương để mesh biến dạng theo xương \\
+    \hline
+    Skybox & Nền cảnh vẽ từ một cubemap bao quanh camera \\
+    \hline
+    Slab & Phương pháp giao tia với hộp bao bằng cách xét từng cặp mặt phẳng song song \\
+    \hline
+    sRGB & Không gian màu chuẩn của ảnh và màn hình, giá trị đã mã hóa gamma \\
+    \hline
+    System & Logic chạy trên mọi entity có tổ hợp component phù hợp \\
+    \hline
+    Tangent & Vector tiếp tuyến của bề mặt, cần cho normal map \\
+    \hline
+    Texel & Một điểm ảnh của texture hoặc của shadow map \\
+    \hline
+    Texture & Ảnh dán lên bề mặt mô hình \\
+    \hline
+    Tone mapping & Ánh xạ màu có dải tương phản rộng về dải hiển thị được \\
+    \hline
+    Triangulation & Chia đa giác nhiều cạnh thành các tam giác \\
+    \hline
+    TRS & Translation, rotation, scale: vị trí, góc quay và tỉ lệ \\
+    \hline
+    Uniform & Giá trị chung cho cả một lượt vẽ truyền vào shader (ma trận, vật liệu) \\
+    \hline
+    Use case & Ca sử dụng: một chuỗi tương tác giữa tác nhân và hệ thống để đạt một mục đích \\
+    \hline
+    UV & Tọa độ texture $(u, v)$ ánh xạ điểm trên bề mặt vào ảnh \\
+    \hline
+    Vertex & Đỉnh của mesh, mang vị trí và các thuộc tính (normal, UV, màu) \\
+    \hline
+    Viewport & Vùng cửa sổ hiển thị cảnh 3D \\
+    \hline
+    Wrap & Cách lấy mẫu texture khi UV nằm ngoài đoạn $[0, 1]$ (lặp lại, kẹp ở biên) \\
+    \hline
+    z-fighting & Hiện tượng hai bề mặt có độ sâu gần nhau thay nhau hiện lên màn hình \\
+    \hline
+\end{xltabular}}
