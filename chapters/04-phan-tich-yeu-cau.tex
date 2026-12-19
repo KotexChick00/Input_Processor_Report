@@ -1,28 +1,42 @@
 \section{PHÂN TÍCH YÊU CẦU}
 \label{ch:phantich}
 
+Chương này xác định người dùng, ràng buộc, yêu cầu chức năng và phi chức năng của trình xem cùng tiêu chí chấp nhận, và đặc tả các use case. Các yêu cầu này là đầu vào cho thiết kế ở chương \ref{ch:thietke} và cho kiểm chứng ở chương \ref{ch:hienthuc}.
+
 \subsection{Đối tượng sử dụng}
-Trình xem phục vụ hai nhóm:
-\begin{itemize}
-    \item \textbf{Người dùng Editor:} sinh viên, người làm đồ họa mở một tệp mô hình để quan sát, kiểm tra và chỉnh trong cảnh 3D. Họ dùng chuột và bàn phím, không viết mã.
-    \item \textbf{Lập trình viên ứng dụng:} dùng engine như một thư viện tĩnh để viết ứng dụng riêng. Mặt tiếp xúc là lớp \code{Application}: client ghi đè \code{OnInitClient}, \code{OnLoopClient}, \code{OnShutdownClient}, đặt logic vào các \code{Script} và không thấy các system bên trong.
-\end{itemize}
+Trình xem phục vụ một nhóm người dùng, gọi chung là \textbf{người dùng Editor}: sinh viên, người làm đồ họa cần mở một tệp mô hình để quan sát, kiểm tra và chỉnh trong cảnh 3D. Nhóm này thao tác bằng chuột và bàn phím trong cửa sổ Editor, không phải viết mã và không cần phần mềm đã tạo ra tệp. Đây là tác nhân duy nhất của các use case ở mục \ref{sec:dactauc}.
 
 \subsection{Bối cảnh sử dụng và ràng buộc}
-Editor là ứng dụng máy tính để bàn chạy trên Windows, cần OpenGL 4.1, một người dùng và một cảnh tại một thời điểm. Các ràng buộc sau ảnh hưởng đến yêu cầu bên dưới:
-\begin{itemize}
-    \item \textbf{Số thực thể có giới hạn.} ECS chứa tối đa một số component mỗi loại cố định; mỗi node dùng hai component riêng (\code{Node} và \code{Transform}). Editor chừa 64 chỗ cho các actor của nó và cho nội dung người dùng thêm sau. Model không vừa chỗ trống thì bị gộp thành một node; cảnh đã đầy thì từ chối nhập thêm.
-    \item \textbf{Tám định dạng.} Hộp thoại mở tệp liệt kê glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY; mọi cam kết về định dạng trong chương này và chương \ref{ch:hienthuc} chỉ áp dụng cho tám định dạng đó.
-    \item \textbf{Cảnh chỉ tồn tại trong phiên.} Menu File chỉ có New Scene, Open Model và Exit: Editor chưa lưu hay mở lại cảnh.
-    \item \textbf{Hiển thị theo Phong.} Vật liệu của mọi định dạng được quy về mô hình Phong (mục \ref{sec:dinhdang}), nên một số model hiển thị khác bản gốc.
-\end{itemize}
+Editor là ứng dụng máy tính để bàn chạy trên Windows, cần OpenGL 4.1, một người dùng và một cảnh tại một thời điểm. Bảng \ref{tab:rangbuoc} nêu các ràng buộc ảnh hưởng đến yêu cầu bên dưới.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Ràng buộc} & \textbf{Nội dung} & \textbf{Ảnh hưởng tới yêu cầu} \\
+        \hline
+        Số thực thể có giới hạn & Mỗi loại component có số chỗ cố định (bảng \ref{tab:thamso}); Editor chừa 64 chỗ cho actor của nó & Mô hình không vừa chỗ trống thì bị gộp thành một node (mục \ref{sec:xulyloi}); cảnh đã đầy thì từ chối nhập thêm \\
+        \hline
+        Tám định dạng & Hộp thoại mở tệp liệt kê đúng tám định dạng ở bảng \ref{tab:dinhdang} & Mọi cam kết về định dạng trong chương này và chương \ref{ch:hienthuc} chỉ áp dụng cho tám định dạng đó \\
+        \hline
+        Cảnh chỉ tồn tại trong phiên & Menu File chỉ có New Scene, Open Model và Exit & Editor chưa lưu hay mở lại cảnh \\
+        \hline
+        Hiển thị theo Phong & Vật liệu của mọi định dạng được quy về mô hình Phong (mục \ref{sec:quydoidinhdang}) & Một số mô hình hiển thị khác bản gốc \\
+        \hline
+    \end{tabularx}
+    \caption{Ràng buộc ảnh hưởng tới yêu cầu}
+    \label{tab:rangbuoc}
+\end{table}
 
 \subsection{Yêu cầu chức năng}
-Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem chương \ref{ch:hienthuc}).
+Mười hai yêu cầu chức năng được gom thành ba nhóm ở bảng \ref{tab:fr}; mỗi yêu cầu có tiêu chí chấp nhận để kiểm ở chương \ref{ch:hienthuc}. \TODO{nhóm xác nhận nguồn của từng yêu cầu (mô tả đề tài, hệ thống tương tự hay ràng buộc kỹ thuật)}
 
-{\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\textwidth}{|l|X|X|}
-    \caption{Yêu cầu chức năng}\label{tab:fr}\\
+{\renewcommand{\arraystretch}{1.25}\small
+\begin{xltabular}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \caption{Yêu cầu chức năng theo nhóm}\label{tab:fr}\\
     \hline
     \noalign{\vskip0.5pt}
     \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
@@ -33,83 +47,93 @@ Mỗi yêu cầu có tiêu chí chấp nhận để có thể kiểm tra (xem ch
     \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
     \hline
     \endhead
-    FR1 & Mở mô hình từ tệp (Ctrl+O) & Hỗ trợ glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY (kéo thả vào cửa sổ cũng được); lỗi đọc tệp hiển thị thông báo, không sập \\
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Nhập mô hình}} \\
     \hline
-    FR2 & Hiển thị cảnh với ánh sáng Phong & Hỗ trợ đèn có hướng, đèn điểm, đèn chiếu \\
+    FR1 & Mở mô hình từ tệp (Ctrl+O hoặc kéo thả) & Mở được tám định dạng ở bảng \ref{tab:dinhdang}; tệp lỗi được báo, không sập \\
     \hline
-    FR3 & Hỗ trợ vật liệu trong suốt & Ba chế độ Opaque/Mask/Blend hiển thị đúng \\
+    FR10 & Quản lý texture & Một ảnh texture được nạp một lần và dùng lại \\
     \hline
-    FR4 & Cây phân cấp (Hierarchy) & Hiển thị cây node, chọn, đổi tên, thêm và xóa node, kéo thả để đổi node cha \\
+    FR12 & Báo kết quả trên thanh trạng thái & Sau khi nhập hiện số node, mesh, vertex, tam giác; tạo, xóa node hoặc lỗi đều có thông báo \\
     \hline
-    FR5 & Bảng thuộc tính (Inspector) theo component & Hiển thị và sửa Transform, Light, Material; giá trị mới cập nhật cảnh ngay \\
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Hiển thị}} \\
     \hline
-    FR6 & Gizmo di chuyển/xoay/co giãn & Kéo tay cầm đổi đúng transform của node đang chọn \\
+    FR2 & Chiếu sáng Phong & Directional, point và spot light đều chiếu sáng được cảnh mẫu \\
     \hline
-    FR7 & Chọn vật thể bằng chuột trong viewport & Bấm vào vật thể chọn đúng node gần nhất \\
+    FR3 & Vật liệu trong suốt & Với tệp kiểm ba alpha mode: Opaque che hoàn toàn, Mask bị cắt theo ngưỡng, Blend nhìn xuyên được \\
     \hline
-    FR8 & Điều khiển camera & Quay quanh pivot, phóng to/thu nhỏ, di chuyển \\
+    FR11 & Chỉnh ánh sáng ambient, bóng đổ và skybox của cả cảnh & Đổi màu ambient, bật tắt bóng, chọn Hard hoặc PCF, kích thước shadow map; đặt skybox từ một ảnh hoặc sáu ảnh mặt; cảnh cập nhật ngay \\
     \hline
-    FR9 & Tạo node mẫu (preset) & Thêm nhanh 9 loại node: Empty, Cube, Plane, Sphere, Cylinder, đèn có hướng, đèn điểm, đèn chiếu và Camera \\
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Quan sát và chỉnh cảnh}} \\
     \hline
-    FR10 & Quản lý texture (TextureLibrary) & Một texture được nạp một lần và dùng lại \\
+    FR4 & Hierarchy và cảnh & Hiển thị cây node; chọn, đổi tên, thêm, xóa node; kéo thả để đổi node cha; tạo cảnh mới sau khi xác nhận \\
     \hline
-    FR11 & Chỉnh ánh sáng môi trường và bóng đổ của cả cảnh (bảng Lighting) & Đổi màu ánh sáng môi trường, bật tắt bóng, chọn Hard hoặc PCF và kích thước bản đồ bóng; cảnh cập nhật ngay \\
+    FR5 & Inspector theo component & Sửa Transform, Light, Material; thêm, gỡ component; giá trị mới cập nhật cảnh ngay \\
     \hline
-    FR12 & Báo kết quả thao tác trên thanh trạng thái & Sau khi nhập model, hiện số node, mesh, đỉnh, tam giác; khi tạo, xóa node hoặc gặp lỗi, hiện thông báo \\
+    FR6 & Gizmo Move, Rotate, Scale & Kéo tay cầm một trục chỉ dịch, xoay theo trục thế giới đó (Move, Rotate) hoặc co giãn theo trục cục bộ đó (Scale) \\
     \hline
-    FR13 & Viết ứng dụng riêng trên engine & Client dựng cảnh trong \code{OnInitClient}, gắn \code{Script} bằng \code{ScriptComponent::AddTo}, không truy cập system; ví dụ \code{DomainDemo} chạy được \\
+    FR7 & Chọn vật thể trong viewport & Bấm vào vật thể chọn node có hộp bao gần camera nhất dọc tia bấm \\
+    \hline
+    FR8 & Điều khiển camera & Xoay quanh pivot, phóng to, thu nhỏ, dịch \\
+    \hline
+    FR9 & Tạo node mẫu & Thêm được 9 loại: Empty, Cube, Plane, Sphere, Cylinder, ba loại đèn, Camera \\
     \hline
 \end{xltabular}}
 
-
 \subsection{Yêu cầu phi chức năng}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|X|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
-        \hline
-        NFR1 & Phân tầng & Phụ thuộc một chiều Core $\leftarrow$ Domain $\leftarrow$ Editor; không có \code{\#include} ngược \\
-        \hline
-        NFR2 & Tách nền tảng & Cửa sổ và renderer đi qua giao diện và factory \\
-        \hline
-        NFR3 & Khả năng kiểm thử & Các bộ test của \code{Core} và \code{Editor} (\code{test_core}, \code{test_editor}) chạy không cần cửa sổ hay GPU; \code{test_wx_integration} cần màn hình và OpenGL 4.1 \\
-        \hline
-        NFR4 & Biên dịch & CMake $\ge$ 3.21, vcpkg; MSVC (Visual Studio 2022 trở lên) hoặc GCC 13 trở lên. Mới dựng và chạy test trên MSVC, Windows \\
-        \hline
-        NFR5 & Hiệu năng & Cảnh mẫu (\code{Fox.gltf}, bản Release) đạt tối thiểu 60 FPS và model nhỏ nạp trong dưới 1 giây (kết quả đo ở mục \ref{sec:hieunang}) \\
-        \hline
-        NFR6 & Khả năng bảo trì & Có tài liệu thiết kế đi kèm mã nguồn \\
-        \hline
-        NFR7 & Độ bền khi gặp tệp hỏng & Tệp lỗi hoặc không đọc được không làm Editor sập và không làm mất cảnh hiện tại \\
-        \hline
-        NFR8 & Khả năng mở rộng & Thêm loại component mới chỉ cần thêm một \code{IComponentInspector}; thêm system mới chỉ cần đăng ký ở \code{Application::SetupSystems} \\
-        \hline
-    \end{tabularx}
-    \caption{Yêu cầu phi chức năng}
-    \label{tab:nfr}
-\end{table}
+Tám yêu cầu phi chức năng được gom thành ba nhóm ở bảng \ref{tab:nfr}.
 
-\subsection{Tổng quan ca sử dụng}
-Hình \ref{fig:usecase} cho thấy bảy ca sử dụng. Sáu ca đầu thuộc người dùng Editor; UC7 thuộc lập trình viên ứng dụng. Bảng \ref{tab:truyvet} nối từng yêu cầu chức năng với ca sử dụng thể hiện nó.
+{\renewcommand{\arraystretch}{1.25}\small
+\begin{xltabular}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \caption{Yêu cầu phi chức năng theo nhóm}\label{tab:nfr}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Yêu cầu} & \textbf{Tiêu chí chấp nhận} \\
+    \hline
+    \endhead
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Kiến trúc}} \\
+    \hline
+    NFR1 & Phân tầng & Phụ thuộc một chiều Core $\leftarrow$ Domain $\leftarrow$ Editor; không có \texttt{\#include} ngược \\
+    \hline
+    NFR2 & Tách nền tảng & Cửa sổ và renderer đi qua giao diện và factory \\
+    \hline
+    NFR8 & Khả năng mở rộng & Thêm component vào Inspector chỉ cần thêm một inspector cho loại đó; thêm system chỉ cần đăng ký ở một chỗ; ứng dụng khác dựng cảnh và gắn script trên engine mà không truy cập system, có chương trình ví dụ kèm repo \\
+    \hline
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Chất lượng}} \\
+    \hline
+    NFR3 & Khả năng kiểm thử & Ba bộ kiểm thử phần xử lý chạy không cần cửa sổ hay GPU; bộ tích hợp cần màn hình và OpenGL 4.1 \\
+    \hline
+    NFR6 & Khả năng bảo trì & Có tài liệu thiết kế đi kèm mã nguồn \\
+    \hline
+    NFR7 & Độ bền khi gặp tệp hỏng & Tệp lỗi không làm Editor sập, không làm mất cảnh hiện tại \\
+    \hline
+    \multicolumn{3}{|l|}{\cellcolor{gray!12}\textbf{Môi trường và hiệu năng}} \\
+    \hline
+    NFR4 & Biên dịch & CMake $\ge$ 3.21, vcpkg; MSVC (Visual Studio 2022 trở lên) trên Windows \\
+    \hline
+    NFR5 & Hiệu năng & \code{Fox.gltf}, bản Release: tối thiểu 60 FPS, nạp dưới 1 giây (mục \ref{sec:hieunang}) \\
+    \hline
+\end{xltabular}}
+
+\subsection{Tổng quan use case}
+Hình \ref{fig:usecase} gồm sáu use case của người dùng Editor, đi theo trình tự làm việc với một mô hình: mở tệp, chọn và biến đổi, chỉnh thuộc tính, tổ chức cảnh, đổi góc nhìn và chỉnh môi trường chiếu sáng. Bảng \ref{tab:truyvet} nối từng yêu cầu chức năng với use case thể hiện nó.
 
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[font=\small,
-        uc/.style={draw, ellipse, minimum width=6.4cm, minimum height=0.95cm, align=center, fill=blue!6}]
-        \draw[thick] (2.9,-7.2) rectangle (11.3,1.6);
-        \node[anchor=north west, font=\small\bfseries] at (2.9,1.6) {Editor};
+        uc/.style={draw, ellipse, minimum width=6.4cm, minimum height=0.95cm, inner sep=0.5pt, align=center, fill=blue!6}]
+        \draw[thick] (2.9,-7.5) rectangle (11.3,1.7);
+        \node[anchor=north west, font=\small\bfseries] at (2.9,1.7) {Editor};
         \node[uc] (u1) at (7.1,0.7) {UC1: Mở mô hình};
         \node[uc] (u2) at (7.1,-0.7) {UC2: Chọn và biến đổi node};
-        \node[uc] (u3) at (7.1,-2.1) {UC3: Chỉnh thuộc tính và tạo preset};
-        \node[uc] (u4) at (7.1,-3.5) {UC4: Quản lý cây phân cấp};
-        \node[uc] (u5) at (7.1,-4.9) {UC5: Điều khiển camera};
-        \node[uc] (u6) at (7.1,-6.3) {UC6: Chỉnh ánh sáng và bóng đổ};
-        \draw[thick] (2.9,-9.8) rectangle (11.3,-7.8);
-        \node[anchor=north west, font=\small\bfseries] at (2.9,-7.8) {Engine};
-        \node[uc] (u7) at (7.1,-8.9) {UC7: Viết ứng dụng trên engine};
+        \node[uc] (u3) at (7.1,-2.1) {UC3: Chỉnh thuộc tính node};
+        \node[uc] (u4) at (7.1,-3.55) {UC4: Quản lý cảnh\\và cây phân cấp};
+        \node[uc] (u5) at (7.1,-5.0) {UC5: Điều khiển camera};
+        \node[uc] (u6) at (7.1,-6.5) {UC6: Chỉnh ánh sáng, bóng đổ\\và skybox};
         % người dùng Editor
         \draw (0.8,-1.8) circle (0.25);
         \draw (0.8,-2.05) -- (0.8,-2.8);
@@ -118,16 +142,8 @@ Hình \ref{fig:usecase} cho thấy bảy ca sử dụng. Sáu ca đầu thuộc 
         \draw (0.8,-2.8) -- (1.3,-3.4);
         \node[align=center] at (0.8,-4.1) {Người dùng\\Editor};
         \foreach \u in {u1,u2,u3,u4,u5,u6} { \draw (1.3,-2.3) -- (\u.west); }
-        % lập trình viên
-        \draw (0.8,-7.9) circle (0.25);
-        \draw (0.8,-8.15) -- (0.8,-8.9);
-        \draw (0.2,-8.45) -- (1.4,-8.45);
-        \draw (0.8,-8.9) -- (0.3,-9.5);
-        \draw (0.8,-8.9) -- (1.3,-9.5);
-        \node[align=center] at (0.8,-10.2) {Lập trình viên\\ứng dụng};
-        \draw (1.3,-8.6) -- (u7.west);
     \end{tikzpicture}
-    \caption{Sơ đồ ca sử dụng}
+    \caption{Sơ đồ use case}
     \label{fig:usecase}
 \end{figure}
 
@@ -137,225 +153,282 @@ Hình \ref{fig:usecase} cho thấy bảy ca sử dụng. Sáu ca đầu thuộc 
     \begin{tabularx}{\textwidth}{|l|X|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Ca sử dụng} & \textbf{Yêu cầu chức năng} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Use case} & \textbf{Yêu cầu chức năng} \\
         \hline
         UC1 Mở mô hình & FR1, FR2, FR3, FR12 \\
         \hline
         UC2 Chọn và biến đổi node & FR6, FR7 \\
         \hline
-        UC3 Chỉnh thuộc tính và tạo preset & FR5, FR9, FR10, FR12 \\
+        UC3 Chỉnh thuộc tính node & FR5, FR10 \\
         \hline
-        UC4 Quản lý cây phân cấp & FR4, FR12 \\
+        UC4 Quản lý cảnh và cây phân cấp & FR4, FR9, FR12 \\
         \hline
         UC5 Điều khiển camera & FR8 \\
         \hline
-        UC6 Chỉnh ánh sáng và bóng đổ & FR2, FR11 \\
-        \hline
-        UC7 Viết ứng dụng trên engine & FR13 \\
+        UC6 Chỉnh ánh sáng, bóng đổ và skybox & FR2, FR11 \\
         \hline
     \end{tabularx}
-    \caption{Truy vết từ yêu cầu chức năng đến ca sử dụng}
+    \caption{Truy vết từ yêu cầu chức năng đến use case}
     \label{tab:truyvet}
 \end{table}
 
-\subsection{Đặc tả chi tiết các ca sử dụng}
+\subsection{Đặc tả chi tiết use case}
+\label{sec:dactauc}
+Mỗi use case ở bảng \ref{tab:uc1} đến bảng \ref{tab:uc6} gồm tác nhân, mô tả, tiền điều kiện, hậu điều kiện, luồng chính và luồng thay thế; mã luồng thay thế ghi bước rẽ nhánh (ví dụ \textit{3a.} rẽ từ bước 3, \textit{*a.} áp cho mọi bước). Use case gồm nhiều thao tác độc lập thì chia thành các luồng A, B, C\ldots, mã bước mang chữ cái của luồng.
 
-\subsubsection{UC1 -- Mở mô hình}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Đưa một tệp mô hình vào cảnh dưới dạng cây node \\
-        \hline
-        \textbf{Điều kiện đầu} & Editor đang chạy; cảnh còn chỗ cho thực thể \\
-        \hline
-        \textbf{Luồng chính} & (1) Nhấn Ctrl+O hoặc chọn File $\rightarrow$ Open Model, hoặc kéo thả tệp vào cửa sổ; (2) chọn tệp mô hình; (3) hệ thống đọc tệp thành cây node và gắn vào gốc cảnh; (4) node gốc của model được chọn, Hierarchy được làm mới, camera căn vào model; (5) thanh trạng thái hiện tên model, số node, mesh, đỉnh, tam giác \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Tệp lỗi hoặc không hỗ trợ: thanh trạng thái báo không mở được, cảnh hiện tại giữ nguyên. \newline
-        (b) Cảnh đã đầy: thanh trạng thái báo không thêm được model, cảnh giữ nguyên. \newline
-        (c) Model có nhiều node hơn chỗ trống: model được gộp thành một node, thanh trạng thái ghi chú đã gộp. \newline
-        (d) Texture không tìm thấy ở đường dẫn khai báo: thử đường dẫn dự phòng (tên tệp cạnh model, thư mục \code{textures} cạnh model); nếu vẫn lỗi thì dùng màu mặc định. \newline
-        (e) Trùng tên với node con có sẵn của gốc: thêm hậu tố \code{(1)}, \code{(2)}, \dots \\
-        \hline
-        \textbf{Điều kiện cuối} & Cảnh chứa model mới; texture của model đã đăng ký với \code{TextureLibrary} \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR1, FR2, FR3, FR12, NFR7 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC1}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC1: Mở mô hình}\label{tab:uc1}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC1: Mở mô hình}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC1: Mở mô hình (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Đưa một tệp mô hình vào cảnh dưới dạng cây node \\
+    \hline
+    \textbf{Tiền điều kiện} & Editor đang chạy \\
+    \hline
+    \textbf{Hậu điều kiện} & Cảnh chứa mô hình mới; texture của mô hình đã được nạp \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR1, FR2, FR3, FR12, NFR7 \\
+    \hline
+    \textbf{Luồng chính} & \ucb{1.}{Người dùng nhấn Ctrl+O hoặc chọn File $\rightarrow$ Open Model.}
+        \ucb{2.}{Người dùng chọn tệp mô hình trong hộp thoại.}
+        \ucb{3.}{Hệ thống đọc tệp thành cây node và gắn vào gốc cảnh.}
+        \ucb{4.}{Hệ thống chọn node gốc của mô hình, làm mới Hierarchy, căn camera vào mô hình.}
+        \ucb{5.}{Hệ thống hiện tên mô hình, số node, mesh, vertex, tam giác trên thanh trạng thái.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{1a.}{Kéo thả tệp vào cửa sổ: sang bước 3.}
+        \ucb{3a.}{Tệp lỗi hoặc không hỗ trợ: báo không mở được, cảnh giữ nguyên.}
+        \ucb{3b.}{Cảnh đã đầy: báo không thêm được mô hình, cảnh giữ nguyên.}
+        \ucb{3c.}{Mô hình nhiều node hơn chỗ trống: gộp thành một node, thanh trạng thái ghi đã gộp.}
+        \ucb{3d.}{Không thấy texture ở đường dẫn khai báo: thử các đường dẫn dự phòng (mục \ref{sec:quydoidinhdang}); vẫn lỗi thì bỏ texture, vật liệu giữ màu đọc từ tệp.}
+        \ucb{3e.}{Trùng tên với node con của gốc: thêm hậu tố \code{(1)}, \code{(2)}, \ldots} \\
+    \hline
+\end{xltabular}}
 
-\subsubsection{UC2 -- Chọn và biến đổi node}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Chọn một node và đổi vị trí, góc quay hoặc tỉ lệ của nó bằng gizmo \\
-        \hline
-        \textbf{Điều kiện đầu} & Cảnh có ít nhất một vật thể; viewport đang có tiêu điểm \\
-        \hline
-        \textbf{Luồng chính} & (1) Bấm vào vật thể trong viewport (nhấn rồi nhả, con trỏ không dịch quá 4 điểm ảnh), hoặc chọn node trong Hierarchy; (2) node được chọn, hiện hộp bao và gizmo; (3) nhấn Ctrl+W, Ctrl+E hoặc Ctrl+R để chọn Move, Rotate hoặc Scale; (4) kéo một tay cầm; (5) khi nhả chuột, Inspector cập nhật theo giá trị mới \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Bấm vào vùng trống hoặc nhấn Esc: bỏ chọn. \newline
-        (b) Nhấn trúng một tay cầm: bắt đầu kéo, không chọn lại. \newline
-        (c) Giữ Ctrl khi kéo: làm tròn bước 0,25 đơn vị khi di chuyển, 15 độ khi xoay, 0,1 khi co giãn. \newline
-        (d) Đang giữ chuột phải (chế độ bay): không đổi công cụ, không chọn. \newline
-        (e) Nhiều hộp bao chồng nhau: chọn node có hộp bị tia cắt gần camera nhất; kết quả có thể khác vật thể mắt thấy vì chọn bằng hộp bao, không bằng tam giác (quyết định D5) \\
-        \hline
-        \textbf{Điều kiện cuối} & Transform của node đã đổi; node vẫn được chọn \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR6, FR7 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC2}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC2: Chọn và biến đổi node}\label{tab:uc2}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC2: Chọn và biến đổi node}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC2: Chọn và biến đổi node (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Chọn một node và đổi vị trí, góc quay hoặc tỉ lệ bằng gizmo \\
+    \hline
+    \textbf{Tiền điều kiện} & Cảnh có ít nhất một vật thể; viewport có tiêu điểm \\
+    \hline
+    \textbf{Hậu điều kiện} & Transform của node đã đổi; node vẫn được chọn \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR6, FR7 \\
+    \hline
+    \textbf{Luồng chính} & \ucb{1.}{Người dùng bấm vào vật thể trong viewport (con trỏ dịch không quá 4 điểm ảnh) hoặc chọn node trong Hierarchy.}
+        \ucb{2.}{Hệ thống chọn node, hiện hộp bao và gizmo.}
+        \ucb{3.}{Người dùng nhấn W, E hoặc R để chọn Move, Rotate hoặc Scale.}
+        \ucb{4.}{Người dùng kéo một tay cầm của gizmo.}
+        \ucb{5.}{Hệ thống cập nhật Transform của node; khi nhả chuột, Inspector hiện giá trị mới.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{1a.}{Bấm vào vùng trống (hoặc nhấn Esc ở bước 2--3): bỏ chọn.}
+        \ucb{1b.}{Bấm trúng tay cầm của node đang chọn: sang bước 4.}
+        \ucb{1c.}{Nhiều hộp bao chồng nhau: chọn node có hộp gần camera nhất dọc tia bấm (mục \ref{sec:chonvatthe}).}
+        \ucb{1d.}{Đang giữ chuột phải (chế độ bay): không chọn, không đổi công cụ.}
+        \ucb{4a.}{Giữ Ctrl khi kéo: làm tròn 0,25 đơn vị (Move), 15 độ (Rotate), 0,1 (Scale).} \\
+    \hline
+\end{xltabular}}
 
-\subsubsection{UC3 -- Chỉnh thuộc tính và tạo preset}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Sửa thuộc tính của các component trên node đang chọn, hoặc thêm một node mẫu vào cảnh \\
-        \hline
-        \textbf{Điều kiện đầu} & Với sửa thuộc tính: có một node được chọn \\
-        \hline
-        \textbf{Luồng chính} & (1) Chọn một node; (2) Inspector hiển thị từng component bằng bộ kiểm tra riêng (\code{IComponentInspector}): Transform (Position, Rotation tính bằng độ, Scale), vật liệu (Diffuse, Opacity, Ambient, Specular, Shininess, Use Vertex Color, texture khuếch tán và phản chiếu), đèn (Color, Intensity, Range, góc trong và ngoài của đèn chiếu, Cast Shadows, Shadow Bias), camera, skybox; (3) sửa giá trị; (4) cảnh cập nhật ngay. Với preset: chọn một mục trong menu Create, node mới được thêm làm con của node đang chọn (nếu không có thì làm con của gốc) và được chọn \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Chọn tệp ảnh cho texture: \code{TextureLibrary} nạp tệp một lần và dùng lại cho các node cùng đường dẫn; nạp không được thì ghi nhật ký lỗi và ô texture đó về rỗng (vật liệu dùng màu). \newline
-        (b) Node mẫu dạng vật thể (Empty, Cube, Plane, Sphere, Cylinder) thêm vào gốc được đặt tại điểm camera đang nhìn, nằm trên mặt đất; đèn và Camera giữ vị trí mặc định của preset. \newline
-        (c) Trùng tên: thêm hậu tố \code{(1)}, \code{(2)}, \dots \newline
-        (d) Vật liệu không phải Phong: Inspector ghi ``Not a Phong material'' và không cho sửa \\
-        \hline
-        \textbf{Điều kiện cuối} & Giá trị mới có hiệu lực ở khung hình kế tiếp; node preset nằm trong Hierarchy \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR5, FR9, FR10, FR12 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC3}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC3: Chỉnh thuộc tính node}\label{tab:uc3}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC3: Chỉnh thuộc tính node}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC3: Chỉnh thuộc tính node (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Xem và sửa thuộc tính các component của một node, thêm hoặc gỡ component \\
+    \hline
+    \textbf{Tiền điều kiện} & Cảnh có ít nhất một node; với luồng B, C, một node đang được chọn \\
+    \hline
+    \textbf{Hậu điều kiện} & Giá trị mới có hiệu lực ở khung hình kế tiếp \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR5, FR10 \\
+    \hline
+    \textbf{Luồng chính} & \ucsub{A. Sửa giá trị}
+        \ucb{A1.}{Người dùng chọn một node trong Hierarchy hoặc trong viewport.}
+        \ucb{A2.}{Hệ thống hiện các component của node trong Inspector: Transform (Position, Rotation, Scale), mesh (số vertex và chỉ số, chỉ đọc), vật liệu (Diffuse, Opacity, Ambient, Specular, Shininess, texture), đèn (Color, Intensity, Range, góc nón, Cast Shadows, Shadow Bias), camera, skybox.}
+        \ucb{A3.}{Người dùng sửa một giá trị.}
+        \ucb{A4.}{Hệ thống cập nhật cảnh ngay.}
+        \ucsub{B. Thêm component}
+        \ucb{B1.}{Người dùng bấm Add Component; hệ thống liệt kê các loại component node chưa có.}
+        \ucb{B2.}{Người dùng chọn một loại; hệ thống thêm component với giá trị mặc định.}
+        \ucsub{C. Gỡ component}
+        \ucb{C1.}{Người dùng bấm Remove Component; hệ thống liệt kê các component node đang có.}
+        \ucb{C2.}{Người dùng chọn một component; hệ thống gỡ nó khỏi node.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{A2a.}{Vật liệu không phải Phong: Inspector ghi \textit{Not a Phong material}, không cho sửa.}
+        \ucb{A3a.}{Chọn tệp ảnh cho ô Diffuse Texture hoặc Specular Texture: ảnh được nạp một lần và dùng lại cho cùng đường dẫn; nạp lỗi thì ô texture về rỗng.}
+        \ucb{A3b.}{Bỏ chọn ô Enabled của một component: component được giữ lại nhưng bị tắt.} \\
+    \hline
+\end{xltabular}}
 
-\subsubsection{UC4 -- Quản lý cây phân cấp}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Đổi tên, xóa, thêm node con và đổi node cha trong cây \code{Node} \\
-        \hline
-        \textbf{Điều kiện đầu} & Cảnh có ít nhất một node ngoài gốc \\
-        \hline
-        \textbf{Luồng chính} & (1) Chọn một node trong Hierarchy; (2) đổi tên bằng F2 hoặc menu chuột phải $\rightarrow$ Rename; xóa bằng Del hoặc nút xóa; thêm node con bằng menu chuột phải $\rightarrow$ Add Child; (3) kéo node thả lên một node khác để đổi node cha; (4) Hierarchy làm mới \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Tên rỗng hoặc không đổi: bỏ qua. \newline
-        (b) Xóa một node chứa node đang chọn (hoặc chính nó): cả cây con bị xóa, vùng chọn chuyển lên node cha, hoặc bỏ chọn nếu cha là gốc. \newline
-        (c) Thả ra ngoài mọi node: node trở thành con trực tiếp của gốc. \newline
-        (d) Node gốc không đổi tên, không xóa, không kéo được; đổi cha không hợp lệ thì cây giữ nguyên. \newline
-        (e) Khi đổi cha, node giữ nguyên biến đổi thế giới, nên không nhảy vị trí trong cảnh \\
-        \hline
-        \textbf{Điều kiện cuối} & Cây \code{Node} phản ánh thao tác; thanh trạng thái báo node vừa tạo hoặc vừa xóa \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR4, FR12 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC4}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC4: Quản lý cảnh và cây phân cấp}\label{tab:uc4}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC4: Quản lý cảnh và cây phân cấp}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC4: Quản lý cảnh và cây phân cấp (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Thêm node mẫu, đổi tên, xóa, đổi node cha trong Hierarchy và tạo cảnh mới \\
+    \hline
+    \textbf{Tiền điều kiện} & Editor đang chạy; với luồng B, C, D, cảnh có ít nhất một node ngoài gốc \\
+    \hline
+    \textbf{Hậu điều kiện} & Hierarchy và viewport phản ánh thao tác; thanh trạng thái báo node vừa tạo hoặc vừa xóa \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR4, FR9, FR12 \\
+    \hline
+    \textbf{Luồng chính} & \ucsub{A. Thêm node mẫu}
+        \ucb{A1.}{Người dùng chọn một loại node trong menu Create hoặc qua nút + Add của Hierarchy.}
+        \ucb{A2.}{Hệ thống thêm node mẫu làm con của node đang chọn (không có thì của gốc) và chọn node mới.}
+        \ucsub{B. Đổi tên node}
+        \ucb{B1.}{Người dùng chọn một node, nhấn F2 và nhập tên mới.}
+        \ucb{B2.}{Hệ thống đổi tên node.}
+        \ucsub{C. Xóa node}
+        \ucb{C1.}{Người dùng chọn một node và nhấn Delete.}
+        \ucb{C2.}{Hệ thống xóa node cùng cây con, chuyển vùng chọn lên node cha.}
+        \ucsub{D. Đổi node cha}
+        \ucb{D1.}{Người dùng kéo một node và thả lên một node khác.}
+        \ucb{D2.}{Hệ thống đổi node cha, giữ nguyên vị trí của node trong cảnh.}
+        \ucsub{E. Tạo cảnh mới}
+        \ucb{E1.}{Người dùng chọn File $\rightarrow$ New Scene (Ctrl+N).}
+        \ucb{E2.}{Hệ thống hỏi có bỏ cảnh hiện tại không.}
+        \ucb{E3.}{Người dùng xác nhận; hệ thống tạo cảnh trống và đưa camera về vị trí ban đầu.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{A1a.}{Chuột phải lên một node $\rightarrow$ Add Child: node mẫu thành con của node đó.}
+        \ucb{A2a.}{Node vật thể (Empty, Cube, Plane, Sphere, Cylinder) thêm vào gốc: đặt tại điểm camera đang nhìn, trên mặt đất.}
+        \ucb{A2b.}{Trùng tên: thêm hậu tố \code{(1)}, \code{(2)}, \ldots}
+        \ucb{B2a.}{Tên rỗng hoặc không đổi: bỏ qua.}
+        \ucb{C2a.}{Node cha là gốc: bỏ chọn.}
+        \ucb{D1a.}{Thả ra ngoài mọi node: node thành con trực tiếp của gốc.}
+        \ucb{D2a.}{Đổi cha không hợp lệ: cây giữ nguyên.}
+        \ucb{E3a.}{Người dùng không xác nhận: cảnh giữ nguyên.}
+        \ucb{*a.}{Node gốc: không xóa, không kéo được.} \\
+    \hline
+\end{xltabular}}
 
-\subsubsection{UC5 -- Điều khiển camera}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Đổi góc nhìn vào cảnh để quan sát model \\
-        \hline
-        \textbf{Điều kiện đầu} & Viewport đang có tiêu điểm \\
-        \hline
-        \textbf{Luồng chính} & (1) Giữ chuột giữa và kéo để xoay quanh điểm nhìn (pivot); thêm Shift để dịch ngang; (2) lăn chuột để phóng to, thu nhỏ; (3) nhấn Ctrl+F để căn camera vào node đang chọn \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Giữ chuột phải: chế độ bay; WASD di chuyển, Q và E xuống và lên, lăn chuột đổi tốc độ (từ 0,2 đến 500), giữ Shift nhanh gấp ba. \newline
-        (b) Chọn View $\rightarrow$ Reset Camera: camera về vị trí ban đầu. \newline
-        (c) Nhấn Ctrl+F khi không có node được chọn: không đổi. \newline
-        (d) Node không có mesh (như gốc của model hoặc node trống): căn theo hộp bao các mesh con; nếu không có mesh nào thì căn theo vị trí và tỉ lệ của node \\
-        \hline
-        \textbf{Điều kiện cuối} & Camera ở góc nhìn mới; cảnh không đổi \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR8 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC5}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC5: Điều khiển camera}\label{tab:uc5}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC5: Điều khiển camera}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC5: Điều khiển camera (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Đổi góc nhìn để quan sát mô hình \\
+    \hline
+    \textbf{Tiền điều kiện} & Viewport có tiêu điểm \\
+    \hline
+    \textbf{Hậu điều kiện} & Camera ở góc nhìn mới; cảnh không đổi \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR8 \\
+    \hline
+    \textbf{Luồng chính} & \ucsub{A. Xoay}
+        \ucb{A1.}{Người dùng giữ chuột giữa và kéo trong viewport.}
+        \ucb{A2.}{Hệ thống xoay camera quanh pivot.}
+        \ucsub{B. Dịch}
+        \ucb{B1.}{Người dùng giữ Shift và chuột giữa rồi kéo.}
+        \ucb{B2.}{Hệ thống dịch camera cùng pivot.}
+        \ucsub{C. Phóng to, thu nhỏ}
+        \ucb{C1.}{Người dùng lăn chuột.}
+        \ucb{C2.}{Hệ thống đưa camera lại gần hoặc ra xa pivot.}
+        \ucsub{D. Căn vào node}
+        \ucb{D1.}{Người dùng chọn một node và nhấn F.}
+        \ucb{D2.}{Hệ thống căn camera vào node.}
+        \ucsub{E. Bay}
+        \ucb{E1.}{Người dùng giữ chuột phải, di chuột để đổi hướng nhìn và dùng WASD để di chuyển, Q và E để xuống và lên.}
+        \ucb{E2.}{Hệ thống di chuyển camera tự do trong cảnh cho tới khi thả chuột phải.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{D1a.}{Không có node được chọn: camera không đổi.}
+        \ucb{D2a.}{Node không có mesh: căn theo hộp bao các mesh con; không có mesh nào thì theo vị trí và tỉ lệ của node.}
+        \ucb{E1a.}{Lăn chuột khi bay: đổi tốc độ (0,2 đến 500); giữ Shift: nhanh gấp ba.}
+        \ucb{*a.}{Chọn View $\rightarrow$ Reset Camera: camera về vị trí ban đầu.} \\
+    \hline
+\end{xltabular}}
 
-\subsubsection{UC6 -- Chỉnh ánh sáng và bóng đổ của cả cảnh}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Người dùng Editor \\
-        \hline
-        \textbf{Mô tả} & Chỉnh các thiết lập áp cho cả cảnh, không thuộc riêng node nào \\
-        \hline
-        \textbf{Điều kiện đầu} & Bảng Lighting đang hiện (View $\rightarrow$ Lighting) \\
-        \hline
-        \textbf{Luồng chính} & (1) Mở bảng Lighting; (2) đổi màu Ambient; (3) bật hoặc tắt bóng (Enabled), chọn kiểu làm mềm Hard hoặc PCF, chỉnh bán kính PCF, kích thước atlas (1024 đến 8192), kích thước bản đồ bóng đèn điểm (256 đến 2048) và khoảng cách bóng của đèn có hướng; (4) cảnh vẽ lại với thiết lập mới \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Đèn không bật Cast Shadows: không có bóng dù bóng đã bật toàn cảnh. \newline
-        (b) Số đèn đổ bóng vượt giới hạn (4 bản đồ cho đèn có hướng và đèn chiếu, 2 cho đèn điểm): đèn ngoài giới hạn không đổ bóng \\
-        \hline
-        \textbf{Điều kiện cuối} & Thiết lập mới áp cho mọi đèn của cảnh \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR2, FR11 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC6}
-\end{table}
-
-\subsubsection{UC7 -- Viết ứng dụng trên engine}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
-        \hline
-        \textbf{Tác nhân} & Lập trình viên ứng dụng \\
-        \hline
-        \textbf{Mô tả} & Dựng một ứng dụng 3D riêng trên engine mà không đụng đến các system bên trong \\
-        \hline
-        \textbf{Điều kiện đầu} & Đã dựng được thư viện \code{engine} \\
-        \hline
-        \textbf{Luồng chính} & (1) Tạo lớp kế thừa \code{Application}; (2) trong \code{OnInitClient}, dựng cảnh bằng các \code{Node} và component; (3) viết logic trong lớp kế thừa \code{Script} (\code{OnCreate}, \code{OnUpdate}, \code{OnFixedUpdate}, \code{OnDestroy}) và gắn bằng \code{ScriptComponent::AddTo}; (4) gọi \code{Run()} \\
-        \hline
-        \textbf{Luồng thay thế} &
-        (a) Khởi tạo cửa sổ, renderer hoặc system thất bại: \code{Init} báo lỗi và dọn tài nguyên trước khi \code{Run} ném ngoại lệ. \newline
-        (b) \code{Script} không được hủy actor hoặc node của chính nó trong các hàm của nó \\
-        \hline
-        \textbf{Điều kiện cuối} & Ứng dụng chạy vòng lặp; khi thoát, các system và tài nguyên GPU được giải phóng khi ngữ cảnh OpenGL còn hiệu lực \\
-        \hline
-        \textbf{Yêu cầu liên quan} & FR13, NFR2, NFR8 \\
-        \hline
-    \end{tabularx}
-    \caption{Ca sử dụng UC7}
-\end{table}
+{\renewcommand{\arraystretch}{1.2}\small
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
+    \caption{Đặc tả use case UC6: Chỉnh ánh sáng, bóng đổ và skybox}\label{tab:uc6}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC6: Chỉnh ánh sáng, bóng đổ và skybox}} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\multicolumn{2}{|l|}{\textbf{UC6: Chỉnh ánh sáng, bóng đổ và skybox (tiếp)}} \\
+    \hline
+    \endhead
+    \textbf{Tác nhân} & Người dùng Editor \\
+    \hline
+    \textbf{Mô tả} & Chỉnh các thiết lập áp cho cả cảnh: ánh sáng ambient, bóng đổ và ảnh nền \\
+    \hline
+    \textbf{Tiền điều kiện} & Editor đang chạy \\
+    \hline
+    \textbf{Hậu điều kiện} & Thiết lập mới áp cho cả cảnh từ khung hình kế tiếp \\
+    \hline
+    \textbf{Yêu cầu liên quan} & FR2, FR11 \\
+    \hline
+    \textbf{Luồng chính} & \ucsub{A. Chỉnh ánh sáng và bóng đổ}
+        \ucb{A1.}{Người dùng mở bảng Lighting (View $\rightarrow$ Lighting nếu bảng đang ẩn).}
+        \ucb{A2.}{Người dùng đổi một thiết lập: màu Ambient; bật hoặc tắt bóng; Hard hoặc PCF; bán kính PCF; kích thước atlas (1024 đến 8192); kích thước shadow map của point light (256 đến 2048); khoảng cách bóng của directional light.}
+        \ucb{A3.}{Hệ thống vẽ lại cảnh với thiết lập mới.}
+        \ucsub{B. Đặt skybox}
+        \ucb{B1.}{Người dùng chọn node gốc trong Hierarchy và thêm component Skybox bằng nút Add Component.}
+        \ucb{B2.}{Người dùng chọn một ảnh ở ô Single Image hoặc đủ sáu ảnh mặt.}
+        \ucb{B3.}{Hệ thống nạp ảnh thành cubemap và vẽ làm nền của cảnh.} \\
+    \hline
+    \textbf{Luồng thay thế} & \ucb{A3a.}{Đèn không bật Cast Shadows: không đổ bóng dù bóng đã bật toàn cảnh.}
+        \ucb{A3b.}{Số đèn đổ bóng vượt số shadow map tối đa (bảng \ref{tab:thamso}): đèn ngoài giới hạn không đổ bóng.}
+        \ucb{B1a.}{Thêm Skybox vào node khác gốc: Inspector ghi \textit{Not drawn}, skybox không được vẽ.}
+        \ucb{B2a.}{Chưa chọn đủ sáu mặt: Inspector ghi số mặt đã chọn và chờ các mặt còn lại.}
+        \ucb{B3a.}{Không nạp được: với một ảnh, skybox không còn cubemap và cảnh không có nền; với sáu mặt, cubemap đang dùng được giữ nguyên.} \\
+    \hline
+\end{xltabular}}
 
 \subsection{Kết chương}
-Chương này xác định hai nhóm người dùng, các ràng buộc (số thực thể có hạn, tám định dạng, cảnh chỉ tồn tại trong phiên, hiển thị theo Phong), mười ba yêu cầu chức năng, tám yêu cầu phi chức năng và bảy ca sử dụng. Mỗi yêu cầu có tiêu chí chấp nhận để chương \ref{ch:hienthuc} kiểm tra, và mỗi ca sử dụng nêu cả luồng thay thế, nhất là cách hệ thống phản ứng khi tệp lỗi hoặc cảnh đầy.
-
-Còn hai chỗ chưa chặt: NFR5 mới đo trên một cảnh nhỏ, và bốn yêu cầu (FR5, FR12, FR13, NFR8) chưa có bài test riêng (FR13 và NFR8 mới kiểm bằng đối chiếu mã nguồn). Chương \ref{ch:thietke} trình bày thiết kế đáp ứng các yêu cầu trên và có bảng truy vết ngược từ yêu cầu sang thành phần.
+Chương này đã xác định được mười hai yêu cầu chức năng trong ba nhóm và tám yêu cầu phi chức năng trong ba nhóm, mỗi yêu cầu có tiêu chí chấp nhận kiểm tra được (bảng \ref{tab:fr}, \ref{tab:nfr}), cùng sáu use case của người dùng Editor được đặc tả đến từng bước và truy vết tới yêu cầu (bảng \ref{tab:truyvet}). Các yêu cầu này là căn cứ cho thiết kế ở chương \ref{ch:thietke} và được đối chiếu với kết quả kiểm chứng ở mục \ref{sec:danhgiayeucau}.
