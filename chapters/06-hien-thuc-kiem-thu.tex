@@ -1,73 +1,146 @@
 \section{HIỆN THỰC VÀ KIỂM THỬ}
 \label{ch:hienthuc}
 
-\subsection{Môi trường và công nghệ}
+Chương này trình bày cách hiện thực các thành phần đã thiết kế ở chương \ref{ch:thietke}, kết quả hiển thị trên các tệp mẫu và kết quả kiểm thử. Cuối chương, các kết quả được đối chiếu với yêu cầu ở chương \ref{ch:phantich}.
+
+\subsection{Môi trường và công cụ}
+\label{sec:moitruong}
+Trình xem được viết bằng C++20 và dùng các thư viện mã nguồn mở ở bảng \ref{tab:congnghe}. Phiên bản thư viện được khóa trong cấu hình vcpkg, nên các máy dựng dùng cùng một bộ thư viện; các bước biên dịch và chạy nằm ở phụ lục A.
+
 \begin{table}[H]
     \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}p{6.2cm}|>{\raggedright\arraybackslash}X|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Hạng mục} & \textbf{Nội dung} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Hạng mục} & \textbf{Công cụ và phiên bản} & \textbf{Vai trò} \\
         \hline
-        Ngôn ngữ & C++20 \\
+        Ngôn ngữ & C++20 & Toàn bộ engine, Editor và kiểm thử \\
         \hline
-        Hệ build & CMake $\ge$ 3.21, quản lý thư viện bằng vcpkg \cite{vcpkg} \\
+        Dựng mã & CMake $\ge$ 3.21, vcpkg \cite{vcpkg}, MSVC 14.52 (Visual Studio 2026) & Cấu hình, cài thư viện theo phiên bản đã khóa, biên dịch \\
         \hline
-        Trình biên dịch & MSVC (Windows), GCC 13 (Linux) \\
+        Đồ họa & OpenGL 4.1 core profile, GLSL 330, GLAD 0.1.36 & Vẽ cảnh; GLAD nạp các hàm OpenGL \\
         \hline
-        Đồ họa & OpenGL 4.1 core, nạp hàm bằng GLAD \\
+        Giao diện & wxWidgets 3.3.3 \cite{wxwidgets} & Cửa sổ, các panel, bảng thuộc tính và ngữ cảnh OpenGL \\
         \hline
-        Giao diện & wxWidgets \cite{wxwidgets} (AUI, wxPropertyGrid) \\
+        Nhập mô hình & Assimp 6.0.6 \cite{assimp} & Đọc tám định dạng vào một cấu trúc cảnh chung \\
         \hline
-        Nhập mô hình & Assimp \cite{assimp} \\
+        Toán & GLM 1.0.3 \cite{glm} & Vector, ma trận, quaternion \\
         \hline
-        Toán & GLM \cite{glm} \\
-        \hline
-        Khác & spdlog (log), stb (đọc ảnh) \\
+        Khác & spdlog 1.17.0, stb 2026-08-02 & Ghi nhật ký; giải mã ảnh texture và cubemap \\
         \hline
     \end{tabularx}
     \caption{Công nghệ và công cụ}
     \label{tab:congnghe}
 \end{table}
 
-Các thư viện được khai báo trong \code{vcpkg.json} (assimp, glm, spdlog, stb, wxwidgets, glad); phiên bản được khóa bằng baseline trong \code{vcpkg-configuration.json}. Bản đã cài trên máy dựng của nhóm: Assimp 6.0.6, GLM 1.0.3, spdlog 1.17.0, stb 2026-08-02, wxWidgets 3.3.3, GLAD 0.1.36; trình biên dịch MSVC 14.52 (Visual Studio 2026, bản Community). Cấu hình máy dùng để dựng, chạy kiểm thử và mở thử các model: CPU AMD Ryzen 7 6800H (8 nhân, 16 luồng), RAM 15,2 GB, Windows 11 Pro (10.0.26300). Máy có hai GPU: card rời NVIDIA GeForce RTX 3050 Laptop (4096 MiB, driver 621.14) và card tích hợp AMD Radeon Graphics (512 MB dành riêng, driver 32.0.21045.29003). Khi chạy Editor, Windows chọn card tích hợp AMD, nên các quan sát hiển thị ở mục \ref{sec:kiemchungdinhdang} thuộc card này; nhóm chưa chạy Editor trên card rời. OpenGL: card AMD cho 4.6 (Compatibility) và 4.1 (Core, đúng mức engine yêu cầu); card NVIDIA cho 4.6 và 4.1 (Core).
+Nhóm dựng chương trình, chạy kiểm thử và chụp ảnh trên một máy Windows 11 Pro có CPU AMD Ryzen 7 6800H, RAM 15,2 GB, GPU tích hợp AMD Radeon Graphics và GPU rời NVIDIA GeForce RTX 3050 Laptop. Windows chọn GPU tích hợp khi chạy Editor; nhóm chưa chạy Editor trên GPU rời. Mã nguồn có khoảng 21\,800 dòng (\code{Core} 13\,629, \code{Domain} 2\,319, \code{Editor} 5\,892) cùng 4\,120 dòng kiểm thử, tính cả dòng trống và chú thích.
 
-\subsection{Cách biên dịch và chạy}
-Báo cáo mô tả mã nguồn tại commit \code{4f7c762}: nhánh \code{master} (đến \code{3bb4f0d}) cộng một commit thêm bộ đếm FPS và thời gian nạp model vào thanh trạng thái của Editor. Commit này chưa được gộp vào \code{master}.
+\subsection{Hiện thực các thành phần}
+\label{sec:hienthucthanhphan}
+Phần này đi theo chiều phụ thuộc của ba tầng: engine, nhập mô hình, renderer rồi đến Editor. Mỗi phần nêu cách làm chính và những vấn đề gặp phải khi làm.
 
-Các lệnh dưới đây lấy từ tệp \code{README.md} và tài liệu hướng dẫn dựng của repo mã nguồn, dùng bộ preset trong \code{CMakePresets.json}. Trên Windows, chạy trong Developer PowerShell (preset dùng \code{cl.exe} và Ninja) và đặt biến môi trường \code{VCPKG_ROOT} trỏ đến thư mục vcpkg; lần cấu hình đầu tiên cần internet vì vcpkg cài các thư viện theo manifest.
+\subsubsection{Engine}
+Vòng lặp ở hình \ref{fig:vonglap} phải giữ tốc độ khung hình không vượt giới hạn đã đặt. Cách đơn giản là cho luồng ngủ hết thời gian còn lại của khung, nhưng bộ định thời mặc định của Windows chỉ chính xác tới khoảng 15,6 ms, gần bằng cả một khung ở 60 FPS, nên luồng có thể thức dậy muộn và làm giảm tốc độ khung. Vì vậy, engine chỉ ngủ khi còn hơn 16 ms, sau đó nhường CPU liên tục cho tới đúng thời điểm (đoạn trích \ref{lst:gioihanfps}).
 
-\begin{verbatim}
-cmake --preset vcpkg-debug
-cmake --build --preset vcpkg-debug
-ctest --preset vcpkg-debug
-\end{verbatim}
+\begin{lstlisting}[language=C++, numbers=none, columns=fullflexible, keepspaces=true, caption={Giới hạn tốc độ khung hình}, label=lst:gioihanfps]
+while (targetTime - currentTime > SleepGranularity)   // 0.016 s
+{
+    std::this_thread::sleep_for(std::chrono::milliseconds(1));
+    currentTime = mWindow->GetCurrentSeconds();
+}
+while (currentTime < targetTime)
+{
+    std::this_thread::yield();
+    currentTime = mWindow->GetCurrentSeconds();
+}
+\end{lstlisting}
 
-Chạy Editor bằng tệp \code{Editor.exe} trong thư mục \code{build/vcpkg-debug} (chương trình không nhận đối số; mở model bằng Ctrl+O). Chạy riêng từng bộ test, có thể kèm tên nhóm để lọc:
+Với ECS, mỗi loại component có một kho riêng. Các component nằm trong những khối bộ nhớ kích thước cố định, kèm một danh sách liền mạch trỏ tới các component đang dùng và một bảng băm từ entity sang vị trí trong danh sách. System duyệt thẳng danh sách này, còn việc tìm component của một entity chỉ là một lần tra bảng. Khi xóa, phần tử cuối được chuyển vào chỗ trống nên danh sách luôn liền mạch, đổi lại thứ tự duyệt không cố định; những nơi cần thứ tự, như vẽ vật thể trong suốt, phải tự sắp xếp.
 
-\begin{verbatim}
-ctest --preset vcpkg-debug -R core
-ctest --preset vcpkg-debug -R editor
-build/vcpkg-debug/test_core Memory
-\end{verbatim}
+Phần đầu vào của engine từng bỏ sót các lần bấm phím nhanh. Trạng thái phím chỉ được đọc một lần mỗi khung, nên khi phím được nhấn và nhả trong cùng một khung, lúc đọc phím đã ở trạng thái nhả và lần bấm biến mất. Nhóm sửa bằng cách ghi thêm một cờ cho biết phím vừa được nhấn ngay khi nhận sự kiện và chỉ xóa cờ ở cuối khung, kèm một ca kiểm thử cho tình huống này.
 
-Bộ \code{wx_integration} cần màn hình và OpenGL 4.1; trên Linux không có màn hình dùng \code{xvfb-run}. Ngày 18/12/2026, tại commit \code{4f7c762}, dựng từ đầu trong thư mục mới, \code{ctest --preset vcpkg-debug} đạt 4/4: \code{core} 0,21 giây, \code{engine_logic} 0,48 giây, \code{wx_integration} 1,61 giây, \code{editor} 1,81 giây, tổng 4,14 giây.
-
-\subsection{Kết quả hiện thực}
 \subsubsection{Nhập mô hình}
-Mở mô hình bằng Ctrl+O hoặc kéo thả tệp vào cửa sổ (tám định dạng: glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY). Cây node dựng từ tệp xuất hiện trong Hierarchy, texture được nạp qua \code{TextureLibrary}. Hình \ref{fig:import} là model \code{Fox.gltf} sau khi mở: cây node (27 node) hiện trong Hierarchy, thanh trạng thái báo số node, mesh, đỉnh, tam giác, và texture được áp đúng.
+\code{AssimpSceneImporter} gọi Assimp để đọc tệp, bật ba bước chia tam giác, sinh normal và tính tangent (mục \ref{sec:xulyluoi}) bằng các cờ của thư viện, rồi ước lượng số thực thể mà tệp cần (đoạn trích \ref{lst:import}). Nếu cảnh còn đủ chỗ, importer duyệt đệ quy cây node của Assimp và đổi từng node, mesh, vật liệu, đèn sang \code{ImportedScene}; nếu không, cả cây được gộp thành một node.
+
+\begin{lstlisting}[language=C++, numbers=none, columns=fullflexible, keepspaces=true, caption={Đọc tệp và chọn cách dựng cảnh (lược bớt phần ghi nhật ký)}, label=lst:import]
+const aiScene* scene = importer.ReadFile(file,
+    aiProcess_Triangulate | aiProcess_CalcTangentSpace | aiProcess_GenNormals);
+if (!scene || (scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE) || !scene->mRootNode)
+    return nullptr;
+
+const size_t entityCount =
+    CountNodes(scene->mRootNode) + scene->mNumMeshes + scene->mNumLights;
+if (entityCount > maxEntities)
+    Flatten(scene, directory, *result);
+else
+    ProcessNode(scene->mRootNode, -1, scene, directory, *result);
+\end{lstlisting}
+
+Các node trong \code{ImportedScene} được lưu theo thứ tự cha trước, con sau, mỗi node giữ chỉ số của node cha. Nhờ đó \code{ModelNodeBuilder} dựng lại cả cây chỉ bằng một vòng lặp, vì khi tới một node thì node cha của nó đã được tạo. Node có một mesh giữ mesh đó trực tiếp; node có nhiều mesh sinh thêm một node con cho mỗi mesh, vì mỗi node chỉ mang được một component cùng loại.
+
+Hai vấn đề lớn của phần này đều liên quan tới texture:
+\begin{itemize}
+    \item \textbf{Texture bị lật hai lần.} Thân của mô hình glTF từng hiện màu đen do lấy mẫu sai chỗ trên ảnh: importer bật cờ \code{aiProcess_FlipUVs} trong khi Assimp đã đổi chiều V của glTF, và ảnh lại được lật thêm một lần khi nạp. Cờ này đã được bỏ, và gốc UV ở góc dưới-trái được giữ thống nhất từ importer tới shader.
+    \item \textbf{Không tìm thấy texture.} Tệp FBX có thể ghi đường dẫn tuyệt đối trên máy của người tạo, chẳng hạn \texttt{D:\textbackslash projects\textbackslash\allowbreak ...\textbackslash\allowbreak SpiderTex.jpg} trong \code{spider.fbx}. Importer vì vậy thử thêm hai vị trí dự phòng (mục \ref{sec:quydoidinhdang}) trước khi bỏ texture.
+\end{itemize}
+
+\subsubsection{Renderer và bóng đổ}
+Ở lượt vẽ cảnh, \code{RendererSystem} duyệt các mesh một lần. Mesh đặc được vẽ ngay; mesh Blend được đưa vào một danh sách tạm kèm bình phương khoảng cách từ tâm mesh tới camera, rồi sắp xếp và vẽ sau cùng (đoạn trích \ref{lst:trongsuot}). Danh sách này lấy từ vùng nhớ theo khung hình, được thu hồi cả khối ở đầu khung sau.
+
+\begin{lstlisting}[language=C++, numbers=none, columns=fullflexible, keepspaces=true, caption={Sắp thứ tự vẽ vật thể trong suốt}, label=lst:trongsuot]
+std::sort(transparentDraws, transparentDraws + transparentCount,
+    [](const TransparentDraw& first, const TransparentDraw& second) {
+        if (first.Config->RenderOrder != second.Config->RenderOrder)
+            return first.Config->RenderOrder < second.Config->RenderOrder;
+        return first.DistanceSquared > second.DistanceSquared;
+    });
+\end{lstlisting}
+
+Để giảm số lần gửi dữ liệu sang GPU, khối ánh sáng chỉ được gửi một lần trong mỗi khung và ma trận camera chỉ một lần cho mỗi shader; với từng mesh, renderer chỉ gửi ma trận mô hình, ma trận normal và vật liệu. Shader Phong được ghép lúc chạy: mã nguồn của nó chừa hai vị trí đánh dấu, và cách lọc bóng đang dùng (\code{Hard} hoặc \code{PCF}) điền hàm đọc shadow map của mình vào đó trước khi biên dịch. Bản shader của mỗi cách lọc được giữ lại sau lần biên dịch đầu, nên đổi qua lại trong Editor không phải biên dịch lại.
+
+Phần bóng đổ có hai vấn đề phải xử lý. Với spot light, độ sâu của phép chiếu phối cảnh quá không đều để dùng một bias chung: cùng một giá trị bias có thể ứng với vài mét ở vùng xa đèn. Shadow map của spot light vì vậy lưu khoảng cách tới đèn chia cho tầm của đèn, giống point light. Vấn đề thứ hai là bóng của vật liệu Mask: một đĩa tròn cắt bằng alpha từng đổ bóng hình vuông, do lượt vẽ độ sâu không xét alpha. Shader của lượt này được bổ sung ngưỡng alpha của vật liệu để loại những fragment bị cắt.
+
+\subsubsection{Editor}
+Editor phải kết hợp hai vòng lặp: vòng lặp sự kiện của wxWidgets và vòng lặp khung hình của engine. Vòng lặp của engine được chọn làm chính; đầu mỗi khung, \code{WxEditorWindow::PollEvents} xử lý hết các sự kiện wxWidgets đang chờ rồi trả quyền cho engine. Nhờ vậy viewport được vẽ liên tục trong khi các panel vẫn nhận sự kiện.
+
+Cách làm này nảy sinh một vấn đề khi làm mới giao diện. Lệnh đổi cảnh có thể đến từ chính sự kiện của Hierarchy hoặc Inspector, và nếu panel được dựng lại ngay thì điều khiển đang xử lý sự kiện sẽ bị hủy giữa chừng. Editor vì vậy chỉ ghi nhận yêu cầu làm mới và thực hiện sau khi sự kiện kết thúc; nhiều yêu cầu liên tiếp được gộp thành một lần dựng lại.
+
+Khi chọn vật thể, \code{ViewportPicker} dựng tia từ điểm bấm theo công thức (\ref{eq:ray}) rồi thử với từng mesh trong cảnh. Đoạn trích \ref{lst:pick} là phần xử lý cho một mesh: tia được đưa về không gian cục bộ, giao với hộp bao, và node có khoảng cách nhỏ nhất được giữ lại.
+
+\begin{lstlisting}[language=C++, numbers=none, columns=fullflexible, keepspaces=true, caption={Thử giao tia với một mesh trong \texttt{ViewportPicker}}, label=lst:pick]
+const glm::mat4 inverseModel = glm::inverse(model);
+const glm::vec3 localOrigin(inverseModel * glm::vec4(origin, 1.0f));
+const glm::vec3 localDirection(inverseModel * glm::vec4(direction, 0.0f));
+
+const float distance =
+    IntersectBox(localOrigin, localDirection, boxMin, boxMax);
+if (distance >= 0.0f && distance < closestDistance)
+{
+    closestDistance = distance;
+    closest = &node;
+}
+\end{lstlisting}
+
+Panel Inspector giữ một danh sách gồm chín inspector, mỗi inspector phụ trách một loại component. Panel hỏi từng inspector xem node đang chọn có component tương ứng hay không, rồi để inspector đó tự điền các dòng thuộc tính và tự áp giá trị người dùng sửa. Menu Add Component và Remove Component cũng được tạo từ danh sách này, nên muốn hỗ trợ một loại component mới chỉ cần thêm inspector của nó.
+
+\subsection{Kết quả hiển thị}
+\label{sec:ketqua}
+\subsubsection{Nhập và hiển thị theo định dạng}
+\label{sec:kiemchungdinhdang}
+Nhóm thử mười hai tệp thuộc cả tám định dạng. Các tệp nằm trong thư mục \code{tests/assets/models} của repo (riêng \code{Cube.fbx} nằm ngoài thư mục \code{tests}), một phần lấy từ thư mục \code{test/models} của Assimp. \TODO{nguồn của các tệp còn lại trong \code{tests/assets/models} và các tệp kiểm tính năng trong \code{tests/assets/features} (nhóm tự tạo hay lấy từ đâu); giấy phép của từng tệp lấy từ Assimp} Mô hình \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
+
+Hình \ref{fig:import} là Editor sau khi mở \code{Fox.gltf}: cây node hiện trong Hierarchy, texture hiện trên mô hình, và thanh trạng thái báo số node, mesh, vertex, tam giác.
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=\textwidth]{chuong06/gltf-fox.png}
-    \caption{Model glTF sau khi mở trong Editor (nguồn: ảnh chụp của nhóm)}
+    \includegraphics[width=0.86\textwidth]{chuong06/gltf-fox.png}
+    \caption{Mô hình glTF sau khi mở trong Editor. Nguồn: ảnh chụp của nhóm}
     \label{fig:import}
 \end{figure}
 
-\subsubsection{Kiểm chứng theo định dạng}
-\label{sec:kiemchungdinhdang}
-Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng bằng \code{ModelImport::Load} (cùng đường nhập của File > Open Model), chạy không cần màn hình, với giới hạn 100000 thực thể và không nạp texture. Bảng \ref{tab:kiemchung} ghi số node, mesh, đỉnh, tam giác của cây \code{Node} tạo ra; cả 11 tệp nhập thành công, không tệp nào bị gộp thành một node. Sau đó nhóm mở thủ công mười tệp, gồm tám tệp mẫu ở các định dạng khác nhau và hai tệp glTF (\code{TestCharacter.glb}, \code{Fox.gltf}) trong Editor để xem hiển thị (đoạn dưới bảng); \code{Cube.fbx} chưa được mở lại trong lần này. Các tệp mẫu nằm trong thư mục \code{tests/assets/models} của repo, mỗi định dạng một thư mục; một phần lấy từ thư mục \code{test/models} của Assimp, giấy phép từng tệp chưa kiểm. Model \code{Fox.gltf} lấy từ kho glTF-Sample-Assets của Khronos: hình dạng của PixelMannen (CC0), rigging và animation của tomkranis (CC-BY 4.0), chuyển sang glTF bởi @AsoboStudio và @scurest (CC-BY 4.0).
+Cả mười hai tệp đều nhập được mà không phải gộp node, với giới hạn số thực thể được nâng lên khi thử. Bảng \ref{tab:kiemchung} ghi số liệu của cây tạo ra.
 
 \begin{table}[H]
     \centering
@@ -76,9 +149,9 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
     \begin{tabularx}{\textwidth}{|c|Y|c|c|c|c|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Định dạng} & \textbf{Tệp (đặc điểm)} & \textbf{Node} & \textbf{Mesh} & \textbf{Đỉnh} & \textbf{Tam giác} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Định dạng} & \textbf{Tệp (đặc điểm)} & \textbf{Node} & \textbf{Mesh} & \textbf{Vertex} & \textbf{Tam giác} \\
         \hline
-        glTF/GLB & \code{TestCharacter.glb} (nhân vật nhiều phần) & 18 & 15 & 384 & 192 \\
+        GLB & \code{TestCharacter.glb} (nhân vật nhiều phần) & 18 & 15 & 384 & 192 \\
         \hline
         glTF & \code{Fox.gltf} (con cáo, một mesh có xương và texture) & 27 & 1 & 1728 & 576 \\
         \hline
@@ -88,9 +161,9 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
         \hline
         FBX & \code{spider.fbx} (nhị phân, vật liệu, 123 KB) & 22 & 19 & 4104 & 1368 \\
         \hline
-        FBX & \code{Wolf_One_fbx7.4_binary.fbx} (nhị phân, con sói; số liệu lấy từ \code{test_editor}) & 71 & 5 & 23552 & 11776 \\
+        FBX & \code{Wolf_One_fbx7.4_binary.fbx} (nhị phân, con sói) & 71 & 5 & 23552 & 11776 \\
         \hline
-        OBJ & \code{spider.obj} (cùng model, kèm \code{.mtl}) & 20 & 19 & 4104 & 1368 \\
+        OBJ & \code{spider.obj} (cùng mô hình, kèm \code{.mtl}) & 20 & 19 & 4104 & 1368 \\
         \hline
         DAE & \code{cube_with_2UVs.DAE} (hai bộ UV) & 3 & 1 & 36 & 12 \\
         \hline
@@ -107,87 +180,112 @@ Ngày 10/12/2026 nhóm nhập thử một tệp thật cho mỗi định dạng 
     \label{tab:kiemchung}
 \end{table}
 
-Dòng \code{Wolf_One_fbx7.4_binary.fbx} lấy từ bảng giá trị kỳ vọng của \code{test_editor} (tệp mới thêm vào repo); nhóm chưa mở thủ công tệp này trong Editor. Con nhện có ba bản (FBX, OBJ, STL) cùng 4104 đỉnh và 1368 tam giác; FBX và OBJ đều có 19 mesh, STL có một mesh vì không lưu vật liệu. Hình học nhất quán giữa ba định dạng; số node chênh nhau (22, 20 và 2) vì mỗi định dạng lưu cây khác nhau.
+Số liệu trong bảng cho thấy hai điểm. Thứ nhất, ba bản của con nhện (FBX, OBJ, STL; bảng \ref{tab:connhen}) cho cùng số vertex và tam giác, còn số node khác nhau vì mỗi định dạng lưu cây theo cách riêng. Thứ hai, \code{Fox.gltf} khai báo 26 node nhưng cây có 27 node, phù hợp với việc cảnh của tệp có hai node gốc (đoạn trích \ref{lst:gltf}) và cần thêm một gốc chung.
 
-Hiển thị trong Editor (ngày 10/12/2026, quan sát bằng mắt, chưa đo):
-\begin{itemize}
-    \item \code{Fox.gltf}: hiện đúng hình con cáo với màu cam nâu lấy từ texture; cây node gồm chuỗi xương (\code{root}, \code{_rootJoint}, \code{b_Hip_01}, \ldots) và node mesh \code{fox}. Editor chưa phát animation nên cáo đứng ở tư thế gốc.
-    \item \code{TestCharacter.glb}: hiện nhân vật dạng khối với texture ca-rô trên áo, đứng trên mặt phẳng và đổ bóng khi có đèn hướng.
-    \item \code{spider.obj}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng); đây là kết quả tốt nhất trong các tệp thử.
-    \item \code{cubes_with_mirroring_and_pivot.fbx}: hiện ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; cây \code{Node} giữ chuỗi node pivot do Assimp tách ra (các node có hậu tố Translation, Rotation, ...).
-    \item \code{spider.fbx}: đúng hình, texture \code{SpiderTex.jpg} hiện đủ (thân nâu, đốm vàng) khi ảnh nằm cạnh tệp như trong repo; cây node có thêm \code{Lamp} và \code{Camera} từ tệp.
-    \item \code{Spider_binary.stl}: hiện được nhưng rất tối, gần đen, vì STL không có vật liệu; chân nhện hướng lên trên vì STL không quy định trục đứng.
-    \item \code{cube_with_2UVs.DAE}: hiện khối tím đậm theo màu vật liệu; node gốc mang xoay $-90^{\circ}$ quanh X và co giãn $0{,}025$ lấy từ đơn vị và trục của tệp.
-    \item \code{fels.3ds}: hiện khối đá xám, bóng mượt, hộp bao chọn lớn hơn vật thể.
-    \item \code{cube_with_diffuse_texture.3DS}: hiện khối có texture (các mặt tô màu, ghi chữ như \code{oben} và \code{rechte Seite}) khi ảnh đi kèm nằm cạnh tệp như trong repo.
-    \item \code{cube_uv.ply}: hiện khối lập phương xám, không texture (tệp có UV nhưng không kèm ảnh).
-\end{itemize}
-
-Hình \ref{fig:dinhdang} là ảnh chụp vùng viewport của Editor cho mười tệp trên (chụp ngày 10/12/2026; riêng \code{spider.fbx} và \code{cube_with_diffuse_texture.3DS} chụp lại ngày 15/12/2026 với tệp ảnh đi kèm).
+Mười tệp, đủ tám định dạng, được mở trong Editor để xem hiển thị (hình \ref{fig:dinhdang}). Bảng \ref{tab:quansat} ghi kết quả quan sát bằng mắt theo tiêu chí của mục tiêu M2: hình học và texture có trong tệp có hiện đủ hay không.
 
 \begin{figure}[H]
     \raggedright
     \captionsetup[subfigure]{justification=raggedright,singlelinecheck=false}
-    \begin{subfigure}[t]{0.31\textwidth}
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/gltf-fox-viewport.png}
         \caption{\footnotesize glTF: \code{Fox.gltf}}
     \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/glb-testcharacter.png}
         \caption{\footnotesize GLB: \code{TestCharacter.glb}}
     \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/obj-spider.png}
         \caption{\footnotesize OBJ: \code{spider.obj}}
+    \end{subfigure}%
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/fbx-spider.png}
+        \caption{\footnotesize FBX: \code{spider.fbx}}
     \end{subfigure}
 
     \vspace{4pt}
-    \begin{subfigure}[t]{0.31\textwidth}
-        \includegraphics[width=\textwidth]{chuong06/fbx-spider.png}
-        \caption{\footnotesize FBX: \code{spider.fbx}}
-    \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/fbx-cubes-pivot.png}
         \caption{\footnotesize FBX: pivot và đối xứng}
     \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/stl-spider.png}
         \caption{\footnotesize STL: \code{Spider_binary.stl}}
-    \end{subfigure}
-
-    \vspace{4pt}
-    \begin{subfigure}[t]{0.31\textwidth}
+    \end{subfigure}%
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/dae-cube.png}
         \caption{\footnotesize DAE: \code{cube_with_2UVs.DAE}}
     \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/3ds-fels.png}
         \caption{\footnotesize 3DS: \code{fels.3ds}}
-    \end{subfigure}%
-    \hspace{0.03\textwidth}%
-    \begin{subfigure}[t]{0.31\textwidth}
-        \includegraphics[width=\textwidth]{chuong06/3ds-cube.png}
-        \caption{\footnotesize 3DS: khối có texture}
     \end{subfigure}
 
     \vspace{4pt}
-    \begin{subfigure}[t]{0.31\textwidth}
+    \begin{subfigure}[t]{0.23\textwidth}
+        \includegraphics[width=\textwidth]{chuong06/3ds-cube.png}
+        \caption{\footnotesize 3DS: khối có texture}
+    \end{subfigure}%
+    \hspace{0.02\textwidth}%
+    \begin{subfigure}[t]{0.23\textwidth}
         \includegraphics[width=\textwidth]{chuong06/ply-cube.png}
         \caption{\footnotesize PLY: \code{cube_uv.ply}}
     \end{subfigure}
-    \caption{Các tệp mẫu mở trong Editor (nguồn: ảnh chụp của nhóm)}
+    \caption{Các tệp mẫu mở trong Editor. Nguồn: ảnh chụp của nhóm}
     \label{fig:dinhdang}
 \end{figure}
 
-Nhóm đã thử thêm \code{animation_with_skeleton.fbx} (xương và skin): tệp nhập được nhưng cây node có cả \code{Camera}, \code{Light}, \code{Armature} cùng hai chuỗi xương, và model rất lớn nên camera nằm trong vật thể, không quan sát được. Tệp này không trực quan nên không đưa vào bảng.
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{4.45cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{3.0cm}|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tệp} & \textbf{Quan sát} & \textbf{Đánh giá} \\
+        \hline
+        \code{Fox.gltf} & Con cáo màu cam nâu lấy từ texture, đứng ở tư thế gốc; Hierarchy có đủ chuỗi xương và node mesh & Đủ hình học và texture \\
+        \hline
+        \code{TestCharacter.glb} & Nhân vật dạng khối, áo có texture ca-rô; đổ bóng xuống mặt phẳng khi cảnh có directional light & Đủ hình học và texture \\
+        \hline
+        \code{spider.obj} & Con nhện thân nâu, đốm vàng theo ảnh texture đi kèm & Đủ hình học và texture \\
+        \hline
+        \code{spider.fbx} & Như bản OBJ; cây node có thêm đèn và camera của tệp & Đủ hình học và texture \\
+        \hline
+        \code{cubes_with_mirroring_}\-\code{and_pivot.fbx} & Ba khối lập phương xanh lá, đỏ và một hình cầu đỏ; các node pivot được giữ trong cây & Đủ hình học \\
+        \hline
+        \code{cube_with_diffuse_}\-\code{texture.3DS} & Khối có texture chữ và màu khác nhau trên các mặt & Đủ hình học và texture \\
+        \hline
+        \code{fels.3ds} & Khối đá xám, bề mặt chuyển sáng mượt & Đủ hình học \\
+        \hline
+        \code{cube_uv.ply} & Khối lập phương xám; tệp có UV nhưng không kèm ảnh & Đủ hình học \\
+        \hline
+        \code{cube_with_2UVs.DAE} & Khối tím đậm theo màu vật liệu; node gốc bị xoay và thu nhỏ & Đủ hình học; giải thích ở dưới \\
+        \hline
+        \code{Spider_binary.stl} & Con nhện gần như đen, chân hướng lên trên vì STL không quy định trục đứng (mục \ref{sec:hetoado}) & Đủ hình học; giải thích ở dưới \\
+        \hline
+    \end{tabularx}
+    \caption{Quan sát hiển thị trong Editor theo tệp}
+    \label{tab:quansat}
+\end{table}
 
-\subsubsection{Chiếu sáng và trong suốt}
-Hai tệp kiểm tính năng trong repo cho thấy chế độ alpha của vật liệu. \code{alpha_modes.gltf} gồm ba mặt phẳng: \code{orientation_quad} mang ảnh chữ F để kiểm tra chiều UV (chữ F không bị lật), \code{backdrop_quad} là nền xanh đặc, và \code{alpha_disc_quad} dùng \code{alphaMode} \code{BLEND}. Trong hình \ref{fig:alpha}(a), đĩa này trong suốt dần từ tâm ra ngoài nên nền xanh phía sau lộ ra qua nó. \code{alpha_modes_mask.gltf} có cùng bố cục nhưng đĩa dùng \code{MASK}: trong hình \ref{fig:alpha}(b), đĩa hiện đặc, mép dứt khoát, không còn vùng mờ dần, vì mỗi điểm ảnh hoặc bị loại hoặc được giữ nguyên theo ngưỡng \code{alphaCutoff}. Khi mở \code{alpha_modes.gltf}, thanh trạng thái báo tệp có 4 node, 3 mesh, 12 đỉnh, 6 tam giác. Các ảnh dưới đây chỉ chụp vùng viewport của Editor.
+\subsubsection{Hai trường hợp hiển thị khác thường}
+\label{sec:phantichtep}
+Cả mười tệp đều hiện đủ hình học, nhưng tệp DAE và tệp STL hiển thị khác với mong đợi. Nguyên nhân nằm ở nội dung của tệp.
+
+Với \code{cube_with_2UVs.DAE}, node gốc mang phép xoay $-90^{\circ}$ quanh trục X và tỉ lệ 0,025. Phần \texttt{<asset>} của tệp khai báo đơn vị inch và trục đứng Z (đoạn trích \ref{lst:dae}). Phép xoay đưa trục Z thành trục đứng Y của engine, còn tỉ lệ là 0,0254, đổi inch sang mét, được Inspector làm tròn. Assimp đặt hai phép đổi này vào node gốc và engine giữ nguyên (mục \ref{sec:quydoidinhdang}).
+
+Với \code{Spider_binary.stl}, mô hình gần như đen, và việc thiếu vật liệu không đủ giải thích điều này. Đọc trực tiếp 1368 bản ghi tam giác của tệp theo bố cục ở bảng \ref{tab:stl} cho thấy 56 tam giác có normal bằng không, còn cả 1312 tam giác kia đều có normal ngược chiều với hướng suy từ thứ tự vertex theo quy tắc bàn tay phải \cite{locstl}. Normal có sẵn trong tệp được giữ nguyên kể cả khi sai chiều (mục \ref{sec:xulyluoi}), nên mặt ngoài của mô hình quay lưng về nguồn sáng và chỉ nhận ánh sáng ambient vốn nhỏ. Giải thích này phù hợp với số liệu của tệp nhưng chưa được xác nhận bằng thí nghiệm lật normal.
+
+\subsubsection{Chiếu sáng, bóng đổ và trong suốt}
+Alpha mode được xem trên hai tệp có cùng bố cục: một đĩa tròn đặt trước nền xanh, bên cạnh là một mặt in chữ F để kiểm tra chiều của texture. Ở chế độ \code{BLEND} (hình \ref{fig:alpha}a), đĩa trong suốt dần từ tâm ra ngoài và nền xanh lộ ra phía sau. Ở chế độ \code{MASK} (hình \ref{fig:alpha}b), đĩa đặc và có mép dứt khoát, vì mỗi fragment hoặc được giữ nguyên hoặc bị loại theo ngưỡng. Chữ F không bị lật.
 
 \begin{figure}[H]
     \centering
@@ -200,49 +298,152 @@ Hai tệp kiểm tính năng trong repo cho thấy chế độ alpha của vật
         \includegraphics[width=\textwidth]{chuong06/alpha-modes-mask.png}
         \caption{\footnotesize \code{MASK}: \code{alpha_modes_mask.gltf}}
     \end{subfigure}
-    \caption[So sánh BLEND và MASK trong Editor (nguồn: ảnh chụp của nhóm)]{So sánh \code{BLEND} và \code{MASK} trong Editor (nguồn: ảnh chụp của nhóm)}
+    \caption[So sánh BLEND và MASK trong Editor. Nguồn: ảnh chụp của nhóm]{So sánh \code{BLEND} và \code{MASK} trong Editor. Nguồn: ảnh chụp của nhóm}
     \label{fig:alpha}
 \end{figure}
 
-Để xem ba loại đèn, nhóm mở \code{alpha_modes.gltf}, thêm một \code{Plane} làm mặt đất bằng menu Create, rồi thêm lần lượt từng đèn cũng bằng menu Create (hình \ref{fig:den}). Đèn có hướng chiếu đều lên cả mặt đất; đèn điểm tạo một vùng sáng tỏa tròn quanh vị trí đèn; đèn chiếu tạo một vệt sáng hình nón có rìa mờ. Ở cả ba ảnh, hai mặt phẳng của model đổ bóng xuống mặt đất. Trong hình \ref{fig:den}(a), đèn có hướng đang được chọn nên Editor vẽ biểu tượng của nó (các mũi tên chỉ hướng chiếu) cùng tay cầm của công cụ Move trong viewport.
+Hình \ref{fig:den} dùng lại cảnh có đĩa Blend, thêm một mặt đất và lần lượt từng loại đèn từ menu Create. Directional light chiếu đều cả mặt đất, point light tạo vùng sáng tỏa tròn, còn spot light tạo vệt sáng hình nón có rìa mờ. Ở cả ba ảnh, hai mặt phẳng của mô hình đổ bóng xuống đất.
 
 \begin{figure}[H]
     \raggedright
     \captionsetup[subfigure]{justification=raggedright,singlelinecheck=false}
     \begin{subfigure}[t]{0.31\textwidth}
         \includegraphics[width=\textwidth]{chuong06/light-directional.png}
-        \caption{\footnotesize Đèn có hướng}
+        \caption{\footnotesize Directional light}
     \end{subfigure}%
     \hspace{0.03\textwidth}%
     \begin{subfigure}[t]{0.31\textwidth}
         \includegraphics[width=\textwidth]{chuong06/light-point.png}
-        \caption{\footnotesize Đèn điểm}
+        \caption{\footnotesize Point light}
     \end{subfigure}%
     \hspace{0.03\textwidth}%
     \begin{subfigure}[t]{0.31\textwidth}
         \includegraphics[width=\textwidth]{chuong06/light-spot.png}
-        \caption{\footnotesize Đèn chiếu}
+        \caption{\footnotesize Spot light}
     \end{subfigure}
-    \caption{Ba loại đèn của engine trong Editor (nguồn: ảnh chụp của nhóm)}
+    \caption{Ba loại đèn của engine trong Editor. Nguồn: ảnh chụp của nhóm}
     \label{fig:den}
 \end{figure}
 
 \subsubsection{Chỉnh sửa trong Editor}
-Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move (phím Ctrl+W) trên model Fox. Node đang chọn có hộp bao màu cam quanh nó, ba tay cầm xuất hiện tại gốc của node, và tay cầm đang tương tác được tô sáng vàng. Khi kéo, Inspector hiện giá trị Position mới của node. Giữ Ctrl khi kéo thì giá trị làm tròn theo bước. Công cụ Rotate (Ctrl+E) và Scale (Ctrl+R) dùng cùng cơ chế.
+Hình \ref{fig:gizmo} chụp lúc kéo tay cầm trục X của công cụ Move trên \code{Fox.gltf}. Node đang chọn có hộp bao màu cam, ba tay cầm đặt tại gốc của node và tay cầm đang kéo được tô vàng. Công cụ Rotate và Scale dùng cùng cách tương tác.
 
 \begin{figure}[H]
     \centering
     \includegraphics[width=\textwidth]{chuong06/gizmo.png}
-    \caption{Kéo tay cầm trục X của công cụ Move trên model Fox (nguồn: ảnh chụp của nhóm)}
+    \caption{Kéo tay cầm trục X của công cụ Move trên mô hình Fox. Nguồn: ảnh chụp của nhóm}
     \label{fig:gizmo}
 \end{figure}
 
-\subsection{Đo hiệu năng}
-\label{sec:hieunang}
-Ngày 10/12/2026 nhóm đo FPS và thời gian nạp model trên bản Release dựng bằng MSVC (preset \code{vcpkg-release}) từ commit \code{4f7c762}, trên máy ở mục 6.1 (AMD Ryzen 7 6800H, Windows chọn card tích hợp AMD Radeon). Editor có bộ đếm FPS ở ô phải của thanh trạng thái (trung bình mỗi 0,5 giây) và hiện thời gian nạp model ở thanh trạng thái sau khi mở tệp. Để đo, nhóm sửa tay \code{ApplicationConfiguration::MaxFPS} lên 100000 và không commit thay đổi này (mặc định 60 làm FPS luôn dính ở 60), cảnh là \code{Fox.gltf} (576 tam giác, 27 node) với bóng PCF bật, camera đứng yên. Mỗi lần đo là một lần mở \code{Fox.gltf} rồi đọc số ổn định.
+\subsection{Kiểm thử}
+\label{sec:kiemthu}
+Chương trình được kiểm theo ba cách. Phần xử lý (nhập tệp, cây node, chọn vật thể, gizmo) được kiểm tự động vì có kết quả tính trước được; phần giao diện được kiểm thủ công theo use case; hiệu năng được đo trên bản Release.
+
+\subsubsection{Kiểm thử tự động}
+\label{sec:kiemthutudong}
+Kiểm thử tự động gồm bốn chương trình ở bảng \ref{tab:test}, chạy bằng CTest; một chương trình đạt khi mọi phép kiểm tra trong nó đều đúng. Ba chương trình đầu không cần cửa sổ hay GPU, nhờ bước đọc tệp tách khỏi đối tượng OpenGL và cửa sổ thật thay được bằng cửa sổ giả (mục \ref{sec:tkcore}, \ref{sec:tknhap}). Cả bốn chương trình đều đạt, với tổng thời gian chạy khoảng 4 giây.
 
 \begin{table}[H]
     \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|c|c|c|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Bộ kiểm thử} & \textbf{Phạm vi} & \textbf{Cần GPU} & \textbf{Số nhóm} & \textbf{Kết quả} \\
+        \hline
+        \code{test_core} & Sự kiện, thời gian, bộ cấp phát, đầu vào, vòng lặp, cây \code{Node}, script, thứ tự system, cubemap & Không & 21 & Đạt \\
+        \hline
+        \code{test_engine_logic} & Nhập cảnh (hình học, UV, texture, alpha mode, cây node, đèn), orbit camera của tầng Domain & Không & 13 & Đạt \\
+        \hline
+        \code{test_editor} & Nhập tám định dạng, node mẫu, hộp bao, chọn bằng tia, gizmo, thư viện texture & Không & 13 & Đạt \\
+        \hline
+        \code{test_wx_integration} & Cửa sổ wxWidgets và OpenGL thật: vòng đời ứng dụng, đầu vào, đổi cỡ, texture nhúng, bóng đổ & Có & -- & Đạt \\
+        \hline
+    \end{tabularx}
+    \caption{Các bộ kiểm thử tự động và kết quả chạy}
+    \label{tab:test}
+\end{table}
+
+Bảng \ref{tab:cakiemthu} trình bày mười ca tiêu biểu, ưu tiên phần đọc và xử lý tệp. Số liệu ở bảng \ref{tab:kiemchung} cũng là giá trị mong đợi của ca TC1 (trừ \code{Cube.fbx}, thuộc ca TC2), nên được kiểm lại ở mỗi lần chạy.
+
+{\renewcommand{\arraystretch}{1.3}\footnotesize
+\begin{xltabular}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.65cm}|>{\raggedright\arraybackslash}p{3.4cm}|X|c|}
+    \caption{Các ca kiểm thử tiêu biểu}\label{tab:cakiemthu}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Ca} & \textbf{Nội dung (nhóm kiểm thử)} & \textbf{Đầu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Ca} & \textbf{Nội dung (nhóm kiểm thử)} & \textbf{Đầu vào} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+    \hline
+    \endhead
+    TC1 & Nhập tám định dạng (\texttt{Model\allowbreak Import\allowbreak Formats}) & 11 tệp của tám định dạng (bảng \ref{tab:kiemchung}), giới hạn 100\,000 thực thể & Mỗi tệp tạo được gốc mô hình, không bị gộp, đúng số node, mesh, vertex, tam giác như bảng; ba bản con nhện cùng số vertex và tam giác, bản STL có một mesh & Đạt \\
+    \hline
+    TC2 & Giữ nguyên hình học khi dựng cây và khi gộp (\texttt{Scene\allowbreak Import\allowbreak Keeps\allowbreak Geometry}) & \code{textured.gltf}, \code{embedded.glb}, \code{shared-image.glb}, \code{lights.gltf}, \code{Cube.fbx}; giới hạn 1000 và 1 thực thể & Cây node đầy đủ (giới hạn 1000) và bản gộp (giới hạn 1) có cùng số vertex và cùng hộp bao thế giới với bản nhập phẳng của importer cũ & Đạt \\
+    \hline
+    TC3 & Chiều của tọa độ texture (\texttt{Scene\allowbreak Import\allowbreak Texture\allowbreak Coordinates}) & \code{triangle.gltf}, có UV bằng $(x, y)$ của vertex & Một mesh ba vertex; với mỗi vertex $u = x$ và $v = 1 - y$ & Đạt \\
+    \hline
+    TC4 & Tìm lại texture có đường dẫn gãy (\texttt{Scene\allowbreak Import\allowbreak Texture\allowbreak Fallback}) & Bản sao \code{textured.gltf} trỏ ảnh tới \texttt{Nowhere/\allowbreak Deep/\allowbreak texture.png}; ảnh đặt cạnh mô hình, rồi trong thư mục \code{textures} & Nhập được và nạp đúng một texture ngoài ở cả hai lần & Đạt \\
+    \hline
+    TC5 & Đọc alpha mode (\texttt{Scene\allowbreak Import\allowbreak Alpha\allowbreak Mode}) & \code{alpha_modes.gltf}; bản sao đổi \code{BLEND} thành \code{MASK} với \code{alphaCutoff} 0,3 & Ba mesh: hai mặt Opaque, đĩa Blend; ở bản sao, đĩa là Mask với ngưỡng 0,3 & Đạt \\
+    \hline
+    TC6 & Cấu hình trộn màu theo alpha mode (\texttt{Scene\allowbreak Import\allowbreak Alpha\allowbreak Blending}) & Như TC5 & Đĩa Blend bật trộn màu, không ghi độ sâu, ngưỡng 0; hai mặt Opaque không trộn màu; ở bản sao, đĩa không trộn màu và có ngưỡng 0,3 & Đạt \\
+    \hline
+    TC7 & Dựng cây node, đèn và shear (\texttt{Scene\allowbreak Import\allowbreak Builds\allowbreak Node\allowbreak Tree}) & \code{lights.gltf} với giới hạn 1000 và 2 thực thể; \code{shear.gltf} & Giới hạn 1000: 6 node, 1 mesh; đèn \code{Sun} chiếu theo $(0,-1,0)$; đèn \code{Spot} là con của \code{Rig}, ở vị trí thế giới $(0, 10, 5)$. Giới hạn 2: gộp thành một node mang 3 đèn. \code{shear.gltf}: node gốc có shear, node con không & Đạt \\
+    \hline
+    TC8 & Từ chối tệp lỗi (\texttt{Model\allowbreak Import}) & \code{missing.glb}, \code{invalid.gltf}, đường dẫn rỗng & Không tạo gốc mô hình; số node con và số thực thể của cảnh không đổi (NFR7) & Đạt \\
+    \hline
+    TC9 & Chọn vật thể bằng tia (\texttt{Viewport\allowbreak Picker}) & Camera tại $(0, 0, 10)$ nhìn về gốc; khối ở $z = 0$ và $z = -5$ & Bấm giữa màn hình chọn khối gần; tắt mesh khối gần thì chọn khối xa; co giãn khối gần 4 lần theo X thì điểm $(1{,}5; 0; 0)$ chọn được nó & Đạt \\
+    \hline
+    TC10 & Kéo gizmo (\texttt{Transform\allowbreak Gizmo}) & Kéo mũi tên trục X tới điểm $x = 3$ & Vị trí mới giữ độ lệch lúc bấm; kéo có làm tròn thì vị trí là 2,5 (bước 0,25); không đổi chế độ gizmo khi đang kéo & Đạt \\
+    \hline
+\end{xltabular}}
+
+\subsubsection{Kiểm thử thủ công theo use case}
+\label{sec:kiemthuthucong}
+Các panel và thao tác camera của Editor chưa có kiểm thử tự động, nên được kiểm bằng tám kịch bản ở bảng \ref{tab:kiemthuuc}, bao phủ cả sáu use case ở mục \ref{sec:dactauc}. \TODO{nhóm chạy tám kịch bản trên máy Windows, ghi Đạt hoặc Không đạt kèm ngày chạy và phiên bản mã}
+
+{\renewcommand{\arraystretch}{1.3}\footnotesize
+\begin{xltabular}{\textwidth}{|c|c|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.8cm}|}
+    \caption{Kịch bản kiểm thử thủ công theo use case}\label{tab:kiemthuuc}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Use case} & \textbf{Thao tác} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Use case} & \textbf{Thao tác} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
+    \hline
+    \endhead
+    MT1 & UC1 & Mở \code{spider.obj} bằng Ctrl+O; kéo thả \code{TestCharacter.glb} vào cửa sổ & Mô hình xuất hiện và được chọn, camera căn vào mô hình, thanh trạng thái hiện số node, mesh, vertex, tam giác & \TODO{kết quả} \\
+    \hline
+    MT2 & UC1 & Mở \code{invalid.gltf} & Editor báo không mở được, cảnh giữ nguyên & \TODO{kết quả} \\
+    \hline
+    MT3 & UC2 & Chọn mô hình bằng chuột; kéo gizmo ở ba chế độ W, E, R, có và không giữ Ctrl & Transform đổi theo tay cầm; giữ Ctrl thì làm tròn theo bước; Inspector hiện giá trị mới khi thả chuột & \TODO{kết quả} \\
+    \hline
+    MT4 & UC3 & Với một Cube: đổi Diffuse, gán ảnh vào Diffuse Texture, thêm rồi gỡ Point Light & Mỗi thay đổi hiện ngay trong viewport; component xuất hiện rồi biến mất trong Inspector & \TODO{kết quả} \\
+    \hline
+    MT5 & UC4 & Tạo Cube và Sphere; đổi tên bằng F2; kéo Sphere vào Cube; dịch Cube; xóa Cube & Sphere giữ vị trí khi đổi cha và đi theo Cube khi dịch; xóa Cube thì cả hai biến mất & \TODO{kết quả} \\
+    \hline
+    MT6 & UC4 & Nhấn Ctrl+N, chọn No; nhấn lại, chọn Yes & Lần đầu cảnh giữ nguyên; lần sau cảnh trống, camera về vị trí ban đầu & \TODO{kết quả} \\
+    \hline
+    MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & \TODO{kết quả} \\
+    \hline
+    MT8 & UC6 & Đổi ambient, bật tắt bóng, đổi Hard và PCF ở bảng Lighting; thêm Skybox vào node gốc rồi chọn ảnh & Viewport đổi ngay theo từng thiết lập; skybox hiện làm nền & \TODO{kết quả} \\
+    \hline
+\end{xltabular}}
+
+\subsubsection{Đo hiệu năng}
+\label{sec:hieunang}
+Hiệu năng được đo trên bản Release với \code{Fox.gltf}, bóng PCF bật và camera đứng yên. Giới hạn 60 FPS mặc định được nâng lên để đo đúng thời gian của một khung. FPS là giá trị trung bình trong mỗi 0,5 giây; thời gian nạp gồm đọc tệp, dựng cây node và nạp texture.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
     \renewcommand{\arraystretch}{1.3}
     \begin{tabularx}{\textwidth}{|c|Y|Y|Y|}
         \hline
@@ -256,40 +457,18 @@ Ngày 10/12/2026 nhóm đo FPS và thời gian nạp model trên bản Release d
         3 & 4350,7 & 0,23 & 13,8 \\
         \hline
     \end{tabularx}
-    \caption{Hiệu năng của Editor với \code{Fox.gltf} (bản Release)}
+    \caption{Hiệu năng của Editor với \code{Fox.gltf} (bản dựng Release)}
     \label{tab:hieunang}
 \end{table}
 
-FPS trung bình khoảng 4470 (0,22 đến 0,23 ms mỗi khung), lệch giữa các lần khoảng 4\%. Thời gian nạp là 2,2 đến 2,6 ms ở hai lần đo, và 13,8 ms ở lần đo thứ ba; một lần đo trước đó trong cùng phiên cũng ra 12,4 ms, nên nhóm ghi nhận nạp lần đầu có thể chậm hơn nhưng chưa xác định được nguyên nhân. Thời gian nạp gồm đọc tệp, dựng cây node và nạp texture, không gồm khung hình đầu tiên. Giới hạn của phép đo: chỉ một cảnh nhỏ, một máy, ba lần đo, và chạy trên card tích hợp; chưa đo cảnh nhiều tam giác và chưa chạy trên card rời.
+Theo bảng \ref{tab:hieunang}, Editor đạt trung bình khoảng 4470 FPS và ba lần đo lệch nhau dưới 5\%. Thời gian nạp từ 2,2 đến 13,8 ms; lần thứ ba chậm hơn hẳn và chưa xác định được nguyên nhân. Cả hai chỉ số đều cách xa ngưỡng của NFR5 (60 FPS và 1 giây), song đây mới là kết quả trên một cảnh nhỏ.
 
-\subsection{Kiểm thử}
-Dự án không dùng framework kiểm thử; mỗi bộ là một chương trình thực thi dùng macro \code{CHECK}/\code{assert} và trả mã thoát khác 0 khi sai.
+\subsection{Đánh giá theo yêu cầu}
+\label{sec:danhgiayeucau}
+Bảng \ref{tab:truyvetkiemchung} đối chiếu từng yêu cầu ở chương \ref{ch:phantich} với cách kiểm chứng và kết quả; mã TC và MT chỉ các ca ở bảng \ref{tab:cakiemthu} và \ref{tab:kiemthuuc}.
 
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|X|c|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Bộ test} & \textbf{Phạm vi} & \textbf{Cần GPU/cửa sổ} \\
-        \hline
-        \code{test_core} & Thành phần tầng Core (kiểu dữ liệu, bộ nhớ, tiện ích) & Không \\
-        \hline
-        \code{test_engine_logic} & Logic engine: ECS, sắp xếp system, cây node, importer & Không \\
-        \hline
-        \code{test_editor} & Logic Editor: picking, camera, preset, inspector & Không \\
-        \hline
-        \code{test_wx_integration} & Tích hợp wxWidgets và OpenGL thật & Có \\
-        \hline
-    \end{tabularx}
-    \caption{Các bộ kiểm thử}
-    \label{tab:test}
-\end{table}
-
-Tổng cộng khoảng 719 dòng kiểm tra (\code{CHECK}/\code{assert}) trên nhánh master, gồm 296 ở \code{test_core}, 184 ở \code{test_editor}, 174 ở \code{test_engine_logic} và 65 ở \code{test_wx_integration}, theo thống kê bằng \code{grep}; đây là số xấp xỉ, không phải số ca kiểm thử đã đếm chính xác. Kết quả chạy chỉ cho biết mỗi bộ đạt hay không (mã thoát bằng 0), không cho số kiểm tra đạt trên tổng.
-
-{\renewcommand{\arraystretch}{1.3}
-\begin{xltabular}{\textwidth}{|l|X|X|}
+{\renewcommand{\arraystretch}{1.25}\footnotesize
+\begin{xltabular}{\textwidth}{|l|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{5.4cm}|}
     \caption{Đối chiếu yêu cầu với kiểm chứng}\label{tab:truyvetkiemchung}\\
     \hline
     \noalign{\vskip0.5pt}
@@ -301,55 +480,45 @@ Tổng cộng khoảng 719 dòng kiểm tra (\code{CHECK}/\code{assert}) trên n
     \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Yêu cầu} & \textbf{Kiểm chứng bằng} & \textbf{Kết quả} \\
     \hline
     \endhead
-        FR1 & \code{test_engine_logic} (importer) & Đạt (bộ \code{engine_logic} đạt ngày 18/12/2026) \\
-        \hline
-        FR2, FR3 & \code{test_engine_logic} (nhập chế độ alpha), \code{test_wx_integration} (bóng và ngưỡng alpha); quan sát ở hình \ref{fig:den} và \ref{fig:alpha} & Một phần: phần nhập và bóng đạt (bộ \code{engine_logic}, \code{wx_integration} đạt ngày 18/12/2026); hiển thị đúng mới kiểm bằng mắt \\
-        \hline
-        FR4 & \code{test_core} (cây \code{Node}, đổi node cha) & Một phần: logic cây đạt (bộ \code{core} đạt ngày 18/12/2026); \code{HierarchyPanel} chưa có test \\
-        \hline
-        FR5 & Chưa có test cho \code{InspectorPanel} và \code{IComponentInspector} & Chưa kiểm tự động \\
-        \hline
-        FR6, FR7 & \code{test_editor} (picking) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
-        \hline
-        FR8 & \code{test_editor} (camera) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
-        \hline
-        FR9 & \code{test_editor} (nhóm \code{NodePresets}) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
-        \hline
-        FR10 & \code{test_editor} (nhóm \code{TextureLibrary}) & Đạt (bộ \code{editor} đạt ngày 18/12/2026) \\
-        \hline
-        FR11 & \code{test_core} và \code{test_wx_integration} (thiết lập bóng của \code{LightManager}) & Một phần: thiết lập bóng đạt (hai bộ đạt ngày 18/12/2026); \code{LightingPanel} chưa có test \\
-        \hline
-        FR12 & Chưa có test cho thanh trạng thái & Chưa kiểm tự động \\
-        \hline
-        FR13 & Đối chiếu mã nguồn; chưa có test riêng & Chưa kiểm tự động \\
-        \hline
-        NFR1 & Tìm lệnh \texttt{\#include} ngược tầng bằng \code{grep} trong \code{Core} và \code{Domain} & Đạt: ngày 10/12/2026 không có lệnh \texttt{\#include} nào từ \code{Core} sang \code{Editor} hay \code{Model}, hay từ \code{Domain} sang \code{Editor}. Chưa có script tự động \\
-        \hline
-        NFR2, NFR3 & \code{test_core} thay cửa sổ bằng \code{FakeWindow} qua \code{InjectedWindow}; ba trong bốn bộ test chạy không cần cửa sổ hay GPU & Đạt (bộ \code{core} đạt ngày 18/12/2026) \\
-        \hline
-        NFR4 & Dựng và chạy test bằng MSVC trên Windows & Một phần: MSVC đạt; GCC 13 trên Linux chưa dựng \\
-        \hline
-        NFR5 & Đo FPS và thời gian nạp với \code{Fox.gltf} (mục \ref{sec:hieunang}) & Đạt: khoảng 4470 FPS, nạp 2,2 đến 13,8 ms (bảng \ref{tab:hieunang}); mới đo một cảnh nhỏ \\
-        \hline
-        NFR6 & Đối chiếu thư mục \code{docs} (phụ lục C) & Đạt: có ba tài liệu kỹ thuật \\
-        \hline
-        NFR7 & \code{test_editor} và \code{test_engine_logic} (tệp \code{invalid.gltf} bị từ chối) & Đạt về việc từ chối tệp lỗi (hai bộ đạt ngày 18/12/2026) \\
-        \hline
-        NFR8 & Đối chiếu mã nguồn; chưa có test riêng & Chưa kiểm tự động \\
-        \hline
+    FR1 & TC1, TC2, TC8; mười hai tệp ở bảng \ref{tab:kiemchung} & Đạt \\
+    \hline
+    FR2, FR3 & TC5, TC6; bóng và ngưỡng alpha trong \code{test_wx_integration}; hình \ref{fig:alpha}, \ref{fig:den} & Đạt phần nhập và bóng; hình hiển thị mới được đánh giá bằng mắt \\
+    \hline
+    FR4 & Cây \code{Node} và đổi node cha trong \code{test_core}; MT5, MT6 & Phần xử lý cây đạt; phần giao diện theo kết quả MT5, MT6 \\
+    \hline
+    FR5 & MT4 & Chưa có kiểm thử tự động; theo kết quả MT4 \\
+    \hline
+    FR6 & TC10 & Đạt \\
+    \hline
+    FR7 & TC9 & Đạt \\
+    \hline
+    FR8 & MT7 & Chưa có kiểm thử tự động; theo kết quả MT7 \\
+    \hline
+    FR9 & Nhóm \code{NodePresets} trong \code{test_editor} & Đạt \\
+    \hline
+    FR10 & Nhóm \code{TextureLibrary} trong \code{test_editor} & Đạt \\
+    \hline
+    FR11 & Skybox của node gốc và bố cục cubemap trong \code{test_core}, thiết lập bóng trong \code{test_wx_integration}; MT8 & Phần xử lý đạt; phần giao diện theo kết quả MT8 \\
+    \hline
+    FR12 & MT1, MT2 & Chưa có kiểm thử tự động; theo kết quả MT1, MT2 \\
+    \hline
+    NFR1 & Tìm lệnh \texttt{\#include} ngược tầng trong \code{Core} và \code{Domain} & Đạt: không có lệnh nào \\
+    \hline
+    NFR2, NFR3 & \code{test_core} thay cửa sổ thật bằng cửa sổ giả; ba trong bốn bộ kiểm thử chạy không cần GPU (bảng \ref{tab:test}) & Đạt \\
+    \hline
+    NFR4 & Dựng và chạy kiểm thử bằng MSVC trên Windows & Đạt \\
+    \hline
+    NFR5 & Bảng \ref{tab:hieunang} & Đạt với \code{Fox.gltf} \\
+    \hline
+    NFR6 & Đối chiếu thư mục \code{docs} & Đạt: có ba tài liệu kỹ thuật \\
+    \hline
+    NFR7 & TC8 & Đạt: tệp lỗi bị từ chối, cảnh không đổi \\
+    \hline
+    NFR8 & Đối chiếu mã nguồn: inspector của từng loại component đăng ký ở \code{InspectorPanel::SetEditor}, system ở \code{Application::SetupSystems}; chương trình ví dụ \code{main.cpp} & Đạt theo đối chiếu mã; chưa có kiểm thử tự động \\
+    \hline
 \end{xltabular}}
 
-\subsection{Khó khăn và cách xử lý}
-\label{sec:khokhan}
-Ba sự cố dưới đây được ghi trong tài liệu quy tắc thiết kế của repo; mã commit sửa lỗi ghi cuối mỗi sự cố.
-
-\textbf{Thân model glTF bị đen do lật tọa độ kết cấu hai lần.} Triệu chứng: model glTF hiển thị màu đen. Nguyên nhân gốc: importer dùng cờ lật V của Assimp (\code{aiProcess_FlipUVs}) trong khi bộ nhập glTF của Assimp đã lật V, và \code{OpenglTexture::FromFile} lại lật ảnh theo chiều dọc khi nạp; lật thêm một lần làm sai tọa độ. Cách sửa: giữ tọa độ kết cấu theo quy ước của Assimp (gốc ở góc dưới trái) và không dùng \code{FlipUVs}. Kiểm chứng: các bài test \code{SceneImportTextureCoordinates} và \code{SceneImportTextureFallback}, và mở thử một model glTF và một model FBX. Commit sửa: \code{7a038ea}.
-
-\textbf{Đường dẫn texture của FBX không tìm thấy.} Triệu chứng: model FBX mất texture. Nguyên nhân gốc: FBX thường lưu đường dẫn tuyệt đối trên máy của tác giả. Cách sửa: hàm \code{ResolveTexturePath} thử lần lượt đường dẫn khai báo, tên tệp cạnh model rồi thư mục \code{textures} cạnh model. Kiểm chứng: bài test \code{SceneImportTextureFallback}. Commit sửa: \code{7a038ea}.
-
-\textbf{Bóng của vật thể dạng MASK có hình vuông.} Triệu chứng: đĩa có alpha cắt đổ bóng hình vuông thay vì hình đĩa. Nguyên nhân gốc: shader độ sâu của bóng không loại bỏ các điểm ảnh dưới ngưỡng alpha. Cách sửa: shader bóng nhận ngưỡng cắt alpha của vật liệu (\code{PhongMaterialData} đặt các uniform \code{SHADER_UNIFORM_SHADOW_ALPHA_*}), nên vật thể MASK chỉ đổ bóng phần đặc. Kiểm chứng: các kiểm tra ngưỡng alpha của \code{ShadowApplication} trong \code{test_wx_integration}, và xem bóng của \code{alpha_modes_mask.gltf} trong Editor. Commit sửa: \code{80e9fa7}.
+Nhìn chung, phần xử lý của trình xem (nhập mô hình, chọn vật thể, gizmo, node mẫu, quản lý texture) đã đạt và được kiểm tự động. Phần còn dựa vào quan sát là hình ảnh hiển thị và các panel của Editor; những giới hạn này được tổng hợp ở mục \ref{sec:gioihan}.
 
 \subsection{Kết chương}
-Chương này trình bày môi trường, cách dựng và chạy, các kết quả hiện thực, bốn bộ kiểm thử và ba sự cố điển hình. Ngày 18/12/2026, cả bốn bộ test đạt; các tệp mẫu của cả tám định dạng trong thư mục kiểm thử nhập được bằng \code{ModelImport::Load}, và mở trong Editor cho thấy những điểm cần lưu ý như texture không nằm cạnh tệp, model STL rất tối hay model DAE mang sẵn phép xoay và co giãn.
-
-Chương \ref{ch:tongket} đối chiếu kết quả với mục tiêu và đề xuất kế hoạch tiếp theo.
+Chương này đã trình bày cách hiện thực engine, phần nhập mô hình, renderer và Editor cùng những vấn đề đã xử lý. Trình xem nhập được mười hai tệp mẫu thuộc tám định dạng, cả bốn bộ kiểm thử tự động đều đạt, và hiệu năng trên cảnh mẫu vượt ngưỡng yêu cầu. Kết quả này là căn cứ để đánh giá mức hoàn thành mục tiêu ở chương \ref{ch:tongket}.

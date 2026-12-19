@@ -39,7 +39,7 @@
   \node[seqbox] at (#1,0) {#2};
   \node[seqbox] at (#1,-#3) {#2};}
 \newcommand{\seqfigure}[2]{%
-  \draw[black!70] (#1,#2+0.35) circle (0.13);
+  \draw[black!70] (#1,#2+0.35) circle (0.13cm);
   \draw[black!70] (#1,#2+0.22) -- (#1,#2-0.12) (#1-0.22,#2+0.08) -- (#1+0.22,#2+0.08)
     (#1,#2-0.12) -- (#1-0.15,#2-0.42) (#1,#2-0.12) -- (#1+0.15,#2-0.42);}
 % Hình người ở trên có nhãn phía trên, hình người ở dưới có nhãn phía dưới (nhãn không đè lên lời gọi đầu tiên)
@@ -91,3 +91,8 @@
   {\thesubsubsection}
   {0.5em}
   {}
+
+% Đặc tả use case: một ô trải hết bề ngang bảng, mỗi bước một dòng có thụt treo
+\newcommand{\ucflow}[1]{\multicolumn{2}{|>{\raggedright\arraybackslash}p{\dimexpr\textwidth-2\tabcolsep-2\arrayrulewidth\relax}|}{#1}}
+\newcommand{\ucb}[2]{\par\noindent\hangindent=2.4em\hangafter=1\makebox[2.4em][l]{#1}#2}
+\newcommand{\ucsub}[1]{\par\noindent\textit{#1}}

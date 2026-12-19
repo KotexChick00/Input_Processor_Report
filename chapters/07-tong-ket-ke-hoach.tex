@@ -1,178 +1,173 @@
 \section{TỔNG KẾT VÀ KẾ HOẠCH TIẾP THEO}
 \label{ch:tongket}
 
-\subsection{Đối chiếu với nhiệm vụ của đề tài}
-\label{sec:nhiemvu}
-Đề tài do giảng viên hướng dẫn đề xuất chia làm hai giai đoạn: đồ án chuyên ngành (báo cáo này) và đồ án tốt nghiệp. Mô tả đề tài yêu cầu nghiên cứu và xây dựng chương trình đọc, xử lý, hiển thị các dạng file mô hình 3D; tìm hiểu cấu trúc dữ liệu của file (hình học, vật liệu, tọa độ texture, ánh sáng); áp dụng biến đổi ma trận, phép chiếu, xử lý lưới đa giác và hiển thị bằng GPU. Bảng \ref{tab:nhiemvu} đối chiếu năm nhiệm vụ của giai đoạn đồ án chuyên ngành.
+Chương này đánh giá kết quả theo các mục tiêu ở chương \ref{ch:gioithieu}, tổng hợp các giới hạn và đề xuất kế hoạch cho giai đoạn đồ án tốt nghiệp.
+
+\subsection{Kết quả đạt được}
+\label{sec:danhgia}
+Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo tiêu chí hoàn thành ở bảng \ref{tab:muctieu}.
 
 \begin{table}[H]
     \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|Y|c|Y|}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{4.0cm}|>{\raggedright\arraybackslash}p{1.7cm}|>{\raggedright\arraybackslash}X|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Nhiệm vụ của đề} & \textbf{Nơi trình bày} & \textbf{Tình trạng} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Mục tiêu} & \textbf{Mức đạt} & \textbf{Căn cứ} \\
         \hline
-        Tìm hiểu định dạng các dạng file mô hình & Mục \ref{sec:dinhdang}, \ref{sec:kiemchungdinhdang} & Đã so sánh tám định dạng và nhập thử một tệp thật cho mỗi định dạng \\
+        M1 & Quản lý đối tượng theo cây cha--con, thứ tự cập nhật xác định & Đạt & Kiểm thử tự động cho thứ tự phụ thuộc, vòng đời và trường hợp phụ thuộc vòng (\code{test_core}, bảng \ref{tab:test}) \\
         \hline
-        Tìm hiểu kỹ thuật đồ họa xử lý và hiển thị mô hình & Chương \ref{ch:cosolythuyet} & Đủ: ma trận, phép chiếu, Phong, bóng đổ, alpha, tọa độ texture, camera \\
+        M2 & Hiển thị bằng OpenGL 4.1 với Phong, bóng đổ, ba chế độ trong suốt & Đạt một phần & Mười tệp của tám định dạng hiện đủ hình học và texture theo quan sát bằng mắt (bảng \ref{tab:quansat}); chưa so ảnh với phần mềm tham chiếu, chưa kiểm thứ tự vẽ khi có nhiều vật thể trong suốt \\
         \hline
-        Tìm hiểu thư viện OpenGL & Chương \ref{ch:cosolythuyet} & Có, ở mức ngắn \\
+        M3 & Đọc tám định dạng về một cấu trúc chung có vật liệu và texture & Đạt & Mười hai tệp nhập thành công (bảng \ref{tab:kiemchung}); texture có đường dẫn gãy được tìm lại, tệp lỗi bị từ chối mà cảnh không đổi (TC4, TC8 ở bảng \ref{tab:cakiemthu}) \\
         \hline
-        Viết chương trình demo & Chương \ref{ch:thietke}, \ref{ch:hienthuc} & Có: engine và Editor mở được tám định dạng, có bốn bộ kiểm thử \\
+        M4 & Giao diện quan sát và chỉnh cảnh & Đạt một phần & Chọn vật thể và kéo gizmo đạt kiểm thử tự động (TC9, TC10); bảng thuộc tính, cây phân cấp và camera chờ kết quả kiểm thử thủ công (bảng \ref{tab:kiemthuuc}) \\
         \hline
-        Viết báo cáo đồ án chuyên ngành & Toàn bộ & Còn các mục đánh dấu chưa điền (chữ đỏ) \\
+        M5 & Phân tầng một chiều, tách phần phụ thuộc nền tảng & Đạt một phần & Không có lệnh \texttt{\#include} ngược tầng; Editor còn hai chỗ lấy trực tiếp \code{RendererSystem} (mục \ref{sec:tongquanbatang}) \\
         \hline
-    \end{tabularx}
-    \caption{Đối chiếu với nhiệm vụ giai đoạn đồ án chuyên ngành}
-    \label{tab:nhiemvu}
-\end{table}
-
-Giai đoạn đồ án tốt nghiệp gồm hai nhiệm vụ: hoàn thiện chương trình hiển thị các dạng file mô hình và viết báo cáo tốt nghiệp. Phần chương trình đã có nền từ giai đoạn này, nên kế hoạch ở mục \ref{sec:kehoach} tập trung vào kiểm chứng từng định dạng, nâng chất lượng hiển thị và hoàn thiện báo cáo.
-
-\subsection{Đối chiếu kết quả với mục tiêu}
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|c|Y|Y|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Kết quả đạt được} & \textbf{Mức đạt} \\
-        \hline
-        M1 & Lõi ECS và cây \code{Node}, sắp xếp system theo Kahn; đây là nền engine của trình xem & Đạt: có \code{SystemManager} sắp xếp theo phụ thuộc và báo lỗi khi có chu trình, có bài test vòng đời \code{TestSystemManagerLifecycle} \\
-        \hline
-        M2 & Hiển thị OpenGL 4.1, Phong, ba chế độ alpha & Đạt cho phạm vi đã đặt (Phong, không PBR); ba chế độ alpha có trong importer và renderer \\
-        \hline
-        M3 & Nhập glTF/GLB/FBX/OBJ qua Assimp thành cây \code{Node} có vật liệu và texture & Đạt: ngoài bốn định dạng này Editor còn mở \code{.dae}, \code{.3ds}, \code{.stl}, \code{.ply}; đường dẫn texture gãy được tìm lại \\
-        \hline
-        M4 & Editor có Hierarchy, Inspector, gizmo, picking & Đạt về chức năng; chọn bằng hộp bao nên còn chọn nhầm (mục \ref{sec:gioihan}) \\
-        \hline
-        M5 & Phân tầng Core--Domain--Editor, giao diện và factory; nền cho việc mở rộng trình xem & Đạt, có hai ngoại lệ đã ghi trong thiết kế: \code{TextureLibrary} và \code{GridGizmo} lấy resource manager của renderer \\
-        \hline
-        M6 & Bốn bộ kiểm thử, ba tài liệu kỹ thuật & Đạt: có đủ bốn bộ test, cả bốn đạt khi chạy ngày 10/12/2026 (chương \ref{ch:hienthuc}), và ba tài liệu kỹ thuật \\
+        M6 & Kiểm thử tự động và tài liệu kỹ thuật & Đạt & Bốn bộ kiểm thử đều đạt, ba bộ chạy không cần GPU (bảng \ref{tab:test}); có ba tài liệu kỹ thuật \\
         \hline
     \end{tabularx}
-    \caption{Đối chiếu với mục tiêu ở bảng \ref{tab:muctieu}}
+    \caption{Mức đạt của các mục tiêu}
     \label{tab:doichieu}
 \end{table}
 
-Cột "Mức đạt" dựa trên đối chiếu mã nguồn, quy tắc kiến trúc và lần chạy kiểm thử ngày 18/12/2026; hiệu năng (NFR5) mới đo trên một cảnh nhỏ (mục \ref{sec:hieunang}).
+Ba mục tiêu M1, M3 và M6 đã đạt. M2 và M4 đã có đủ chức năng nhưng còn thiếu bằng chứng kiểm thử, còn M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M2 và M4: nâng M4 sau khi chạy MT1--MT8, nâng M2 sau khi so ảnh với phần mềm tham chiếu và kiểm thứ tự vẽ trong suốt}
+
+So với các hệ thống ở chương \ref{ch:hethonglienquan} (bảng \ref{tab:sosanhviewer}), trình xem của đề tài kết hợp được việc đọc nhiều định dạng với các công cụ chỉnh cảnh trên một mã nguồn nhỏ có kiểm thử tự động. Tuy nhiên, chất lượng hiển thị còn kém glTF Sample Viewer và F3D vì chưa có PBR, và Editor chỉ có một phần nhỏ chức năng của Unity hay Blender.
 
 \subsection{Giới hạn hiện tại}
 \label{sec:gioihan}
-\begin{itemize}
-    \item Chưa có animation và xương (skin).
-    \item Chưa hỗ trợ normal map, emissive map, opacity map.
-    \item Dùng Phong, chưa có PBR.
-    \item Vật thể trong suốt sắp xếp theo từng mesh, không theo tam giác.
-    \item Không chuẩn hóa đơn vị của model nhập vào (kích thước có thể rất khác nhau).
-    \item Chọn vật thể theo hộp bao, không theo tam giác.
-    \item Chỉ có OpenGL 4.1 và wxWidgets.
-    \item Chưa có tích hợp liên tục (CI) và quy trình đóng gói bản phát hành; preset dựng Release đã có trong \code{CMakePresets.json}.
-\end{itemize}
+Các giới hạn được gom theo năm nhóm ở bảng \ref{tab:gioihan}, kèm ảnh hưởng tới người dùng và thời điểm dự kiến xử lý trong kế hoạch ở mục \ref{sec:kehoach}. Quan trọng nhất là hai giới hạn về kiểm chứng hiển thị và PBR, vì chúng ảnh hưởng trực tiếp tới độ tin cậy của hình ảnh, tức chức năng chính của một trình xem.
 
-\subsection{Quá trình thực hiện}
-Dự án bắt đầu từ ngày 07/09/2026. Số commit theo tháng trên nhánh master của repo (tổng 179 commit) ở bảng \ref{tab:commit}. Số commit chỉ phản ánh số lần ghi lại thay đổi, không phản ánh khối lượng công việc.
-
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabular}{|c|c|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tháng} & \textbf{Số commit} \\
-        \hline
-        9/2026 & 45 \\
-        \hline
-        10/2026 & 6 \\
-        \hline
-        11/2026 & 43 \\
-        \hline
-        12/2026 (đến ngày 10) & 85 \\
-        \hline
-    \end{tabular}
-    \caption{Số commit theo tháng}
-    \label{tab:commit}
-\end{table}
-
-Tháng 10 chỉ có 6 commit vì phần mềm trải qua hai đợt đại trùng tu codebase.
+{\renewcommand{\arraystretch}{1.25}\footnotesize
+\begin{xltabular}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.2cm}|}
+    \caption{Giới hạn hiện tại và hướng xử lý}\label{tab:gioihan}\\
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Giới hạn} & \textbf{Ảnh hưởng} & \textbf{Hướng xử lý} \\
+    \hline
+    \endfirsthead
+    \hline
+    \noalign{\vskip0.5pt}
+    \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Giới hạn} & \textbf{Ảnh hưởng} & \textbf{Hướng xử lý} \\
+    \hline
+    \endhead
+    \multicolumn{3}{|l|}{\textbf{Kiểm chứng}} \\
+    \hline
+    Hiển thị mới được đánh giá bằng mắt, chưa so ảnh với phần mềm tham chiếu và chưa dùng bộ tệp kiểm tính năng của Khronos & Chưa khẳng định được màu sắc và thứ tự vẽ nhiều vật thể trong suốt là đúng & Tuần 1--2 \\
+    \hline
+    Các panel và camera chưa có kiểm thử tự động (FR5, FR8, FR12; bảng \ref{tab:truyvetkiemchung}) & Lỗi giao diện có thể xuất hiện lại mà không bị phát hiện & Tuần 14--15 \\
+    \hline
+    Mỗi định dạng mới thử một đến bốn tệp, phần lớn là tệp nhỏ; hiệu năng đo trên một cảnh, một máy & Chưa biết giới hạn của chương trình với tệp lớn & Tuần 14--15 \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Hiển thị}} \\
+    \hline
+    Dùng Phong, chưa có PBR; hệ số specular và độ bóng lấy giá trị mặc định, chưa đọc từ tệp & Vật liệu kim loại, nhám của glTF trông khác bản gốc & Tuần 5--7 \\
+    \hline
+    Chưa xử lý gamma: texture được dùng như dữ liệu tuyến tính, framebuffer không bật sRGB & Màu và vùng chuyển sáng tối khác với phần mềm tham chiếu như Blender & Tuần 1--2 \\
+    \hline
+    Chưa hỗ trợ normal map, emissive map, opacity map & Mất chi tiết bề mặt, vùng phát sáng và vùng trong suốt khai báo bằng ảnh riêng & Tuần 3--4 \\
+    \hline
+    Chưa có công tắc chế độ hiển thị (khung dây, texture, chiếu sáng) & Khó xem riêng từng thành phần khi kiểm tra mô hình & Tuần 3--4 \\
+    \hline
+    Vật thể trong suốt sắp xếp theo mesh, không theo tam giác & Các mesh trong suốt lồng hoặc cắt nhau có thể trộn sai thứ tự & Chưa xếp lịch \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Nhập mô hình}} \\
+    \hline
+    Chưa đọc animation và xương & Mô hình có xương chỉ hiện ở tư thế gốc & Tuần 10--12 \\
+    \hline
+    Không chuẩn hóa đơn vị của tệp & Kích thước các mô hình rất khác nhau; \code{animation_with_skeleton.fbx} lớn tới mức camera nằm bên trong mô hình & Chưa xếp lịch \\
+    \hline
+    Không gộp vertex trùng (mục \ref{sec:quydoidinhdang}) & Mesh tốn bộ nhớ hơn mức cần & Chưa xếp lịch \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Tương tác}} \\
+    \hline
+    Chọn vật thể theo hộp bao, không theo tam giác & Có thể chọn nhầm khi các hộp bao chồng nhau & Tuần 8--9 \\
+    \hline
+    Chưa lưu và mở lại cảnh & Các chỉnh sửa mất khi đóng Editor & Chưa xếp lịch \\
+    \hline
+    \multicolumn{3}{|l|}{\textbf{Nền tảng}} \\
+    \hline
+    Chỉ có OpenGL 4.1 và wxWidgets; hai thành phần của Editor còn lấy trực tiếp \code{RendererSystem} & Đổi API đồ họa phải viết thêm phần nền tảng; M5 chưa đạt trọn vẹn & Chưa xếp lịch \\
+    \hline
+    Chưa có tích hợp liên tục (CI) và gói phát hành & Người dùng phải tự biên dịch; kiểm thử phải chạy bằng tay & Tuần 13 \\
+    \hline
+\end{xltabular}}
 
 \subsection{Kế hoạch giai đoạn đồ án tốt nghiệp}
 \label{sec:kehoach}
-Kế hoạch dưới đây dài 15 tuần. Hai tuần đầu kiểm chứng việc đọc từng định dạng mà đề tài yêu cầu; các tuần sau xử lý các giới hạn ở trên, ưu tiên theo mức ảnh hưởng đến hiển thị đúng của model; hai tuần cuối viết báo cáo tốt nghiệp. \TODO{cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
-
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \footnotesize
-    \begin{tabularx}{\textwidth}{|c|p{2.6cm}|Y|p{1.9cm}|p{2.6cm}|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tuần} & \textbf{Công việc} & \textbf{Chi tiết} & \textbf{Nhân sự} & \textbf{Kết quả cần có} \\
-        \hline
-        1--2 & Kiểm chứng các định dạng & Mở một tệp mẫu thật cho mỗi định dạng trong tám định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY); ghi mở được hay không, vật liệu, texture, lỗi; sửa lỗi nhập gặp phải & \TODO{tên} & Bảng kiểm chứng theo định dạng \\
-        \hline
-        3--4 & Normal map và emissive map trong shader & Đọc texture normal và emissive trong importer; thêm sampler và uniform trong shader Phong; tính không gian tiếp tuyến & \TODO{tên} & Model mẫu hiển thị chi tiết bề mặt \\
-        \hline
-        5--7 & Chuyển sang PBR metallic/roughness & Thêm shader PBR, đọc tham số vật liệu glTF, giữ Phong làm lựa chọn song song & \TODO{tên} & Model glTF hiển thị gần với bản gốc \\
-        \hline
-        8--9 & Chọn vật thể bằng tam giác hoặc ID & Giao tia--tam giác trên các node đã lọc bằng AABB, hoặc vẽ ID ra framebuffer & \TODO{tên} & Giảm chọn nhầm \\
-        \hline
-        10--12 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system hoạt ảnh vào \code{SystemManager}, skinning ở vertex shader & \TODO{tên} & Phát được một clip skeletal \\
-        \hline
-        13 & Đóng gói Release và CI & Đóng gói bản Release (preset Release đã có); CI dựng và chạy ba bộ test không cần GPU & \TODO{tên} & Bản build tự động \\
-        \hline
-        14--15 & Kiểm thử, báo cáo tốt nghiệp & Chạy và ghi lại kết quả mọi bộ test, đo hiệu năng, bổ sung ảnh chụp, viết báo cáo tốt nghiệp & \TODO{tên} & Bộ test đầy đủ, báo cáo cuối \\
-        \hline
-    \end{tabularx}
-    \caption{Kế hoạch 15 tuần}
-    \label{tab:kehoach}
-\end{table}
+Kế hoạch dài 15 tuần, ưu tiên các giới hạn ảnh hưởng nhiều nhất tới chất lượng hiển thị. Việc đối chiếu hình ảnh được làm đầu tiên để có chuẩn so sánh cho những thay đổi của renderer ở các tuần sau. Hình \ref{fig:gantt} trình bày kế hoạch theo thời gian và bảng \ref{tab:kehoach} nêu chi tiết từng việc. \TODO{kế hoạch do người soạn đề xuất, chưa được xác nhận: cả nhóm và GVHD xác nhận nội dung, thứ tự và người phụ trách}
 
 \begin{figure}[H]
     \centering
     \begin{tikzpicture}[x=0.55cm, y=0.7cm, font=\small]
         \foreach \i in {1,...,15} { \node at (\i-0.5,0.6) {\i}; }
         \draw[gray!50] (0,0.3) -- (15,0.3);
-        \fill[blue!50] (0,-0.3) rectangle (2,0.1);   \node[left] at (0,-0.1) {Kiểm chứng định dạng};
-        \fill[blue!50] (2,-1.1) rectangle (4,-0.7);  \node[left] at (0,-0.9) {Normal/emissive};
+        \fill[blue!50] (0,-0.3) rectangle (2,0.1);   \node[left] at (0,-0.1) {Đối chiếu hiển thị, gamma};
+        \fill[blue!50] (2,-1.1) rectangle (4,-0.7);  \node[left] at (0,-0.9) {Texture phụ, chế độ hiển thị};
         \fill[blue!50] (4,-1.9) rectangle (7,-1.5);  \node[left] at (0,-1.7) {PBR};
-        \fill[blue!50] (7,-2.7) rectangle (9,-2.3);  \node[left] at (0,-2.5) {Picking};
+        \fill[blue!50] (7,-2.7) rectangle (9,-2.3);  \node[left] at (0,-2.5) {Chọn vật thể};
         \fill[blue!50] (9,-3.5) rectangle (12,-3.1); \node[left] at (0,-3.3) {Animation};
-        \fill[blue!50] (12,-4.3) rectangle (13,-3.9);\node[left] at (0,-4.1) {Release/CI};
-        \fill[blue!50] (13,-5.1) rectangle (15,-4.7);\node[left] at (0,-4.9) {Báo cáo tốt nghiệp};
+        \fill[blue!50] (12,-4.3) rectangle (13,-3.9);\node[left] at (0,-4.1) {Phát hành, CI};
+        \fill[blue!50] (13,-5.1) rectangle (15,-4.7);\node[left] at (0,-4.9) {Kiểm thử, báo cáo};
     \end{tikzpicture}
     \caption{Biểu đồ Gantt của kế hoạch 15 tuần}
     \label{fig:gantt}
 \end{figure}
 
-\subsection{Phân công và rủi ro}
-\TODO{ghi phân công theo thành viên sau khi cả nhóm thống nhất}
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|c|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{2.8cm}|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tuần} & \textbf{Công việc} & \textbf{Chi tiết} & \textbf{Nhân sự} & \textbf{Kết quả cần có} \\
+        \hline
+        1--2 & Đối chiếu hiển thị và xử lý gamma & Chụp các tệp mẫu và bộ tệp kiểm tính năng của Khronos, so với phần mềm tham chiếu; giải mã texture sRGB trước khi tính sáng và mã hóa lại khi xuất; sửa các sai khác tìm được & \TODO{tên} & Bảng đối chiếu ảnh theo định dạng \\
+        \hline
+        3--4 & Normal map, emissive map, opacity map và chế độ hiển thị & Đọc ba loại texture trong importer, thêm tangent vào \code{MeshData}, mở rộng shader Phong; thêm công tắc khung dây, texture và chiếu sáng & \TODO{tên} & Mô hình mẫu hiện chi tiết bề mặt; đổi được chế độ hiển thị \\
+        \hline
+        5--7 & PBR metallic/\allowbreak roughness & Thêm shader PBR, đọc tham số vật liệu từ tệp, giữ Phong làm lựa chọn song song & \TODO{tên} & Mô hình glTF hiển thị gần với ảnh tham chiếu \\
+        \hline
+        8--9 & Chọn vật thể theo tam giác hoặc ID & Giao tia--tam giác trên các node đã lọc bằng hộp bao, hoặc vẽ ID ra framebuffer & \TODO{tên} & Không chọn nhầm ở các cảnh kiểm thử \\
+        \hline
+        10--12 & Animation và xương cơ bản & Đọc xương và clip bằng Assimp, thêm system animation, skinning ở vertex shader & \TODO{tên} & Phát được một clip \\
+        \hline
+        13 & Gói phát hành và CI & Đóng gói bản Release; CI dựng và chạy ba bộ kiểm thử không cần GPU & \TODO{tên} & Bản dựng tự động \\
+        \hline
+        14--15 & Kiểm thử và viết báo cáo & Thêm kiểm thử tự động cho giao diện, đo hiệu năng trên cảnh lớn, viết báo cáo tốt nghiệp & \TODO{tên} & Bộ kiểm thử đầy đủ, báo cáo cuối \\
+        \hline
+    \end{tabularx}
+    \caption{Kế hoạch 15 tuần}
+    \label{tab:kehoach}
+\end{table}
+
+Ba rủi ro chính của giai đoạn này và biện pháp tương ứng được nêu ở bảng \ref{tab:ruiro}.
 
 \begin{table}[H]
     \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|X|X|}
+    \footnotesize
+    \renewcommand{\arraystretch}{1.25}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
         \hline
         \noalign{\vskip0.5pt}
         \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Rủi ro} & \textbf{Biện pháp} \\
         \hline
-        Animation và PBR tốn thời gian hơn dự kiến & Làm PBR trước, animation cắt xuống mức cơ bản nếu chậm \\
+        PBR và animation tốn thời gian hơn dự kiến & Làm PBR trước; animation rút xuống mức phát một clip nếu chậm \\
         \hline
-        Thay đổi renderer làm hỏng hiển thị cũ & Giữ bộ test và chụp ảnh đối chiếu trước khi đổi \\
+        Thay đổi renderer làm hỏng phần hiển thị đã có & Chạy bộ kiểm thử và so với ảnh chụp ở tuần 1--2 sau mỗi thay đổi lớn \\
         \hline
-        Thiếu máy có GPU để chạy test tích hợp & Chạy test tích hợp trên máy cá nhân, ghi kết quả \\
+        CI không có GPU để chạy kiểm thử tích hợp & Chạy kiểm thử tích hợp trên máy cá nhân và ghi lại kết quả \\
         \hline
     \end{tabularx}
     \caption{Rủi ro và biện pháp}
+    \label{tab:ruiro}
 \end{table}
 
 \subsection{Kết luận}
-Đề tài đã xây dựng một trình xem mô hình 3D trên nền một engine nhỏ theo kiến trúc ECS kết hợp cây \code{Node}, phân thành ba tầng \code{Core}, \code{Domain}, \code{Editor}. Trình xem có Editor wxWidgets mở được model ở tám định dạng qua Assimp, hiển thị bằng OpenGL 4.1 với ánh sáng Phong, ba chế độ alpha và bóng đổ, và cho chọn, di chuyển, xoay, co giãn vật thể. Phần lõi tách khỏi nền tảng bằng giao diện và factory, nhờ đó ba trong bốn bộ kiểm thử chạy được không cần màn hình hay GPU.
+Đề tài đã xây dựng một trình xem mô hình 3D đọc được tám định dạng tệp, hiển thị bằng OpenGL 4.1 với chiếu sáng Phong, bóng đổ và ba chế độ trong suốt, kèm Editor để quan sát và chỉnh cảnh. Đóng góp chính là cách đưa dữ liệu khác nhau của các định dạng về một cấu trúc chung mà vẫn giữ cây node, vật liệu và alpha mode của tệp, đặt trên một engine phân tầng kiểm thử được mà không cần GPU.
 
-Hạn chế chính là hiển thị chưa có PBR, normal map, animation, và việc chọn vật thể còn thô (mục \ref{sec:gioihan}); hiệu năng mới đo trên một cảnh nhỏ và một máy. Giai đoạn tiếp theo ưu tiên các hạn chế này theo kế hoạch 15 tuần ở trên. \TODO{thêm 1 đoạn ngắn về điều nhóm học được, viết bằng lời của nhóm}
-
-\subsection{Kết chương}
-Chương này đối chiếu kết quả với năm nhiệm vụ của đề tài và sáu mục tiêu M1--M6 đã đặt ở chương \ref{ch:gioithieu}. Cả sáu mục tiêu đạt trong phạm vi đã đặt; các giới hạn chính là chưa có animation và xương, chưa có PBR và normal map, chọn vật thể theo hộp bao, và chưa có bản Release hay tích hợp liên tục.
-
-Kế hoạch 15 tuần cho giai đoạn đồ án tốt nghiệp do người soạn đề xuất theo các giới hạn trên và chưa được nhóm cùng giảng viên hướng dẫn xác nhận. Phần phân công, tỉ lệ đóng góp và những điều nhóm học được là các việc cuối cùng nhóm cần điền trước khi nộp.
+Trong sáu mục tiêu, ba mục tiêu đã đạt và ba mục tiêu đạt một phần (bảng \ref{tab:doichieu}). Hạn chế lớn nhất là hình ảnh chưa được đối chiếu với phần mềm tham chiếu và vật liệu mới dừng ở mô hình Phong. Giai đoạn đồ án tốt nghiệp sẽ bắt đầu từ hai điểm này, sau đó mở rộng sang animation và đóng gói bản phát hành.

@@ -1,231 +1,109 @@
 \section{CÁC HỆ THỐNG LIÊN QUAN}
 \label{ch:hethonglienquan}
 
-Chương này phân tích bốn hệ thống cùng lĩnh vực (engine kèm trình biên tập, công cụ xem và làm việc với model 3D) về cách tổ chức, chức năng chính, điều khoản mã nguồn, ưu điểm và nhược điểm, \textit{đối với mục tiêu của đề tài}: một trình xem mô hình 3D nhiều định dạng trên engine nhỏ kèm Editor, đủ gọn để đọc hết và trình bày kiến trúc bên trong. Đây không phải xếp hạng chung. Từ đó chương so sánh ba hướng tiếp cận và nêu hướng được chọn.
+Chương này khảo sát bốn hệ thống tiêu biểu cho ba loại công cụ làm việc với mô hình 3D (engine kèm editor, phần mềm tạo nội dung, trình xem), so sánh chúng với yêu cầu của đề tài để chọn hướng thực hiện.
 
 \subsection{Unity}
+Unity là engine kèm editor thương mại, dùng nhiều cho game và ứng dụng tương tác \cite{unitydocs}. Các đặc điểm liên quan tới đề tài:
+\begin{itemize}
+    \item Scene tổ chức theo mô hình GameObject--Component: chức năng của một GameObject do các component gắn vào nó quyết định, người dùng viết thêm component bằng script.
+    \item Editor có các khu vực Hierarchy, Inspector, Scene view (có gizmo di chuyển, xoay, co giãn) và Project (hình \ref{fig:unity}). Editor của đề tài theo bố cục này.
+    \item Lõi C++ thuộc giấy phép thương mại; phần C\# được công khai nhưng chỉ để tham khảo, không cho sửa hay phân phối lại \cite{unitycsref}.
+\end{itemize}
+Unity có editor hoàn chỉnh, nhưng người dùng chỉ thấy giao diện lập trình, không thấy cách lõi vận hành.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[height=0.8cm]{chuong02/unity-logo-ngang.png}
-    \caption{Logo của Unity}
-    \label{fig:logounity}
+    \includegraphics[width=0.62\textwidth]{chuong02/unity-editor.png}
+    \caption[Giao diện Unity Editor (bản 2023.1)]{Giao diện Unity Editor (bản 2023.1). Nguồn: tài liệu của Unity \cite{unityeditorui}}
+    \label{fig:unity}
 \end{figure}
-
-\subsubsection{Giới thiệu}
-Unity là engine và trình biên tập thương mại, dùng nhiều cho game và ứng dụng tương tác. Unity tổ chức cảnh theo mô hình GameObject--Component: chức năng của một GameObject được định nghĩa bởi các component gắn vào nó, và người dùng viết thêm component bằng script \cite{unitydocs}. Editor gồm bốn khu vực chính:
-\begin{itemize}
-    \item \textbf{Hierarchy:} cây các GameObject trong cảnh.
-    \item \textbf{Inspector:} bảng thuộc tính của các component trên đối tượng đang chọn.
-    \item \textbf{Scene view:} khung nhìn 3D có gizmo di chuyển, xoay, co giãn.
-    \item \textbf{Project:} cửa sổ quản lý tài nguyên của dự án.
-\end{itemize}
-Bố cục này là mẫu mà nhiều editor khác, kể cả Editor (giao diện của trình xem) trong đề tài, noi theo.
-
-\subsubsection{Ưu điểm}
-\begin{itemize}
-    \item \textbf{Mô hình component quen thuộc:} dễ chuyển kiến thức sang các engine khác.
-    \item \textbf{Tài liệu đầy đủ:} có sổ tay hướng dẫn và tài liệu tham chiếu giao diện lập trình.
-    \item \textbf{Editor hoàn chỉnh:} đủ cây phân cấp, bảng thuộc tính, gizmo và quản lý tài nguyên.
-\end{itemize}
-
-\subsubsection{Nhược điểm}
-\begin{itemize}
-    \item \textbf{Không đọc được lõi engine:} phần lõi C++ nằm trong giấy phép thương mại, không công khai cho người dùng thông thường; phần C\# được đăng công khai nhưng theo giấy phép chỉ để tham khảo, không cho sửa hay phân phối lại \cite{unitycsref}.
-    \item \textbf{Không phục vụ mục tiêu học kiến trúc:} người học dùng được giao diện lập trình nhưng không thấy cách lõi vận hành (vòng lặp, thứ tự hệ thống, quản lý tài nguyên).
-\end{itemize}
-
-\subsection{Unreal Engine}
-\begin{figure}[H]
-    \centering
-    \includegraphics[height=0.8cm]{chuong02/unreal-logo-ngang.png}
-    \caption{Logo của Unreal Engine}
-    \label{fig:logounreal}
-\end{figure}
-
-\subsubsection{Giới thiệu}
-Unreal Engine do Epic Games phát triển, viết bằng C++, có trình biên tập mạnh về đồ họa và hệ thống kịch bản trực quan (Blueprint) đi kèm \cite{unrealdocs}. Mã nguồn có trên GitHub của Epic, nhưng muốn truy cập phải có tài khoản Epic Games liên kết với tài khoản GitHub và đồng ý điều khoản giấy phép của Epic \cite{unrealsource}.
-
-\subsubsection{Ưu điểm}
-\begin{itemize}
-    \item \textbf{Chất lượng hiển thị và công cụ đầy đủ:} phù hợp sản phẩm quy mô lớn.
-    \item \textbf{Đọc được mã nguồn:} theo điều khoản của hãng, khác với Unity.
-\end{itemize}
-
-\subsubsection{Nhược điểm}
-\begin{itemize}
-    \item \textbf{Yêu cầu phần cứng cao:} tài liệu của Epic khuyến nghị 32 GB RAM, card đồ họa từ 8 GB bộ nhớ riêng và hỗ trợ DirectX 12 \cite{unrealspecs}.
-    \item \textbf{Quy mô mã vượt phạm vi một đồ án:} khối lượng mã và độ phức tạp khiến khó dùng làm tài liệu học cho người mới.
-\end{itemize}
 
 \subsection{Blender}
+Blender là phần mềm tạo nội dung 3D miễn phí, mã nguồn mở theo giấy phép GNU GPL \cite{blenderlicense}. Các đặc điểm liên quan tới đề tài:
+\begin{itemize}
+    \item Bao phủ toàn bộ chuỗi làm việc 3D: dựng mô hình, gắn xương, tạo animation, mô phỏng, kết xuất, hậu kỳ, theo dõi chuyển động và dựng video \cite{blenderdocs}.
+    \item Giao diện có Outliner (cây đối tượng), Properties (bảng thuộc tính) và gizmo trong viewport (hình \ref{fig:blender}); cảnh lưu vào tệp \code{.blend} riêng.
+\end{itemize}
+Blender làm việc với mô hình rất rộng, nhưng mục đích là tạo nội dung, không phải để nhúng vào ứng dụng khác, và mã quá lớn để đọc trong một học phần.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[height=0.8cm]{chuong02/blender-logo-ngang.png}
-    \caption{Logo của Blender}
-    \label{fig:logoblender}
+    \includegraphics[width=0.62\textwidth]{chuong02/blender-giaodien.jpg}
+    \caption[Giao diện mặc định của Blender]{Giao diện mặc định của Blender. Nguồn: tài liệu của Blender \cite{blendermanualui}}
+    \label{fig:blender}
 \end{figure}
-
-\subsubsection{Giới thiệu}
-Blender là bộ phần mềm tạo nội dung 3D miễn phí, mã nguồn mở, bao phủ toàn bộ chuỗi làm việc 3D: dựng hình, gắn xương, hoạt ảnh, mô phỏng, kết xuất, ghép cảnh, theo dõi chuyển động và dựng video \cite{blenderdocs}. Phần mềm phát hành theo giấy phép GNU GPL \cite{blenderlicense}. Blender mở và chỉnh model qua giao diện có cây đối tượng, bảng thuộc tính và gizmo, và lưu cảnh vào tệp \code{.blend} của riêng nó.
-
-\subsubsection{Ưu điểm}
-\begin{itemize}
-    \item \textbf{Công cụ làm việc với model rộng:} dựng hình, gắn xương, hoạt ảnh, nhập và xuất nhiều định dạng.
-    \item \textbf{Mã nguồn mở:} đọc được và dùng được theo điều khoản GPL.
-\end{itemize}
-
-\subsubsection{Nhược điểm}
-\begin{itemize}
-    \item \textbf{Không phải engine để nhúng:} mục đích là tạo và biên tập nội dung, không phải để đưa vào ứng dụng khác.
-    \item \textbf{Quy mô mã rất lớn:} người học không thể đọc toàn bộ trong thời gian một học phần.
-\end{itemize}
 
 \subsection{glTF Sample Viewer}
+glTF Sample Viewer là trình xem do Khronos Group phát hành, chạy trên trình duyệt bằng WebGL 2.0 \cite{gltfviewer}. Các đặc điểm liên quan tới đề tài:
+\begin{itemize}
+    \item Hiển thị vật liệu theo PBR, hỗ trợ nhiều extension vật liệu của glTF (hình \ref{fig:gltfsv}); mã nguồn công khai.
+    \item Người dùng kéo thả tệp glTF/GLB và ảnh HDR, chỉnh ánh sáng và tone mapping, quan sát bằng orbit camera hoặc fly camera; có tích hợp glTF Validator.
+    \item Chỉ làm việc với glTF; mô tả của dự án không nêu Hierarchy, Inspector hay gizmo.
+\end{itemize}
+Đây là trình xem tham chiếu cho glTF, nhưng không giải quyết bài toán nhiều định dạng.
+
 \begin{figure}[H]
     \centering
-    \includegraphics[height=1.0cm,trim=54bp 19bp 49bp 18bp,clip]{chuong02/gltf-logo.pdf}
-    \caption{Logo của glTF Sample Viewer}
-    \label{fig:logogltf}
+    \includegraphics[width=0.62\textwidth]{chuong02/gltf-sample-viewer.jpg}
+    \caption[Mô hình BoomBox trong glTF Sample Viewer]{Mô hình BoomBox trong glTF Sample Viewer. Nguồn: kho mã glTF Sample Viewer \cite{gltfviewer}}
+    \label{fig:gltfsv}
 \end{figure}
 
-\subsubsection{Giới thiệu}
-Đây là trình xem model đơn giản do Khronos Group phát hành, chạy trên trình duyệt bằng WebGL 2.0 và hiển thị vật liệu theo mô hình vật lý (PBR) cho định dạng glTF \cite{gltfviewer}. Người dùng kéo thả tệp glTF/GLB và ảnh HDR vào trang, chỉnh ánh sáng và tone mapping, và quan sát bằng camera quay quanh, camera cầu hoặc camera bay. Trình xem tích hợp bộ kiểm tra tệp glTF.
-
-\subsubsection{Ưu điểm}
+\subsection{F3D}
+F3D là trình xem 3D nhanh và tối giản, mã nguồn mở theo giấy phép BSD 3-Clause, xây trên VTK, OCCT, Assimp và một số dự án khác \cite{f3d}. Các đặc điểm liên quan tới đề tài:
 \begin{itemize}
-    \item \textbf{Nhỏ và tách bạch:} phần hiển thị là một thành phần riêng, có thể dùng lại.
-    \item \textbf{Hỗ trợ nhiều phần mở rộng vật liệu của glTF.}
-    \item \textbf{Mã nguồn công khai:} người học đọc được.
+    \item Đọc nhiều định dạng như glTF, USD, STL, STEP, PLY, OBJ, FBX và Alembic.
+    \item Có PBR thời gian thực và phát animation; điều khiển bằng dòng lệnh, tệp cấu hình và phím tắt (hình \ref{fig:f3d}).
 \end{itemize}
+F3D là hệ thống gần nhất với một trình xem nhiều định dạng và hiển thị đầy đủ hơn trình xem của đề tài, nhưng tài liệu không nêu chức năng chỉnh cảnh (Hierarchy, Inspector, gizmo).
 
-\subsubsection{Nhược điểm}
-\begin{itemize}
-    \item \textbf{Chỉ để xem:} theo mô tả của dự án, không nêu chức năng dựng cảnh nhiều đối tượng (cây phân cấp, bảng thuộc tính theo component, gizmo biến đổi).
-    \item \textbf{Hẹp về định dạng và kiến trúc:} chỉ làm việc với glTF, không có lõi ECS hay khung ứng dụng.
-\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.62\textwidth]{chuong02/f3d.jpg}
+    \caption[F3D hiển thị một mô hình kèm bảng phím tắt]{F3D hiển thị một mô hình kèm bảng phím tắt. Nguồn: kho mã trang web F3D \cite{f3dimg}}
+    \label{fig:f3d}
+\end{figure}
 
 \subsection{Phân tích và so sánh các giải pháp}
 \label{sec:sosanhgiaiphap}
-
-Bảng \ref{tab:sosanhengine} đặt bốn hệ thống cạnh trình xem mô hình của đề tài (engine nhỏ kèm Editor). Cột cuối là đánh giá của nhóm, không phải số liệu đo.
+Bảng \ref{tab:sosanhviewer} đặt bốn hệ thống cạnh trình xem của đề tài.
 
 \begin{table}[H]
     \centering
     \footnotesize
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|Y|Y|Y|Y|Y|Y|}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.3cm}|Y|Y|Y|Y|Y|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tiêu chí} & \textbf{Unity} & \textbf{Unreal} & \textbf{Blender} & \textbf{glTF Sample Viewer} & \textbf{Trình xem của đề tài} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tiêu chí} & \textbf{Unity} & \textbf{Blender} & \textbf{glTF Sample Viewer} & \textbf{F3D} & \textbf{Trình xem của đề tài} \\
         \hline
-        Loại & Engine kèm editor & Engine kèm editor & Phần mềm tạo nội dung 3D & Trình xem trên trình duyệt & Trình xem mô hình trên engine nhỏ kèm Editor \\
+        Loại & Engine kèm editor & Phần mềm tạo nội dung 3D & Trình xem trên trình duyệt & Trình xem nhiều định dạng & Trình xem trên engine nhỏ kèm Editor \\
         \hline
-        Định dạng mô hình mở được & Nhiều, qua nhập vào dự án & Nhiều, qua nhập vào dự án & Nhiều, qua nhập/xuất & Chỉ glTF/GLB & 8 định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) \\
+        Định dạng mở được & Nhiều, qua nhập vào dự án \cite{unityformats} & Nhiều, qua import/export & Chỉ glTF/GLB & Nhiều (glTF, USD, STL, STEP, PLY, OBJ, FBX\ldots) & 8 định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) \\
         \hline
-        Cây phân cấp, bảng thuộc tính, gizmo & Có & Có & Có & Không nêu & Có \\
+        Hierarchy, Inspector, gizmo & Có & Có & Không nêu & Không nêu & Có \\
         \hline
-        Mã nguồn & Lõi C++ thương mại; C\# chỉ để tham khảo & Trên GitHub, cần tài khoản Epic liên kết & Mã nguồn mở, GPL & Công khai trên GitHub & Nhóm tự viết \\
+        PBR & Có & Có & Có & Có & Chưa (Phong) \\
         \hline
-        Hiển thị theo mô hình vật lý (PBR) & Có & Có & Có & Có & Chưa (dùng Phong) \\
-        \hline
-        Quy mô mã & Lớn & Rất lớn & Rất lớn & Nhỏ & Nhỏ \\
-        \hline
-        Dùng làm nền học kiến trúc & Thấp & Thấp & Thấp & Trung bình (chỉ phần hiển thị) & Cao \\
+        Mã nguồn & Lõi C++ thương mại; C\# chỉ để tham khảo & GPL & Công khai & BSD 3-Clause & AGPL v3, nhóm tự viết \\
         \hline
     \end{tabularx}
-    \caption{So sánh các hệ thống liên quan}
-    \label{tab:sosanhengine}
+    \caption{So sánh các hệ thống liên quan với trình xem của đề tài}
+    \label{tab:sosanhviewer}
 \end{table}
+\TODO{nhóm gắn nguồn cho ô ``Định dạng mở được'' của Blender (trang tài liệu import của Blender)}
 
-Các hệ thống có editor đều có cây phân cấp, bảng thuộc tính, gizmo và camera trong viewport; đây là tập chức năng Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều, và chưa có PBR, animation (mục \ref{sec:gioihan}). Phần nhập model và hiển thị cùng loại việc với glTF Sample Viewer, nhưng đọc nhiều định dạng hơn và nằm trong engine có cây \code{Node}, ECS và Editor.
-
-Có ba hướng tiếp cận để xây trình xem. Blender không nằm trong ba hướng này vì là phần mềm hoàn chỉnh để dùng, không phải nền để xây thêm; nó chỉ là mốc so sánh chức năng.
-
-\subsubsection{Dùng lại engine có sẵn và viết thêm công cụ}
-Chọn Unity hoặc Unreal làm nền, viết thêm công cụ hoặc plugin cho nhu cầu của đề tài.
-
-\textbf{Ưu điểm.}
+Từ bảng trên, có thể thấy:
 \begin{itemize}
-    \item \textbf{Nhanh ra sản phẩm:} hiển thị, nhập model và editor đã có sẵn.
-    \item \textbf{Kết quả chất lượng cao:} hưởng chất lượng hiển thị của engine thương mại.
+    \item Các hệ thống có editor (Unity, Blender) đều có Hierarchy, Inspector, gizmo và camera trong viewport; đây là tập chức năng Editor của đề tài hướng tới, ở quy mô nhỏ hơn nhiều.
+    \item Các trình xem (glTF Sample Viewer, F3D) làm cùng loại việc nhập và hiển thị mô hình, hiển thị tốt hơn nhờ PBR, nhưng không nêu chức năng chỉnh cảnh.
+    \item Chưa hệ thống nào vừa đọc được nhiều định dạng, vừa cho chỉnh cảnh, vừa có mã nguồn đủ nhỏ để đọc và kiểm thử trong phạm vi một đồ án; đây là khoảng trống đề tài nhắm tới.
 \end{itemize}
 
-\textbf{Nhược điểm.}
-\begin{itemize}
-    \item \textbf{Không đạt mục đích học kiến trúc:} nhóm dùng giao diện lập trình chứ không tự xây các hệ thống bên trong; với Unity còn không đọc được lõi.
-    \item \textbf{Phụ thuộc điều khoản và phần cứng của hãng:} giấy phép, tài khoản, cấu hình máy (xem Unreal).
-    \item \textbf{Khó trình bày và kiểm chứng:} các quyết định thiết kế quan trọng đã được hãng đưa ra từ trước, nhóm không có gì để giải thích.
-\end{itemize}
+Từ đó có ba hướng để xây trình xem: dùng engine có sẵn như Unity, viết một trình xem đơn giản như glTF Sample Viewer hay F3D, hoặc tự xây engine phân tầng kèm Editor. Blender không nằm trong ba hướng này vì là phần mềm hoàn chỉnh để dùng, không phải nền để xây thêm.
 
-\textbf{Kết luận.} Không chọn: tiết kiệm công sức nhưng bỏ mất mục đích chính của đề tài.
-
-\subsubsection{Viết một trình xem model đơn giản}
-Viết trình xem tương tự glTF Sample Viewer, gọi OpenGL trực tiếp trong một vài lớp.
-
-\textbf{Ưu điểm.}
-\begin{itemize}
-    \item \textbf{Dễ làm, chi phí thấp:} ít lớp, ít phụ thuộc.
-    \item \textbf{Có mẫu để tham khảo:} glTF Sample Viewer có mã nguồn công khai.
-\end{itemize}
-
-\textbf{Nhược điểm.}
-\begin{itemize}
-    \item \textbf{Khó mở rộng thành editor:} logic cảnh, hiển thị và giao diện dính vào nhau, thêm cây phân cấp, bảng thuộc tính hay gizmo phải sửa lại nhiều chỗ.
-    \item \textbf{Khó kiểm thử không cần GPU:} logic không tách khỏi lời gọi OpenGL.
-    \item \textbf{Học được ít về kiến trúc:} không có bài toán phân tầng, thứ tự hệ thống hay tách nền tảng.
-\end{itemize}
-
-\textbf{Kết luận.} Không chọn: phù hợp để xem model, không đủ để đạt các mục tiêu M1 và M5 (nền engine phân tầng của trình xem) và M4 (Editor để quan sát và chỉnh cảnh) của bảng \ref{tab:muctieu}.
-
-\subsubsection{Tự xây engine phân tầng kèm Editor làm nền cho trình xem}
-Xây trình xem mô hình trên một engine với các giao diện trừu tượng cho nền tảng (cửa sổ, nhập liệu, hiển thị), lõi theo ECS kết hợp cây \code{Node}, và một Editor ở tầng trên.
-
-\textbf{Ưu điểm.}
-\begin{itemize}
-    \item \textbf{Hiểu và giải thích được từng quyết định thiết kế:} mọi tầng do nhóm viết.
-    \item \textbf{Mở rộng được:} thêm hệ thống, component hay panel mà không đụng phần còn lại.
-    \item \textbf{Kiểm thử được không cần GPU:} logic tách khỏi nền tảng và OpenGL.
-\end{itemize}
-
-\textbf{Nhược điểm.}
-\begin{itemize}
-    \item \textbf{Chi phí cao:} nhiều việc phải tự làm (vòng lặp, hiển thị, nhập model, Editor).
-    \item \textbf{Chức năng hạn chế so với sản phẩm thương mại:} phải giới hạn phạm vi (mục 1.4).
-\end{itemize}
-
-\textbf{Kết luận.} Chọn hướng này: phù hợp mục tiêu học kiến trúc và kiểm chứng được; chi phí cao hơn được chấp nhận bằng cách giới hạn phạm vi.
-
-\begin{table}[H]
-    \centering
-    \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|X|c|c|c|}
-        \hline
-        \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tiêu chí} & \textbf{Dùng engine có sẵn} & \textbf{Trình xem đơn giản} & \textbf{Tự xây phân tầng} \\
-        \hline
-        Hiểu được kiến trúc bên trong & Thấp & Trung bình & Cao \\
-        \hline
-        Khả năng mở rộng sang editor & Cao & Thấp & Cao \\
-        \hline
-        Chi phí thực hiện & Thấp & Thấp & Cao \\
-        \hline
-        Kiểm thử không cần GPU & Khó & Khó & Làm được \\
-        \hline
-        Phù hợp mục tiêu môn học & Thấp & Trung bình & Cao \\
-        \hline
-    \end{tabularx}
-    \caption{Tóm tắt so sánh ba hướng tiếp cận}
-    \label{tab:sosanhhuong}
-\end{table}
-
-\begingroup\footnotesize\noindent\textit{Ghi chú nhãn hiệu.} These materials are not sponsored by or affiliated with Unity Technologies or its affiliates. Unity is a trademark or registered trademark of Unity Technologies or its affiliates in the U.S. and elsewhere. Unreal\textregistered, Unreal Engine\textregistered, and the Unreal Engine\textregistered{} logo are trademarks or registered trademarks of Epic Games, Inc. in the United States of America and elsewhere. Other brands or product names are the trademarks of their respective owners. glTF and the glTF logo are trademarks of the Khronos Group Inc. Blender is a registered trademark of the Blender Foundation in the EU and the USA. This report is not an official Blender, Unity, Epic Games or Khronos publication.\par\endgroup
-
-\subsection{Tài liệu học và tham khảo kiến trúc}
-Sách \textit{Game Engine Architecture} \cite{gea3} mô tả cấu trúc tổng thể của một engine (vòng lặp, quản lý tài nguyên, quản lý bộ nhớ, hệ thống cảnh). \textit{Real-Time Rendering} \cite{rtr4} là tài liệu tham khảo cho đồ họa thời gian thực. Tài liệu \textit{LearnOpenGL} \cite{learnopengl} được dùng làm nền cho phần hiển thị. Các nguồn này giải thích khái niệm nhưng không đưa ra một thiết kế hoàn chỉnh để làm theo, nên nhóm phải tự quyết định ở nhiều điểm (xem chương \ref{ch:thietke}).
+Đề tài chọn hướng tự xây engine phân tầng kèm Editor. Hướng dùng engine có sẵn bị loại vì nhóm sẽ không tự xây phần đọc, xử lý và hiển thị mô hình, tức phần đề tài yêu cầu tìm hiểu; hướng trình xem đơn giản bị loại vì không có các công cụ chỉnh cảnh mà đề tài hướng tới. Chi phí cao của hướng được chọn được bù bằng cách giới hạn phạm vi (mục \ref{sec:phamvi}).
 
 \subsection{Kết chương}
-Bốn hệ thống đều có phần chức năng đề tài cần (cây phân cấp, bảng thuộc tính, gizmo, hiển thị model), nhưng không hệ thống nào cho phép đọc và trình bày toàn bộ kiến trúc bên trong ở quy mô một học phần: Unity đóng phần lõi, Unreal và Blender có mã quá lớn, glTF Sample Viewer chỉ xem glTF, không có cây cảnh nhiều đối tượng và Editor.
-
-Trong ba hướng tiếp cận, dùng lại engine có sẵn nhanh ra sản phẩm nhưng bỏ mất mục đích học kiến trúc; viết một trình xem đơn giản rẻ nhưng khó mở rộng thành editor và khó kiểm thử không cần GPU; tự xây engine phân tầng kèm Editor tốn nhiều công sức nhất nhưng giải thích và kiểm chứng được từng quyết định. Đề tài chọn hướng thứ ba, và chấp nhận chi phí cao bằng cách giới hạn phạm vi chức năng (chưa có PBR, animation).
-
-Trình xem của đề tài vì vậy không thay thế các sản phẩm trên mà là một bản thu nhỏ đọc hết được: nhiều định dạng, engine phân tầng theo ECS kết hợp cây \code{Node}, Editor với các chức năng cốt lõi, kiểm thử được không cần GPU. Chương \ref{ch:cosolythuyet} trình bày nền tảng lý thuyết cho hướng này.
+Chương này đã xác định vị trí của đề tài so với bốn hệ thống tiêu biểu: một trình xem nhiều định dạng có công cụ chỉnh cảnh, xây trên một engine phân tầng do nhóm tự viết. Giao diện Editor theo bố cục của Unity, còn glTF Sample Viewer và F3D là những trình xem có thể dùng để đối chiếu hình ảnh ở giai đoạn sau.

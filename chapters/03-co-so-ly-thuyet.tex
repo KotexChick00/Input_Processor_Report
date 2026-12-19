@@ -1,122 +1,375 @@
 \section{CƠ SỞ LÝ THUYẾT}
 \label{ch:cosolythuyet}
 
-Chương này trình bày kiến thức nền của engine và Editor: vòng lặp chính, ECS, cây cảnh và phép biến đổi, pipeline OpenGL, chiếu sáng, bóng đổ, nhập mô hình, mẫu thiết kế và thư viện hỗ trợ. Mỗi mục có phần \textbf{Trong đề tài} nói kiến thức đó được dùng ở đâu trong mã nguồn.
-
-\subsection{Vòng lặp chính của engine}
-Một engine thời gian thực lặp lại ba bước: nhận đầu vào, cập nhật trạng thái, vẽ khung hình \cite[Ch.~8]{gea3}. Có hai cách cập nhật. Cập nhật theo khung hình chạy một lần mỗi khung với khoảng thời gian thật của khung đó; khoảng này thay đổi theo tải, nên mô phỏng vật lý hoặc di chuyển phụ thuộc vào nó sẽ cho kết quả khác nhau giữa các máy. Cập nhật theo \textit{bước cố định} (\textit{fixed timestep}) chạy với bước không đổi, nên kết quả lặp lại được. Để làm vậy, engine cộng dồn thời gian đã trôi qua và chạy một bước cố định cho mỗi phần thời gian đủ một bước; phần dư được giữ lại cho khung sau. Khi một khung quá dài, số bước phải chạy bù bị chặn lại để vòng lặp không đuổi theo mãi.
-
-Engine của đề tài tách mỗi khung thành năm pha, như hình \ref{fig:vonglap}: \code{BeginLoop}, \code{RunFixedUpdates}, \code{OnLoopClient} (mã của ứng dụng), \code{SystemManager::Update} (các hệ thống) và \code{EndLoop}. Bước cố định mặc định là 0{,}02 s (50 lần mỗi giây); thời gian một khung bị chặn ở 0{,}3333 s, tức tối đa khoảng 16 bước bù mỗi khung (\code{ApplicationConfiguration}). Cách tách này giúp ứng dụng chèn logic riêng mà không cần biết hệ thống nào đang chạy.
-
-\begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[node distance=0.5cm, every node/.style={font=\small},
-        pha/.style={draw, rounded corners=2pt, fill=blue!6, text width=6.2cm, minimum height=0.8cm, align=center},
-        ghichu/.style={font=\scriptsize, text=black!70, align=left, anchor=west},
-        mui/.style={-{Stealth[length=2mm]}}]
-        \node[pha] (p1) {\code{BeginLoop}: sự kiện cửa sổ, thời gian};
-        \node[pha, below=of p1] (p2) {\code{RunFixedUpdates}: không hoặc nhiều lần};
-        \node[pha, below=of p2] (p3) {\code{OnLoopClient}: mã ứng dụng};
-        \node[pha, below=of p3] (p4) {\code{SystemManager::Update}};
-        \node[pha, below=of p4] (p5) {\code{EndLoop}: hoàn tất khung};
-        \draw[mui] (p1) -- (p2);
-        \draw[mui] (p2) -- (p3);
-        \draw[mui] (p3) -- (p4);
-        \draw[mui] (p4) -- (p5);
-        \draw[mui] (p5.west) -- ++(-0.7,0) |- (p1.west);
-        \node[ghichu, rotate=90, anchor=south] at ([xshift=-0.8cm]$(p1.west)!0.5!(p5.west)$) {khung kế tiếp};
-        \node[ghichu] at ([xshift=0.3cm]p2.east) {bước cố định 0,02 s;\\\code{OnFixedUpdate} của script};
-        \node[ghichu] at ([xshift=0.3cm]p4.east) {\code{ScriptSystem}, rồi\\\code{RendererSystem} vẽ khung};
-    \end{tikzpicture}
-    \caption{Vòng lặp khung hình của engine}
-    \label{fig:vonglap}
-\end{figure}
-
-\textbf{Trong đề tài.} Script chạy \code{OnFixedUpdate} trong pha thứ hai (không hoặc nhiều lần mỗi khung) rồi \code{OnUpdate} trong pha thứ tư, nên logic cần kết quả lặp lại đặt ở bước cố định, còn logic gắn với khung hình (như camera Editor) đặt ở \code{OnUpdate}.
+Chương này trình bày các kiến thức cốt lõi về đồ họa máy tính và cấu trúc tệp mô hình mà trình xem dựa vào.
 
 \subsection{Entity--Component--System}
-ECS tách dữ liệu và hành vi: \textit{entity} chỉ là định danh, \textit{component} là dữ liệu thuần, \textit{system} là logic chạy trên các entity có component phù hợp. So với kế thừa sâu, kiến trúc dựa trên component (mà ECS là một dạng) giảm ràng buộc giữa các loại vật thể và dễ thêm hành vi mới \cite[Ch.~16]{gea3}.
+\label{sec:ecs}
+ECS tách dữ liệu khỏi hành vi bằng ba khái niệm ở bảng \ref{tab:ecs}. So với kế thừa sâu, kiến trúc dựa trên component giảm ràng buộc giữa các loại đối tượng và dễ thêm hành vi mới \cite[Ch.~16]{gea3}. Ví dụ, một vật thể hiển thị được là entity có component vị trí, mesh và vật liệu, còn một nguồn sáng là entity có component vị trí và component đèn; system hiển thị duyệt mọi entity có đủ vị trí, mesh, vật liệu để vẽ mà không cần biết đó là loại vật thể gì. Thêm hành vi mới là thêm component và system, không phải sửa cây lớp kế thừa.
 
-\textbf{Thứ tự chạy các system.} Mỗi system có độ ưu tiên (\code{ESystemPriority}: High 100, Medium 200, Low 300, Last 1000) và có thể khai báo phụ thuộc. Engine sắp xếp bằng thuật toán Kahn \cite{kahn1962}: lặp lại việc lấy ra một đỉnh chưa có cạnh vào, ưu tiên theo độ ưu tiên khi có nhiều lựa chọn; nếu không lấy hết được đỉnh nào thì đồ thị có chu trình và hệ thống báo lỗi. Độ phức tạp $O(V+E)$ với $V$ là số system, $E$ là số phụ thuộc. Phụ thuộc vào một system chưa được thêm vào thì bị bỏ qua.
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Khái niệm} & \textbf{Vai trò} \\
+        \hline
+        Entity & Chỉ là định danh của một đối tượng, không chứa dữ liệu hay logic \\
+        \hline
+        Component & Dữ liệu thuần gắn vào entity (ví dụ vị trí, mesh, vật liệu) \\
+        \hline
+        System & Logic chạy trên mọi entity có tổ hợp component phù hợp \\
+        \hline
+    \end{tabularx}
+    \caption{Ba khái niệm của ECS}
+    \label{tab:ecs}
+\end{table}
 
-\textbf{Vòng đời của script.} Client không viết system mà viết \code{Script}, một lớp có bốn móc cố định: \code{OnCreate} (một lần, ở lần cập nhật đầu tiên script được bật, khi các component khác của actor đã có), \code{OnFixedUpdate}, \code{OnUpdate} và \code{OnDestroy} (chỉ khi \code{OnCreate} đã chạy). \code{ScriptSystem} gọi các móc này, nên một ứng dụng chỉ cần điền phần thân.
+Khi các system phụ thuộc nhau, thứ tự chạy là một thứ tự topo của đồ thị phụ thuộc; thuật toán Kahn \cite{kahn1962} tìm thứ tự này trong $O(S+D)$ ($S$ system, $D$ phụ thuộc): lặp lại việc lấy một system không còn phụ thuộc nào chưa xếp, đưa vào thứ tự và bỏ các cạnh đi ra từ nó; nếu còn system mà không lấy được thì đồ thị có chu trình.
 
-\textbf{Trong đề tài.} \code{RendererSystem} có độ ưu tiên \code{Last} để vẽ sau khi mọi script đã chạy; \code{ScriptSystem} chạy trước đó. Các script của Editor (như camera) dùng chung cơ chế này với script của ứng dụng.
-
-\subsection{Cây cảnh và phép biến đổi}
-Cây \code{Node} biểu diễn quan hệ cha--con. Mỗi node có ma trận cục bộ $M_{local}$ dựng từ vị trí, góc quay và tỉ lệ. Ma trận thế giới được tính đệ quy:
+\subsection{Scene graph và phép biến đổi}
+\label{sec:caycanh}
+Scene graph biểu diễn quan hệ cha--con giữa các node của cảnh. Mỗi node có ma trận cục bộ $M_{local}$ dựng từ vị trí, góc quay và tỉ lệ (TRS); ma trận thế giới được tính đệ quy:
 \begin{equation}
     M_{world} = M_{parent} \cdot M_{local}
     \label{eq:world}
 \end{equation}
-Đỉnh trong không gian mô hình được đưa tới màn hình bằng ma trận MVP:
+Vertex trong không gian mô hình được đưa tới màn hình bằng tích ba ma trận model, view, projection (MVP):
 \begin{equation}
     p_{clip} = P \cdot V \cdot M_{world} \cdot p_{model}
     \label{eq:mvp}
 \end{equation}
-trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu. Vector pháp tuyến được biến đổi bằng ma trận pháp tuyến $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi có co giãn không đồng đều \cite[Ch.~4]{rtr4}.
+trong đó $V$ là ma trận nhìn, $P$ là ma trận chiếu (mục \ref{sec:phepchieu}). Ma trận cục bộ được ghép theo thứ tự $M_{local} = T \cdot R \cdot S$: co giãn trước, xoay sau, tịnh tiến cuối cùng. Nhờ (\ref{eq:world}), di chuyển một node kéo theo cả cây con của nó: di chuyển node gốc của một mô hình làm mọi bộ phận đi theo mà không phải sửa từng bộ phận. Normal được biến đổi bằng ma trận $N = (M_{world}^{-1})^{T}$ (lấy phần $3\times 3$) để giữ vuông góc với bề mặt khi co giãn không đồng đều \cite[Ch.~4]{rtr4}. Khi đổi cha của một node mà muốn node đứng yên trong cảnh, ma trận cục bộ được tính lại bằng $M_{local} = M_{parent}^{-1} \cdot M_{world}$.
 
-Khi đổi cha của một node, có hai lựa chọn: giữ nguyên ma trận cục bộ (node nhảy sang vị trí mới) hoặc giữ nguyên ma trận thế giới (node đứng yên trong cảnh, ma trận cục bộ được tính lại bằng $M_{local} = M_{parent}^{-1} \cdot M_{world}$).
+\subsection{Biểu diễn phép quay}
+\label{sec:phepquay}
+Phần quay $R$ của một node có thể biểu diễn bằng góc Euler hoặc quaternion. \textbf{Góc Euler} ghép ba phép quay quanh ba trục, ví dụ
+\begin{equation}
+    R = R_y(\theta)\, R_x(\varphi)\, R_z(\psi)
+    \label{eq:euler}
+\end{equation}
+với $\theta$ là yaw, $\varphi$ là pitch, $\psi$ là roll. Ba con số này dễ đọc và dễ nhập tay, nhưng phụ thuộc thứ tự ghép, và khi $\varphi = \pm 90^{\circ}$ thì trục yaw và trục roll trùng phương: hai góc cùng tạo ra một phép quay và mất một bậc tự do (gimbal lock).
 
-\textbf{Trong đề tài.} \code{TransformComponent} giữ ma trận mô hình và ma trận pháp tuyến đã tính sẵn; \code{Node} có cờ giữ nguyên biến đổi thế giới khi đổi cha, dùng khi kéo thả node trong cây của Editor.
+\textbf{Quaternion đơn vị} mã hóa phép quay góc $\alpha$ quanh trục đơn vị $\hat{u}$ bằng bốn số, và xoay vector $p$ bằng phép nhân quaternion:
+\begin{equation}
+    q = \left(\cos\frac{\alpha}{2},\ \hat{u}\sin\frac{\alpha}{2}\right), \qquad p' = q\, p\, q^{-1}
+    \label{eq:quaternion}
+\end{equation}
+Ghép hai phép quay là nhân hai quaternion: $q_2 q_1$ quay theo $q_1$ trước rồi $q_2$. Vì vậy, quay thêm một vật quanh một trục thế giới là nhân quaternion của phép quay đó vào bên trái. Hai quaternion $q$ và $-q$ biểu diễn cùng một phép quay. Bảng \ref{tab:phepquay} so sánh các cách biểu diễn \cite[Ch.~4]{rtr4}.
 
-\subsection{Pipeline OpenGL}
-OpenGL core profile \cite{opengl41} dùng pipeline lập trình được: vertex shader biến đổi đỉnh, rasterizer sinh mảnh, fragment shader tính màu. Dữ liệu dùng chung (ánh sáng) đưa vào bằng \textit{uniform block} theo bố cục std140. Dữ liệu đỉnh nằm trong VAO/VBO/EBO. Cách dùng cụ thể tham khảo \cite[Advanced GLSL]{learnopengl}.
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|c|Y|Y|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Cách biểu diễn} & \textbf{Số giá trị} & \textbf{Thuận lợi} & \textbf{Hạn chế} \\
+        \hline
+        Ma trận $3 \times 3$ & 9 & Áp trực tiếp lên vector, ghép được với co giãn và tịnh tiến trong ma trận $4 \times 4$ & Thừa dữ liệu; sai số tích lũy làm ma trận không còn trực giao \\
+        \hline
+        Góc Euler & 3 & Dễ đọc, dễ nhập & Gimbal lock; nội suy từng góc không cho chuyển động đều \\
+        \hline
+        Quaternion & 4 & Không có gimbal lock, ghép và nội suy ổn định & Khó đọc trực tiếp; phải giữ độ dài bằng 1 \\
+        \hline
+    \end{tabularx}
+    \caption{Ba cách biểu diễn phép quay}
+    \label{tab:phepquay}
+\end{table}
 
-\textbf{Trong đề tài.} Mọi lời gọi OpenGL nằm sau giao diện \code{IRendererPlatform}; số nguồn sáng tối đa nạp một lần là 4 nguồn có hướng, 16 nguồn điểm và 8 đèn chiếu (\code{LightData.hpp}).
+\subsection{Phép chiếu và depth buffer}
+\label{sec:phepchieu}
+Ma trận nhìn $V$ là nghịch đảo của ma trận thế giới của camera, đưa mọi điểm về hệ tọa độ gắn với camera \cite[Ch.~4]{rtr4}. Khi biết vị trí mắt $e$, điểm nhìn $c$ và một hướng lên gần đúng $\hat{y}$, ba trục của camera được dựng bằng tích có hướng:
+\begin{equation}
+    \hat{f} = \frac{c - e}{\lVert c - e \rVert}, \qquad \hat{s} = \frac{\hat{f} \times \hat{y}}{\lVert \hat{f} \times \hat{y} \rVert}, \qquad \hat{u} = \hat{s} \times \hat{f}
+    \label{eq:cameraaxes}
+\end{equation}
+với $\hat{f}$ là hướng nhìn, $\hat{s}$ hướng sang phải, $\hat{u}$ hướng lên. Đặt ba trục này thành các hàng và dời gốc về $e$ cho ma trận nhìn:
+\begin{equation}
+    V = \begin{pmatrix} s_x & s_y & s_z & -\hat{s}\cdot e \\ u_x & u_y & u_z & -\hat{u}\cdot e \\ -f_x & -f_y & -f_z & \hat{f}\cdot e \\ 0 & 0 & 0 & 1 \end{pmatrix}
+    \label{eq:lookat}
+\end{equation}
+Cách dựng này không xác định khi $\hat{f}$ song song với $\hat{y}$ (nhìn thẳng lên hoặc thẳng xuống), vì khi đó $\hat{f} \times \hat{y} = 0$; người ta tránh bằng cách chặn góc pitch hoặc chọn một hướng lên khác.
+
+Ma trận chiếu $P$ đưa điểm từ không gian camera sang clip space; sau khi chia cho $w$, điểm nằm trong khối NDC $x, y, z \in [-1, 1]$ \cite{opengl41}. Theo quy ước của OpenGL và GLM, camera đặt ở gốc của một hệ tay phải và nhìn theo trục $-Z$ \cite[Sec.~4.7]{rtr4}. Với góc nhìn dọc $\phi$, tỉ lệ khung $A$, mặt gần $n$ và mặt xa $f$, ma trận phối cảnh là
+\begin{equation}
+    P_{persp} = \begin{pmatrix} c/A & 0 & 0 & 0 \\ 0 & c & 0 & 0 \\ 0 & 0 & \dfrac{f+n}{n-f} & \dfrac{2fn}{n-f} \\ 0 & 0 & -1 & 0 \end{pmatrix}, \qquad c = \cot\frac{\phi}{2}
+    \label{eq:perspective}
+\end{equation}
+Hàng cuối cho $w_{clip} = -z$, nên phép chia cho $w$ làm vật ở xa nhỏ đi. Phép chiếu trực giao không chia ($w = 1$), kích thước vật không đổi theo khoảng cách, nên hợp với directional light vì tia sáng song song.
+
+Sau phép chia, độ sâu của điểm cách camera $d$ là
+\begin{equation}
+    z_{ndc}(d) = \frac{f+n}{f-n} - \frac{2fn}{(f-n)\,d}
+    \label{eq:depth}
+\end{equation}
+rồi được đưa về $[0, 1]$ để ghi vào depth buffer. Giá trị tỉ lệ với $1/d$: với $n = 0{,}05$ và $f = 1000$, điểm cách camera 1 đơn vị đã có độ sâu khoảng 0,95. Vật ở xa vì vậy có độ sâu rất gần nhau và dễ bị z-fighting; độ chính xác phụ thuộc chủ yếu vào tỉ số $f/n$ \cite[Sec.~4.7]{rtr4}.
+
+\subsection{Chọn vật thể bằng tia}
+\label{sec:giaotia}
+Để biết người dùng bấm vào vật thể nào, điểm bấm trên màn hình được đổi ngược thành một tia trong cảnh, rồi tia được thử giao với các vật thể; vật thể có giao điểm gần nhất là vật thể được chọn \cite[Ch.~22]{rtr4}.
+
+\textbf{Dựng tia.} Với viewport rộng $W$, cao $H$ và con trỏ ở $(m_x, m_y)$ tính từ góc trên-trái, tọa độ NDC là $x = 2m_x/W - 1$ và $y = 1 - 2m_y/H$. Áp nghịch đảo của phép nhìn và chiếu lên hai điểm có cùng $(x, y)$, một ở mặt gần và một ở mặt xa, rồi chia cho $w$:
+\begin{equation}
+    \tilde{p}_{\mp} = (P V)^{-1} (x,\ y,\ \mp 1,\ 1)^{T}, \qquad p_{\mp} = \tilde{p}_{\mp} / \tilde{w}_{\mp}, \qquad r(t) = o + t\,\hat{d}
+    \label{eq:ray}
+\end{equation}
+trong đó gốc tia $o = p_{-}$ và hướng $\hat{d}$ là vector đơn vị từ $p_{-}$ đến $p_{+}$.
+
+\textbf{Giao tia với hộp bao.} Hộp bao AABB là giao của ba cặp mặt phẳng song song (slab). Trên mỗi trục $i$, tia nằm giữa hai mặt phẳng khi $t$ ở giữa hai giá trị
+\begin{equation}
+    t_{i,1} = \frac{b^{min}_i - o_i}{d_i}, \qquad t_{i,2} = \frac{b^{max}_i - o_i}{d_i}
+    \label{eq:slab}
+\end{equation}
+Tia cắt hộp khi ba khoảng này có phần chung ở phía trước gốc tia \cite[Sec.~22.7]{rtr4}:
+\begin{equation}
+    t_{\text{vào}} = \max\left(0,\ \max_i \min(t_{i,1}, t_{i,2})\right) \ \le\ t_{\text{ra}} = \min_i \max(t_{i,1}, t_{i,2})
+    \label{eq:slabtest}
+\end{equation}
+và $t_{\text{vào}}$ là khoảng cách tới hộp. Nếu $d_i = 0$, tia song song với cặp mặt phẳng thứ $i$ và chỉ có thể cắt hộp khi $o_i$ nằm giữa chúng. Hình \ref{fig:slab} minh họa trong hai chiều.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]}]
+        \fill[blue!8] (2.5,1.2) rectangle (6,3);
+        \draw[thick] (2.5,1.2) rectangle (6,3);
+        \draw[dashed, black!60] (2.5,0) -- (2.5,3.9) (6,0) -- (6,3.9);
+        \draw[dashed, black!60] (-0.3,1.2) -- (9.2,1.2) (-0.3,3) -- (9.2,3);
+        \node[below] at (2.5,0) {$b^{min}_x$};
+        \node[below] at (6,0) {$b^{max}_x$};
+        \node[left] at (-0.3,1.2) {$b^{min}_y$};
+        \node[left] at (-0.3,3) {$b^{max}_y$};
+        \draw[->, thick] (0,0.5) -- (9,3.65);
+        \node[above left] at (0,0.5) {$o$};
+        \node[above] at (9,3.65) {$\hat{d}$};
+        \foreach \x in {2,2.5,6,7.143} { \fill (\x,{0.5+0.35*\x}) circle (1.6pt); }
+        \fill[red!80!black] (2.5,1.375) circle (2.2pt) (6,2.6) circle (2.2pt);
+        \node[anchor=north east, fill=white, inner sep=1pt] at (1.95,1.1) {$t_{y,1}$};
+        \node[anchor=south east, text=red!80!black, inner sep=2pt] at (2.48,1.45) {$t_{\text{vào}} = t_{x,1}$};
+        \node[anchor=north west, text=red!80!black, inner sep=2pt] at (6.05,2.6) {$t_{\text{ra}} = t_{x,2}$};
+        \node[anchor=south east, inner sep=2pt] at (7.1,3.05) {$t_{y,2}$};
+        \node at (4.4,2.6) {hộp bao};
+    \end{tikzpicture}
+    \caption{Giao tia với hộp bao bằng phương pháp slab: tia cắt hộp vì $t_{\text{vào}} \le t_{\text{ra}}$}
+    \label{fig:slab}
+\end{figure}
+
+Với vật thể có ma trận thế giới $M$, thay vì dựng lại hộp sau mỗi phép biến đổi, tia được đưa về không gian cục bộ bằng $M^{-1}$. Vì $M(o' + t\,d') = o + t\,\hat{d}$, giá trị $t$ không đổi nếu không chuẩn hóa lại $d'$, nên kết quả của các vật thể khác nhau so sánh được với nhau. Giao tia với từng tam giác cho kết quả đúng theo hình dạng nhưng chi phí tăng theo số tam giác; giao với hộp bao chỉ là phép gần đúng, có thể báo trúng ở khoảng trống giữa vật thể và hộp.
+
+\subsection{OpenGL}
+\label{sec:opengl}
+OpenGL là API đồ họa do Khronos quản lý \cite{opengl41}. Ở core profile, fixed-function pipeline cũ bị bỏ: mọi bước biến đổi vertex và tính màu đều viết bằng shader (ngôn ngữ GLSL) chạy trên GPU. Hình \ref{fig:pipeline} là các bước chính của pipeline \cite{learnopengl}, bảng \ref{tab:openglobj} là các đối tượng OpenGL mà một chương trình hiển thị dùng tới. Một lượt vẽ mesh gồm: chọn program, đặt uniform (ma trận, vật liệu), gắn texture vào đơn vị texture, gắn VAO rồi gọi lệnh vẽ theo chỉ số \code{glDrawElements} \cite{learnopengl}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[node distance=0.32cm, every node/.style={font=\scriptsize},
+        st/.style={draw, rounded corners=2pt, text width=2.0cm, minimum height=1.1cm, align=center},
+        pr/.style={st, fill=blue!10},
+        fx/.style={st, fill=gray!10},
+        mui/.style={-{Stealth[length=1.6mm]}}]
+        \node[fx] (a) {Dữ liệu vertex\\(các buffer)};
+        \node[pr, right=of a] (b) {Vertex shader\\(ra clip space)};
+        \node[fx, right=of b] (c) {Ghép tam giác, cắt, chia $w$};
+        \node[fx, right=of c] (d) {Rasterization\\(sinh fragment)};
+        \node[pr, right=of d] (e) {Fragment shader\\(tính màu)};
+        \node[fx, right=of e] (f) {Depth test, blending};
+        \foreach \x/\y in {a/b,b/c,c/d,d/e,e/f} { \draw[mui] (\x) -- (\y); }
+    \end{tikzpicture}
+    \caption{Các bước chính của pipeline OpenGL; ô đậm màu là bước lập trình được}
+    \label{fig:pipeline}
+\end{figure}
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.2cm}|>{\raggedright\arraybackslash}X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Đối tượng} & \textbf{Vai trò} \\
+        \hline
+        Vertex buffer (VBO), element buffer (EBO) & VBO chứa mảng vertex, EBO chứa mảng chỉ số tam giác \\
+        \hline
+        Vertex array object (VAO) & Ghi lại cách đọc từng thuộc tính vertex từ buffer: vị trí thuộc tính trong shader, kiểu, số thành phần, bước nhảy giữa hai vertex \\
+        \hline
+        Chương trình shader & Vertex shader và fragment shader được biên dịch rồi liên kết thành một chương trình (program) \\
+        \hline
+        Uniform & Giá trị chung cho cả lượt vẽ (ma trận, vật liệu) \\
+        \hline
+        Uniform block & Dữ liệu lớn dùng chung giữa nhiều chương trình (ví dụ danh sách nguồn sáng), nằm trong buffer. Bố cục std140 quy định cách căn lề (\code{vec3} chiếm chỗ như \code{vec4}), nên cấu trúc phía CPU phải khớp từng byte \cite[Advanced GLSL]{learnopengl} \\
+        \hline
+        Texture và đơn vị texture & Texture gắn vào một đơn vị texture đánh số; biến \code{sampler} trong shader đọc texture qua số đơn vị đó \\
+        \hline
+        Framebuffer & Đích ghi kết quả vẽ ngoài màn hình; framebuffer chỉ có ảnh độ sâu dùng để vẽ shadow map (mục \ref{sec:bongdo}) \\
+        \hline
+        Trạng thái vẽ & Depth test, blending, face culling bật tắt cho từng lượt vẽ: vật thể đặc cần depth test, vật thể trong suốt cần blending (mục \ref{sec:trongsuot}) \\
+        \hline
+    \end{tabularx}
+    \caption{Các đối tượng và trạng thái OpenGL chính}
+    \label{tab:openglobj}
+\end{table}
 
 \subsection{Mô hình chiếu sáng Phong}
-Màu tại một điểm là tổng ba thành phần \cite{phong1975}:
+\label{sec:phong}
+Màu tại một điểm là tổng ba thành phần ambient, diffuse và specular \cite{phong1975}:
 \begin{equation}
     I = k_a I_a + k_d \max(0, \hat{n}\cdot\hat{l})\, I_l + k_s \max(0, \hat{r}\cdot\hat{v})^{\alpha} I_l
     \label{eq:phong}
 \end{equation}
-với $\hat{n}$ là pháp tuyến, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Engine hỗ trợ ba loại nguồn sáng: có hướng, điểm, và đèn chiếu (có suy giảm theo khoảng cách và góc nón). Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; mô hình dựa trên vật lý (PBR) \cites[Ch.~9]{rtr4}{pbrbook} nằm ngoài phạm vi hiện tại.
+với $\hat{n}$ là normal, $\hat{l}$ là hướng tới nguồn sáng, $\hat{r}$ là hướng phản xạ, $\hat{v}$ là hướng tới mắt, $\alpha$ là độ bóng. Hướng phản xạ của tia sáng qua normal là $\hat{r} = 2(\hat{n}\cdot\hat{l})\,\hat{n} - \hat{l}$ (hình \ref{fig:phongvec}). Vì $\max(0, \hat{n}\cdot\hat{l})$ chỉ dương khi normal quay về nguồn sáng, normal sai chiều làm mặt chỉ còn thành phần ambient và mô hình tối đi. Phong là mô hình kinh nghiệm, không bảo toàn năng lượng; PBR \cites[Ch.~9]{rtr4}{pbrbook} khắc phục điều này nhưng cần nhiều tham số vật liệu hơn. Tính màu cho từng fragment (Phong shading) cho vùng sáng bóng mượt hơn tính ở từng vertex rồi nội suy (Gouraud shading), đổi lại tốn công tính hơn \cite[Ch.~5]{rtr4}.
 
-\subsubsection{Trong suốt và thứ tự vẽ}
-glTF định nghĩa ba chế độ alpha \cite{gltfspec}: \textit{Opaque} (bỏ qua alpha), \textit{Mask} (loại mảnh có alpha dưới ngưỡng) và \textit{Blend} (trộn màu). Vật thể \textit{Blend} phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng. Sắp xếp theo từng mesh chứ không theo từng tam giác, nên có thể sai khi các mesh trong suốt cắt nhau (một giới hạn đã biết).
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\small, >={Stealth[length=2.2mm]}]
+        \fill[gray!15] (-4.5,-0.3) rectangle (4.5,0);
+        \draw[thick] (-4.5,0) -- (4.5,0);
+        \draw[->, thick] (0,0) -- (90:2.8) node[above] {$\hat{n}$};
+        \draw[->, thick, orange!80!black] (0,0) -- (140:2.8) node[left] {$\hat{l}$};
+        \draw[->, thick, blue!70!black] (0,0) -- (40:2.8) node[right] {$\hat{r}$};
+        \draw[->, thick, green!45!black] (0,0) -- (20:2.8) node[right] {$\hat{v}$};
+        \draw[->, thick, dashed, red!70!black] (0,0) -- (80:2.8) node[above right] {$\hat{h}$};
+        \draw (90:1.0) arc (90:140:1.0);
+        \node at (115:1.25) {$\theta$};
+        \draw (40:1.5) arc (40:90:1.5);
+        \node at (63:1.75) {$\theta$};
+        \draw[blue!70!black] (20:2.1) arc (20:40:2.1);
+    \end{tikzpicture}
+    \caption{Các vector trong mô hình Phong và Blinn--Phong; cung màu xanh là góc giữa $\hat{r}$ và $\hat{v}$}
+    \label{fig:phongvec}
+\end{figure}
 
-\textbf{Trong đề tài.} Chế độ Mask được cài đặt bằng ngưỡng \code{AlphaCutoff} của vật liệu: mảnh có alpha nhỏ hơn ngưỡng bị loại, giá trị 0 nghĩa là không kiểm tra. Vật thể Blend được sắp theo \code{RenderOrder} rồi theo khoảng cách tới camera.
-
-\subsection{Bóng đổ}
-Bóng đổ bằng \textit{shadow map} gồm hai lượt vẽ \cites[Ch.~7]{rtr4}[Shadow Mapping]{learnopengl}. Lượt một vẽ cảnh từ vị trí nguồn sáng và chỉ ghi độ sâu vào một ảnh (bản đồ bóng). Lượt hai vẽ cảnh từ camera; với mỗi mảnh, đổi vị trí thế giới sang không gian của nguồn sáng, đọc độ sâu $d_{map}$ đã lưu tại đúng vị trí đó và so với độ sâu $d$ của mảnh:
+\textbf{Blinn--Phong} thay $\hat{r}$ bằng vector nửa đường $\hat{h}$ giữa hướng sáng và hướng nhìn:
 \begin{equation}
-    \text{mảnh trong bóng} \;\Longleftrightarrow\; d - b > d_{map}
+    I_{spec} = k_s \max(0, \hat{n}\cdot\hat{h})^{\alpha'} I_l, \qquad \hat{h} = \frac{\hat{l} + \hat{v}}{\lVert \hat{l} + \hat{v} \rVert}
+    \label{eq:blinnphong}
+\end{equation}
+Khi góc giữa $\hat{r}$ và $\hat{v}$ vượt $90^{\circ}$, thành phần specular của Phong bị cắt về 0, tạo ranh giới thấy rõ nếu độ bóng nhỏ; góc giữa $\hat{n}$ và $\hat{h}$ không vượt $90^{\circ}$ khi đèn và mắt cùng ở phía trước bề mặt, nên Blinn--Phong không gặp lỗi này. Góc giữa $\hat{n}$ và $\hat{h}$ cũng nhỏ hơn góc giữa $\hat{r}$ và $\hat{v}$, nên cùng một số mũ thì vệt sáng của Blinn--Phong rộng hơn, và $\alpha'$ phải lớn hơn $\alpha$ để hai cách cho vệt sáng gần giống nhau \cite[Advanced Lighting]{learnopengl}.
+
+Bảng \ref{tab:loaiden} so sánh ba loại nguồn sáng.
+
+\begin{table}[H]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Loại} & \textbf{Hướng sáng} & \textbf{Suy giảm và giới hạn} & \textbf{Shadow map (mục \ref{sec:bongdo})} \\
+        \hline
+        Directional light & Song song, như ánh nắng & Không suy giảm & Một ảnh độ sâu, chiếu trực giao \\
+        \hline
+        Point light & Tỏa mọi hướng từ một điểm & Suy giảm theo khoảng cách (\ref{eq:atten}) & Một \textit{cubemap} sáu mặt \\
+        \hline
+        Spot light & Trong một hình nón từ một điểm & Suy giảm theo khoảng cách và theo góc nón & Một ảnh độ sâu, chiếu phối cảnh \\
+        \hline
+    \end{tabularx}
+    \caption{Ba loại nguồn sáng}
+    \label{tab:loaiden}
+\end{table}
+
+Với point light và spot light, cường độ suy giảm theo khoảng cách $d$ tới nguồn có tầm $r$, dựa trên \cite[Sec.~5.2.2]{rtr4}, \TODO{nhóm mở RTR4 kiểm số mục và dạng công thức}:
+\begin{equation}
+    \mathrm{atten}(d) = \frac{\mathrm{clamp}\left(1 - (d/r)^4,\ 0,\ 1\right)^2}{d^2 + 1}
+    \label{eq:atten}
+\end{equation}
+Mẫu số giữ dạng nghịch đảo bình phương nhưng không vô hạn khi $d = 0$; tử số giảm mượt về 0 tại $d = r$. Spot light nhân thêm hệ số nón $\mathrm{smoothstep}(\cos\beta_o, \cos\beta_i, \cos\theta)$, với $\theta$ là góc giữa trục đèn và hướng tới điểm, $\beta_i$, $\beta_o$ là nửa góc nón trong và ngoài.
+
+Công thức (\ref{eq:phong}) chỉ đúng khi màu tính trong không gian tuyến tính. Texture và màn hình thường dùng không gian màu sRGB (đã mã hóa gamma, xấp xỉ lũy thừa $1/2{,}2$), nên texture cần được giải mã về tuyến tính trước khi tính sáng và kết quả được mã hóa lại trước khi hiển thị \cite[Sec.~5.6]{rtr4}.
+
+\subsection{Trong suốt và thứ tự vẽ}
+\label{sec:trongsuot}
+glTF định nghĩa ba alpha mode \cite{gltfspec}: Opaque (bỏ qua alpha), Mask (loại fragment có alpha dưới ngưỡng) và Blend (trộn màu). Vật thể Blend phải vẽ sau vật thể đặc và theo thứ tự từ xa đến gần thì trộn mới đúng; sắp theo đối tượng thay vì theo tam giác có thể sai khi các đối tượng trong suốt cắt nhau. Phép trộn thông dụng là toán tử \textit{over} \cite[Sec.~5.5]{rtr4}:
+\begin{equation}
+    C = \alpha_s C_s + (1 - \alpha_s)\, C_d
+    \label{eq:blend}
+\end{equation}
+với $C_s$, $\alpha_s$ là màu và alpha của fragment mới, $C_d$ là màu đã có trong framebuffer. Vật thể Blend vẫn depth test với vật thể đặc nhưng không ghi độ sâu, để không che các vật trong suốt vẽ sau nó; vật thể Mask không cần sắp xếp vì mỗi fragment hoặc giữ nguyên hoặc bị loại.
+
+\subsection{Shadow map}
+\label{sec:bongdo}
+Bóng đổ bằng shadow map gồm hai lượt vẽ \cites[Ch.~7]{rtr4}[Shadow Mapping]{learnopengl}:
+\begin{enumerate}
+    \item Vẽ cảnh từ vị trí nguồn sáng, chỉ ghi độ sâu vào một ảnh (shadow map).
+    \item Vẽ cảnh từ camera; với mỗi fragment, đổi vị trí sang không gian của nguồn sáng, đọc độ sâu $z_{map}$ đã lưu và so với độ sâu $z$ của fragment:
+\end{enumerate}
+\begin{equation}
+    \text{fragment nằm trong bóng} \quad\Longleftrightarrow\quad z - b > z_{map}
     \label{eq:shadow}
 \end{equation}
-với $b$ là độ lệch nhỏ (\textit{bias}) để tránh mảnh tự che chính nó. So sánh một lần cho mỗi điểm cho bóng có cạnh răng cưa. Lọc \textit{PCF} (\textit{percentage-closer filtering}) lấy trung bình nhiều phép so sánh quanh điểm đó, nên cạnh bóng mềm hơn.
+với $b$ là bias nhỏ để tránh fragment tự che chính nó. Vị trí trong không gian nguồn sáng là $p_{light} = P_{light} \cdot V_{light} \cdot M_{world} \cdot p_{model}$; directional light dùng phép chiếu trực giao, spot light dùng phép chiếu phối cảnh, còn point light vẽ sáu lần vào một cubemap (bảng \ref{tab:loaiden}). 
 
-Với nguồn sáng có hướng và đèn chiếu, một ảnh độ sâu là đủ. Với đèn điểm, ánh sáng đi mọi hướng nên bản đồ bóng là một \textit{cubemap} sáu mặt.
-
-\textbf{Trong đề tài.} Hai chiến lược \code{Hard} và \code{PCF} nằm sau giao diện \code{ISoftShadowStrategy}. Bóng của nguồn có hướng và đèn chiếu dùng chung một ảnh lớn (\textit{atlas}) chia lưới $2\times 2$, nên tối đa 4 bản đồ, kích thước mặc định $4096\times 4096$; bán kính PCF $r$ cho $(2r+1)^2$ mẫu. Bóng của đèn điểm dùng cubemap, tối đa 2 đèn. Vật thể ở chế độ Mask đổ bóng đúng phần đặc của nó vì shader độ sâu cũng loại các mảnh dưới ngưỡng alpha.
-
-\subsection{Skybox và cubemap}
-Cubemap là sáu ảnh vuông ghép thành một khối, lấy mẫu bằng một vector hướng. Skybox vẽ một cubemap quanh camera để làm nền cảnh \cite[Cubemaps]{learnopengl}. Ảnh nền thường được lưu thành một tệp phẳng với nhiều bố cục khác nhau: chữ thập ngang, chữ thập dọc hoặc ảnh toàn cảnh \textit{equirectangular} (tỉ lệ 2:1) \cite[PBR, Diffuse irradiance]{learnopengl}.
-
-\textbf{Trong đề tài.} Engine tự nhận bố cục theo tỉ lệ ảnh bằng một chuỗi xử lý (xem mục \ref{sec:mauthietke}): chữ thập ngang (4:3), rồi chữ thập dọc (3:4), rồi ảnh toàn cảnh (2:1). Ảnh mặt cubemap không bị lật dọc khi nạp, khác với texture thường.
-
-\subsection{Tọa độ kết cấu và camera}
-Tọa độ UV ánh xạ điểm trên bề mặt vào ảnh. glTF đặt gốc UV ở góc trên-trái, còn OpenGL ở góc dưới-trái, nên chỉ được xử lý lật ở một nơi để tránh lật hai lần.
-
-\textbf{Trong đề tài.} Importer của Editor (\code{AssimpSceneImporter}) không dùng cờ \code{aiProcess_FlipUVs}: Assimp đã đưa UV về gốc dưới-trái, còn ảnh texture được lật dọc một lần khi nạp bằng thư viện stb; riêng ảnh mặt cubemap không lật. Importer cũ \code{AssimpModelImporter} (dùng trong ví dụ và kiểm thử) vẫn bật \code{aiProcess_FlipUVs}, nên hai importer không thay thế cho nhau mà không kiểm tra lại hướng ảnh.
-
-Camera của Editor có hai chế độ. Chế độ quỹ đạo tính vị trí từ góc \textit{yaw} $\theta$, góc \textit{pitch} $\varphi$, khoảng cách $d$ và điểm trục (\textit{pivot}); hướng nhìn $f$ và vị trí $c$ là:
+\textbf{Shadow acne và bias.} Mỗi texel của shadow map chỉ lưu một độ sâu cho cả phần bề mặt nó phủ. Khi bề mặt nghiêng so với hướng sáng, độ sâu lưu lại thấp hơn bề mặt thật ở một nửa phần đó, nên bề mặt tự che chính nó thành các vệt sọc (hình \ref{fig:acne}). Bias $b$ đẩy phép so sánh ra khỏi sai lệch này. Sai lệch lớn dần theo độ nghiêng, nên bias thường lấy theo góc giữa normal và hướng sáng \cite[Shadow Mapping]{learnopengl}:
 \begin{equation}
-    f = (-\sin\theta\cos\varphi,\ \sin\varphi,\ -\cos\theta\cos\varphi), \qquad c = pivot - d\cdot f
-    \label{eq:orbit}
+    b = \max\left(b_{max}\,(1 - \hat{n}\cdot\hat{l}),\ b_{min}\right)
+    \label{eq:slopebias}
 \end{equation}
-Khi kéo chuột, yaw và pitch đổi (pitch bị chặn để không lật camera), khoảng cách đổi theo cuộn chuột, còn thao tác dịch (\textit{pan}) di chuyển điểm trục theo hai trục của màn hình, với tốc độ tỉ lệ khoảng cách và góc nhìn. Chế độ bay tự do (giữ chuột phải, di chuyển bằng phím) dùng cùng hai góc nhưng đổi trực tiếp vị trí camera.
+Bias quá lớn làm bóng tách khỏi chân vật. Một cách khác là giữ bias nhỏ và dời vị trí tra cứu theo normal một đoạn tỉ lệ với $\sin\theta$ và bề rộng texel ($\theta$ là góc giữa normal và hướng sáng): điểm được dời nằm ngay trên bề mặt, nên vật đứng trên bề mặt vẫn che được nó và bóng vẫn bắt đầu từ chân vật \cite[Ch.~7]{rtr4}.
 
-\subsection{Chọn vật thể bằng tia}
-Để chọn vật thể bằng chuột, điểm bấm trên màn hình được đổi thành một tia trong không gian thế giới: tọa độ chuẩn hóa $(x_{ndc}, y_{ndc})$ ở mặt gần và mặt xa được đưa ngược qua $(P\cdot V)^{-1}$ để lấy hai điểm, tia đi từ điểm gần tới điểm xa. Tia được kiểm tra giao với hộp bao AABB của từng node bằng phương pháp \textit{slab}: với mỗi trục, tính khoảng tham số $[t_{near}, t_{far}]$ nơi tia nằm trong hai mặt phẳng song song; tia cắt hộp nếu giao của ba khoảng không rỗng và $t_{far}\ge 0$ \cite[Sec.~22.7]{rtr4}. Node có $t$ nhỏ nhất được chọn. Cách này nhanh nhưng chỉ chính xác theo hộp bao, không theo tam giác thật.
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize, >={Stealth[length=2mm]}]
+        \draw[thick, black!50] (0,0) -- (10,0);
+        \foreach \i in {0,...,4} {
+            \draw[line width=2.2pt] ({2*\i+1},0) -- ({2*\i+2},0);
+            \draw[blue!70!black, thick] ({2*\i+0.5},-0.5) -- ({2*\i+1.5},0.5);
+            \draw[dashed, black!40] ({2*\i+2},0) -- ({2*\i+0.4},1.6);
+        }
+        \draw[->, thick, orange!80!black] (-1.4,1.7) -- (-0.2,0.5);
+        \node[orange!80!black, anchor=south] at (-1.4,1.7) {hướng sáng};
+        \node[anchor=west] at (10.1,0) {bề mặt};
+        \node[blue!70!black, anchor=north] at (2.6,-0.55) {độ sâu lưu trong từng texel};
+        \node[anchor=north] at (7.6,-0.55) {đoạn đen đậm: bị tính nhầm là trong bóng};
+    \end{tikzpicture}
+    \caption{Nguyên nhân của shadow acne}
+    \label{fig:acne}
+\end{figure}
 
-\textbf{Trong đề tài.} Hộp bao được tính trong không gian cục bộ của mesh (từ các đỉnh), còn tia được đổi sang không gian đó bằng ma trận nghịch đảo của ma trận mô hình. Nhờ vậy node bị xoay hoặc co giãn vẫn dùng được hộp bao cùng trục; hướng tia không chuẩn hóa lại để tham số $t$ vẫn là khoảng cách trong thế giới. Mesh phẳng như mặt phẳng được nới hộp một lượng rất nhỏ để vẫn chọn được.
+\textbf{PCF.} So sánh một lần chỉ cho kết quả sáng hoặc tối, nên cạnh bóng có răng cưa. PCF (percentage-closer filtering) so sánh tại nhiều texel quanh điểm tra cứu rồi lấy trung bình các kết quả; với bán kính lọc $k$ và texel rộng $\delta$:
+\begin{equation}
+    S = \frac{1}{(2k+1)^2} \sum_{i=-k}^{k} \sum_{j=-k}^{k} \left[\, z - b > z_{map}(u + i\delta,\ v + j\delta) \,\right]
+    \label{eq:pcf}
+\end{equation}
+trong đó dấu ngoặc vuông bằng 1 khi điều kiện đúng và bằng 0 khi sai; $S = 0$ là sáng hoàn toàn, $S = 1$ là tối hoàn toàn. Không thể làm mờ trực tiếp ảnh độ sâu thay cho cách này, vì trung bình của các độ sâu không phải là độ sâu của bề mặt nào. Bán kính lớn cho cạnh mềm hơn nhưng số lần đọc tăng theo $(2k+1)^2$.
+
+\textbf{Độ sâu tuyến tính.} Độ sâu của phép chiếu phối cảnh phân bố không đều (\ref{eq:depth}), nên một bias cố định ứng với khoảng cách thật rất khác nhau ở gần và ở xa đèn. Với đèn dùng phép chiếu phối cảnh, shadow map có thể lưu khoảng cách từ đèn tới bề mặt chia cho tầm của đèn thay cho độ sâu này \cite[Point Shadows]{learnopengl}.
+
+\subsection{Texture và cách lấy mẫu}
+\label{sec:laymau}
+Tọa độ texture $(u, v)$, gọi là UV, ánh xạ điểm trên bề mặt vào ảnh. glTF đặt gốc UV ở góc trên-trái, OpenGL ở góc dưới-trái, nên chỉ được lật ở một nơi để tránh lật hai lần. Assimp trả UV với gốc ở góc dưới-trái và có tùy chọn đảo chiều V \cite{assimp}.
+
+Khi vẽ, mỗi fragment đọc texture tại một tọa độ UV bất kỳ, hiếm khi trùng tâm một texel, nên cách lấy mẫu ảnh hưởng trực tiếp tới hình. Bảng \ref{tab:laymau} gom các tham số lấy mẫu \cite[Textures]{learnopengl}; glTF khai báo chúng trong \texttt{sampler} của texture \cite{gltfspec}.
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.7cm}|>{\raggedright\arraybackslash}p{4.3cm}|Y|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tham số} & \textbf{Lựa chọn} & \textbf{Tác dụng} \\
+        \hline
+        Wrap (UV ngoài $[0, 1]$) & Lặp lại, lặp có lật gương, kẹp ở biên & Lặp lại hợp với họa tiết liền mạch như gạch, vải; kẹp ở biên tránh màu ở mép đối diện lẫn vào \\
+        \hline
+        Lọc khi phóng to & Nearest, linear & Nearest lấy texel gần nhất nên thấy rõ ô vuông; linear nội suy bốn texel lân cận nên mượt hơn \\
+        \hline
+        Lọc khi thu nhỏ & Nearest, linear, kèm hoặc không kèm mipmap & Không có mipmap thì một fragment phủ nhiều texel nhưng chỉ đọc vài texel, gây răng cưa và nhấp nháy khi camera di chuyển \\
+        \hline
+    \end{tabularx}
+    \caption{Các tham số lấy mẫu texture}
+    \label{tab:laymau}
+\end{table}
+
+Mipmap là chuỗi ảnh thu nhỏ dần một nửa tính sẵn từ ảnh gốc. Ảnh $w \times h$ có $1 + \lfloor \log_2 \max(w, h) \rfloor$ mức và tốn thêm khoảng một phần ba bộ nhớ. GPU chọn mức theo số texel mà một fragment phủ: phủ khoảng $2^{\lambda}$ texel mỗi chiều thì đọc ở mức $\lambda$; lọc trilinear nội suy giữa hai mức kề nhau để không thấy ranh giới chuyển mức \cite[Ch.~6]{rtr4}.
+
+\textbf{Cubemap} gồm sáu ảnh vuông ứng với sáu mặt của một khối lập phương và được đọc bằng một vector hướng thay cho UV: thành phần có trị tuyệt đối lớn nhất chọn mặt, hai thành phần còn lại chia cho nó cho vị trí trên mặt đó \cite{opengl41}. Vì phủ mọi hướng quanh một điểm, cubemap dùng được để lưu khoảng cách từ một point light tới vật thể gần nhất theo từng hướng (mục \ref{sec:bongdo}).
 
 \subsection{Các định dạng tệp mô hình}
 \label{sec:dinhdang}
-Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu sau: hình học (đỉnh, pháp tuyến, tọa độ UV, chỉ số tam giác), vật liệu và texture, cây node với phép biến đổi cục bộ, đèn và camera, và dữ liệu hoạt ảnh (xương, clip). Các định dạng khác nhau ở chỗ lưu nhóm nào, lưu dạng văn bản hay nhị phân, và do ai đặt ra. Editor mở tám định dạng; bảng \ref{tab:dinhdang} tóm tắt từng định dạng, các đoạn sau nêu những điểm đáng chú ý.
+Một tệp mô hình lưu một phần hoặc toàn bộ: hình học (vertex, normal, UV, chỉ số tam giác), vật liệu và texture, cây node với phép biến đổi cục bộ, đèn, camera và animation. Bảng \ref{tab:dinhdang} tóm tắt tám định dạng đề tài xét.
 
-\begin{table}[H]
+\begin{table}[!htb]
     \centering
     \footnotesize
     \renewcommand{\arraystretch}{1.3}
@@ -125,87 +378,210 @@ Một tệp mô hình lưu một phần hoặc toàn bộ các nhóm dữ liệu
         \noalign{\vskip0.5pt}
         \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Định dạng} & \textbf{Cách lưu} & \textbf{Dữ liệu chính} & \textbf{Nguồn gốc} \\
         \hline
-        glTF / GLB & glTF: JSON kèm tệp phụ (\code{.bin}, ảnh); GLB: một tệp nhị phân gói sẵn & Cây node, mesh, vật liệu, texture, đèn mở rộng, hoạt ảnh, xương \cite{gltfspec} & Khronos; chuẩn ISO/IEC 12113 \cite{iso12113} \\
+        glTF / GLB & glTF: JSON kèm tệp phụ (\code{.bin}, ảnh); GLB: một tệp nhị phân gói sẵn & Cây node, mesh, vật liệu PBR metallic/roughness có khóa \code{alphaMode}, texture, đèn mở rộng, animation, xương \cite{gltfspec} & Khronos; chuẩn ISO/IEC 12113 \cite{iso12113} \\
         \hline
-        FBX & Nhị phân (phổ biến) hoặc văn bản, cây các bản ghi & Cây node, mesh, vật liệu, texture, hoạt ảnh, xương \cite{fbxsdk,fbxblender} & Autodesk; đặc tả đóng, Autodesk chỉ cung cấp FBX SDK \\
+        FBX & Nhị phân (phổ biến) hoặc văn bản, cây các bản ghi & Cây node, mesh, vật liệu, texture, animation, xương \cite{fbxsdk,fbxblender} & Autodesk; đặc tả đóng, Autodesk chỉ cung cấp FBX SDK \\
         \hline
-        OBJ (+ MTL) & Văn bản; vật liệu ở tệp \code{.mtl} đi kèm & Danh sách đỉnh, pháp tuyến, UV, mặt đa giác; nhóm \code{o}/\code{g}; vật liệu tham chiếu theo tên \cite{objspec} & Wavefront, đầu thập niên 1990 \\
+        OBJ (+ MTL) & Văn bản; vật liệu ở tệp \code{.mtl} đi kèm & Danh sách vertex, normal, UV, mặt đa giác; nhóm \code{o}/\code{g}; vật liệu tham chiếu theo tên \cite{objspec} & Wavefront, đầu thập niên 1990 \\
         \hline
-        DAE (COLLADA) & XML & Hình học, vật liệu, cảnh, hoạt ảnh, xương \cite{collada,iso17506} & Sony, nay do Khronos quản lý; ISO 17506:2022 \\
+        DAE (COLLADA) & XML & Hình học, vật liệu, cảnh, animation, xương \cite{collada,iso17506} & Sony, nay do Khronos quản lý; ISO 17506:2022 \\
         \hline
-        3DS & Nhị phân, cây các khối (\textit{chunk}), little-endian & Mesh (đỉnh, mặt, UV, nhóm làm mượt), vật liệu, đèn, camera, hoạt ảnh khung khóa \cite{spec3ds} & 3D Studio của Autodesk; đặc tả không chính thức \\
+        3DS & Nhị phân, cây các khối (\textit{chunk}), little-endian & Mesh (vertex, mặt, UV, nhóm làm mượt), vật liệu, đèn, camera, animation khung khóa \cite{spec3ds} & 3D Studio của Autodesk; đặc tả không chính thức \\
         \hline
-        STL & Văn bản hoặc nhị phân & Chỉ tam giác: ba đỉnh và một pháp tuyến mỗi mặt; không có vật liệu, texture, cây node \cite{stlwiki} & 3D Systems, dùng nhiều cho in 3D \\
+        STL & Văn bản hoặc nhị phân & Chỉ tam giác: ba vertex xếp ngược chiều kim đồng hồ khi nhìn từ ngoài và một normal mỗi mặt; không có vật liệu, texture, cây node \cite{locstl} & 3D Systems, dùng nhiều cho in 3D \\
         \hline
-        PLY & Văn bản hoặc nhị phân (tiêu đề văn bản) & Đỉnh và mặt, thêm các thuộc tính tùy chọn (pháp tuyến, UV, màu, độ trong suốt); chỉ một đối tượng \cite{plyspec} & Phòng đồ họa Stanford, giữa thập niên 1990 \\
+        PLY & Văn bản hoặc nhị phân (tiêu đề văn bản) & Vertex và mặt, thêm các thuộc tính tùy chọn (normal, UV, màu, độ trong suốt); chỉ một đối tượng \cite{plyspec} & Phòng đồ họa Stanford, giữa thập niên 1990 \\
         \hline
     \end{tabularx}
-    \caption{Các định dạng mô hình mà Editor mở được}
+    \caption{Tám định dạng mô hình được xét}
     \label{tab:dinhdang}
 \end{table}
 
-\textbf{Định dạng truyền tải và định dạng của công cụ.} glTF và COLLADA là định dạng trao đổi do tổ chức chuẩn công bố, đặc tả mở, nên dễ đọc đúng. FBX là định dạng của một hãng; đặc tả không công bố, và bản mô tả nhị phân do cộng đồng Blender viết cũng không chính thức và không đầy đủ \cite{fbxblender}. Vì vậy một trình đọc FBX không dùng FBX SDK (như Assimp) khó bảo đảm đọc đúng mọi tệp. Một biểu hiện gặp thật là đường dẫn texture tuyệt đối của máy tác giả (mục \ref{sec:khokhan}).
+Vì FBX không công bố đặc tả và bản mô tả nhị phân của cộng đồng Blender không chính thức, không đầy đủ \cite{fbxblender}, trình đọc không dùng FBX SDK (như Assimp) khó bảo đảm đọc đúng mọi tệp FBX.
 
-3DS là định dạng nhị phân cũ: mỗi khối có mã 2 byte và độ dài 4 byte, nên trình đọc bỏ qua được khối không biết. Tài liệu mô tả định dạng này (bản 0.93, tháng 1/1997) nói Autodesk chưa công bố đặc tả chính thức và nhiều mã khối vẫn chưa rõ \cite{spec3ds}. Số đỉnh và số mặt của mỗi mesh được lưu bằng số nguyên không dấu 2 byte, nên một mesh chứa tối đa 65\,535 đỉnh hoặc mặt.
+\subsubsection{Vật liệu trong các định dạng}
+\label{sec:vatlieudinhdang}
+Các định dạng mô tả vật liệu theo hai hướng. Tệp MTL đi kèm OBJ dùng các hệ số cùng loại với công thức Phong (\ref{eq:phong}) \cite{mtlspec}, còn glTF dùng PBR metallic/roughness \cite{gltfspec}. Bảng \ref{tab:vatlieudinhdang} đặt hai cách mô tả cạnh các đại lượng của Phong.
 
-\textbf{Định dạng đơn giản.} OBJ, STL và PLY chỉ mô tả hình học (OBJ thêm vật liệu qua tệp \code{.mtl}), không có hoạt ảnh. OBJ có thể nhóm mặt theo tên nhưng không định nghĩa cây cảnh với phép biến đổi cha--con; STL không có vật liệu hay texture, và pháp tuyến có thể bị ghi bằng $(0,0,0)$ để phần mềm tự tính lại từ thứ tự đỉnh \cite{stlwiki}; chuẩn STL cũng không có màu, các phần mở rộng ghi màu là không chuẩn. PLY mô tả một đối tượng, với các thuộc tính khai báo trong tiêu đề nên tệp tự mô tả \cite{plyspec}. Mô hình đọc từ ba định dạng này hiển thị với vật liệu mặc định (nếu tệp không có vật liệu) và là một cây \code{Node} rất nông.
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}p{4.2cm}|Y|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Đại lượng của Phong} & \textbf{MTL} & \textbf{glTF (metallic/roughness)} \\
+        \hline
+        Ambient $k_a$ & \texttt{Ka}, \texttt{map\_Ka} & Không có; chỉ có texture che khuất ambient (occlusion) \\
+        \hline
+        Diffuse $k_d$ & \texttt{Kd}, \texttt{map\_Kd} & \texttt{baseColorFactor}, \texttt{baseColorTexture}; với kim loại, màu này là màu phản xạ specular \\
+        \hline
+        Specular $k_s$ & \texttt{Ks}, \texttt{map\_Ks} & Không khai báo riêng, suy ra từ \texttt{metallicFactor} và màu nền \\
+        \hline
+        Độ bóng $\alpha$ & \texttt{Ns} & \texttt{roughnessFactor} (0 là nhẵn, 1 là nhám), không phải số mũ \\
+        \hline
+        Độ đục & \texttt{d}, \texttt{map\_d} & Kênh alpha của màu nền, dùng theo \texttt{alphaMode} và \texttt{alphaCutoff} \\
+        \hline
+    \end{tabularx}
+    \caption{Thông số vật liệu của MTL và glTF so với mô hình Phong}
+    \label{tab:vatlieudinhdang}
+\end{table}
 
-\textbf{Vật liệu và alpha.} glTF lưu vật liệu theo mô hình PBR metallic/roughness và có khóa \code{alphaMode}; các định dạng còn lại dùng mô hình kiểu Phong hoặc không có vật liệu. Engine của đề tài dùng Phong, nên vật liệu được quy về màu nền, độ phản chiếu, độ bóng và hai texture (khuếch tán, phản chiếu). Chế độ alpha lấy từ \code{alphaMode} với glTF; định dạng khác dùng Blend khi độ đục nhỏ hơn 1 và Opaque trong trường hợp còn lại. Đây là lý do model dùng metallic/roughness hiển thị không đúng như bản gốc (quyết định D4, chương \ref{ch:thietke}).
+Trong glTF, vật liệu là nội suy tuyến tính giữa một vật liệu phi kim và một vật liệu kim loại theo hệ số metallic $m$. Với màu nền $c$, màu khuếch tán và hệ số phản xạ khi nhìn thẳng $F_0$ là
+\begin{equation}
+    c_{diff} = (1 - m)\, c, \qquad F_0 = (1 - m)\cdot 0{,}04 + m\, c
+    \label{eq:metalrough}
+\end{equation}
+Phong không có $F_0$, không tính phản xạ tăng lên ở góc nhìn xiên và không bảo toàn năng lượng, nên metallic và roughness không có đại lượng tương ứng. Quy đổi glTF sang Phong vì vậy giữ được màu nền, texture màu và alpha nhưng mất cảm giác kim loại hoặc nhám: một vật kim loại quy đổi như vậy trông giống nhựa có cùng màu.
 
-\textbf{Dữ liệu bị bỏ khi nhập.} Từ cấu trúc \code{ImportedScene} của engine, các nhóm dữ liệu sau được giữ: cây node với phép biến đổi cục bộ (vị trí, góc quay, tỉ lệ), mesh, vật liệu, texture và đèn. Các nhóm sau chưa được xử lý dù tệp có chứa: hoạt ảnh và xương, normal map, emissive map, opacity map, và phần shear của ma trận biến đổi (ma trận có shear được tách thành vị trí, góc quay, tỉ lệ và phần shear bị bỏ). Với tệp có quá nhiều node, importer gộp thành một node để không vượt giới hạn thực thể của ECS. Các giới hạn này khớp với danh sách ở mục \ref{sec:gioihan}.
+\subsubsection{Ví dụ trên tệp thật}
+\label{sec:vidutep}
+Các ví dụ dưới đây lấy từ tệp mẫu trong thư mục \code{tests/assets/models} của repo, cho thấy mỗi định dạng tổ chức dữ liệu khác nhau thế nào.
 
-\textbf{Phạm vi kiểm chứng.} Assimp đọc nhiều định dạng hơn tám định dạng trong bảng, nhưng Editor chỉ liệt kê tám định dạng này trong hộp thoại mở tệp, và chương \ref{ch:hienthuc} chỉ ghi kết quả cho những định dạng đã thử.
+\textbf{glTF.} Đoạn trích \ref{lst:gltf} rút từ \code{Fox.gltf} chuỗi tham chiếu từ cảnh tới dữ liệu nhị phân: node \texttt{fox} trỏ tới mesh 0, thuộc tính \texttt{POSITION} là accessor 0, accessor trỏ tới bufferView 0, bufferView trỏ tới buffer 0 là tệp \code{Fox.bin}. Accessor 0 khai báo 1728 phần tử \texttt{VEC3} kiểu 5126 (số thực 4 byte), tức $1728 \times 3 \times 4 = 20\,736$ byte, đúng bằng \texttt{byteLength} của bufferView 0; tệp \code{Fox.bin} dài đúng 119\,904 byte như buffer khai báo.
 
-\subsection{Nhập mô hình}
-glTF 2.0 \cite{gltfspec} là định dạng trao đổi cho cảnh 3D (cây node, mesh, vật liệu, texture). Thư viện Assimp \cite{assimp} đọc nhiều định dạng (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) vào một cấu trúc cảnh chung; engine chuyển cấu trúc này sang \code{ImportedScene} rồi dựng cây \code{Node}. Cách này tách việc đọc tệp (phụ thuộc thư viện ngoài) khỏi việc dựng cảnh (thuộc engine), nên đổi thư viện đọc không ảnh hưởng tới cây cảnh.
+\begin{lstlisting}[numbers=none, caption={\texttt{Fox.gltf}, giữ nguyên giá trị, lược bớt trường}, label=lst:gltf]
+"scenes": [ { "nodes": [ 0, 1 ] } ],
+"nodes": [ { "name": "root", "children": [ 2 ], ... },
+           { "name": "fox", "mesh": 0, ... }, ... ],
+"meshes": [ { "primitives": [ { "attributes": { "POSITION": 0,
+    "TEXCOORD_0": 1, "JOINTS_0": 2, "WEIGHTS_0": 3 }, "material": 0 } ] } ],
+"accessors": [ { "bufferView": 0, "componentType": 5126,
+    "count": 1728, "type": "VEC3", "min": [ ... ], "max": [ ... ] }, ... ],
+"bufferViews": [ { "buffer": 0, "byteOffset": 0, "byteLength": 20736,
+    "byteStride": 12, ... }, ... ],
+"buffers": [ { "uri": "Fox.bin", "byteLength": 119904 } ],
+"materials": [ { "name": "fox_material", "pbrMetallicRoughness": {
+    "baseColorTexture": { "index": 0 }, "metallicFactor": 0,
+    "roughnessFactor": 0.58 } } ]
+\end{lstlisting}
 
-\subsection{Mẫu thiết kế được dùng}
-\label{sec:mauthietke}
-Các mẫu thiết kế \cite[Ch.~3--5]{gof} là lời giải đã được đúc kết cho các vấn đề lặp lại trong thiết kế phần mềm. Bảng \ref{tab:mauthietke} liệt kê các mẫu xuất hiện trong mã nguồn và nơi dùng.
+\textbf{STL nhị phân.} STL nhị phân có bố cục cố định (bảng \ref{tab:stl}) \cite{locstlbin}. Tệp \code{Spider_binary.stl} ghi 1368 tam giác, nên kích thước phải là $84 + 50 \times 1368 = 68\,484$ byte, đúng bằng kích thước tệp.
 
 \begin{table}[H]
     \centering
     \renewcommand{\arraystretch}{1.3}
-    \begin{tabularx}{\textwidth}{|l|>{\raggedright\arraybackslash}X|}
+    \begin{tabularx}{\textwidth}{|l|c|X|}
         \hline
         \noalign{\vskip0.5pt}
-        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mẫu} & \textbf{Nơi dùng} \\
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Vị trí (byte)} & \textbf{Số byte} & \textbf{Nội dung} \\
         \hline
-        Simple Factory & Tạo cửa sổ và renderer theo nền tảng (\code{WindowPlatformFactory}, \code{RendererPlatformFactory}): hàm tĩnh \code{Create} chọn bản cài đặt theo enum; không thuộc 23 mẫu của GoF \\
+        0--79 & 80 & Tiêu đề, văn bản tự do \\
         \hline
-        Strategy & Thay triển khai qua giao diện: \code{IWindow}, \code{IRendererPlatform}; chiến lược làm mềm bóng \code{ISoftShadowStrategy} (\code{Hard}, \code{PCF}) \\
+        80--83 & 4 & Số tam giác, số nguyên không dấu 32 bit, little-endian \\
         \hline
-        Chain of Responsibility & \code{CubeMapLayoutChain}: mỗi bộ xử lý nhận ra một bố cục cubemap, nếu không nhận ra thì chuyển cho bộ kế tiếp \\
+        $84 + 50i$ & 12 & Normal của tam giác thứ $i$ (3 số thực 32 bit) \\
         \hline
-        Observer & \code{EventDispatcher} và callback của \code{IWindow}: tách bên phát sự kiện khỏi bên nghe \\
+        $96 + 50i$ & 36 & Ba vertex (9 số thực 32 bit) \\
         \hline
-        Visitor & \code{IWindowVisitor}: lớp giao diện chạm tới cửa sổ cụ thể mà không ép kiểu \\
-        \hline
-        Template Method & \code{Script} (\code{OnCreate}, \code{OnFixedUpdate}, \code{OnUpdate}, \code{OnDestroy}) và \code{ISystem}: khung vòng đời cố định, client điền phần thân \\
-        \hline
-        State & \code{OrbitCamera} trong \code{Domain} với các trạng thái \code{Idle}, \code{Orbiting}, \code{Panning}, \code{Dollying}. Camera của Editor (\code{EditorCameraScript}) là một script riêng, không dùng lớp này \\
-        \hline
-        Singleton & \code{ComponentManager}, \code{EntityManager}, \code{SystemManager}, \code{Time}, \code{GlobalMemoryManager}, \code{LightManager}, \code{CameraManager} \\
+        $132 + 50i$ & 2 & Trường thuộc tính, thường bằng 0 \\
         \hline
     \end{tabularx}
-    \caption{Các mẫu thiết kế trong mã nguồn}
-    \label{tab:mauthietke}
+    \caption{Bố cục tệp STL nhị phân, $i = 0, \ldots, n-1$}
+    \label{tab:stl}
 \end{table}
 
-Singleton đơn giản hóa việc truy cập các bộ quản lý dùng chung, nhưng có hai cái giá: trạng thái toàn cục khiến kiểm thử khó cô lập, và thứ tự khởi tạo/hủy phải được kiểm soát. Engine bù bằng hàm \code{ECS::Shutdown}, để mỗi bài kiểm thử dọn sạch trạng thái trước bài sau.
+\textbf{Cùng một mô hình ở ba định dạng.} Bảng \ref{tab:connhen} so sánh mô hình con nhện ở dạng FBX, OBJ và STL: cùng một hình nhưng kích thước tệp và loại dữ liệu lưu được khác nhau.
 
-\subsection{Thư viện và công cụ hỗ trợ}
-Các thư viện sau được khai báo trong \code{vcpkg.json} và cài bằng vcpkg \cite{vcpkg}:
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|l|r|>{\raggedright\arraybackslash}p{4.6cm}|X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Tệp} & \textbf{Byte} & \textbf{Số liệu đọc từ tệp} & \textbf{Kiểu lưu, dữ liệu tệp có} \\
+        \hline
+        \code{spider.fbx} & 123\,292 & Nhị phân, không đếm trực tiếp & Nhị phân; cây node, vật liệu, đường dẫn texture \\
+        \hline
+        \code{spider.obj} + \code{.mtl} & 105\,735 + 731 & 762 \texttt{v}, 302 \texttt{vt}, 747 \texttt{vn}, 1368 \texttt{f} (đều là tam giác) & Văn bản; nhóm \texttt{g}, vật liệu qua tệp MTL, texture qua \texttt{map\_Kd} \\
+        \hline
+        \code{Spider_binary.stl} & 68\,484 & 1368 bản ghi tam giác & Nhị phân; chỉ tam giác và normal mặt \\
+        \hline
+    \end{tabularx}
+    \caption{Mô hình con nhện ở ba định dạng: thuộc tính của tệp}
+    \label{tab:connhen}
+\end{table}
+
+\subsubsection{Hệ tọa độ và đơn vị}
+\label{sec:hetoado}
+Một hệ tọa độ mô hình được xác định bởi chiều của hệ (tay phải hay tay trái), trục đứng và đơn vị độ dài; bảng \ref{tab:hetoado} cho thấy các định dạng không thống nhất ở điểm này. Đưa một tệp có trục đứng Z về hệ trục đứng Y của OpenGL là phép xoay $-90^{\circ}$ quanh trục X; đổi đơn vị là phép co giãn đều theo hệ số đơn vị của tệp (ví dụ 0,0254 với inch).
+
+\begin{table}[H]
+    \centering
+    \footnotesize
+    \renewcommand{\arraystretch}{1.3}
+    \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.2cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+        \hline
+        \noalign{\vskip0.5pt}
+        \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Định dạng} & \textbf{Cách xác định hệ tọa độ, đơn vị} & \textbf{Ví dụ trên tệp mẫu} \\
+        \hline
+        glTF & Đặc tả quy định: hệ tay phải, trục $+Y$ hướng lên, đơn vị mét \cite{gltfspec} & -- \\
+        \hline
+        COLLADA & Khai báo trong phần tử \texttt{<asset>} của từng tệp \cite{collada} & \code{cube_with_2UVs.DAE}: đơn vị inch bằng 0,0254 m, trục đứng Z (đoạn trích \ref{lst:dae}) \\
+        \hline
+        FBX & Lưu trục đứng và hệ số đơn vị trong phần thiết lập chung của tệp & Tệp văn bản \code{cubes_with_mirroring_}\-\code{and_pivot.fbx}: \texttt{UpAxis} bằng 1, \texttt{UnitScaleFactor} bằng 100 \\
+        \hline
+        STL, OBJ, PLY & Không có chỗ khai báo trục đứng hay đơn vị (với STL, xem bảng \ref{tab:stl}) \cite{objspec,plyspec}; người mở tệp phải biết quy ước của phần mềm đã xuất tệp & -- \\
+        \hline
+    \end{tabularx}
+    \caption{Hệ tọa độ và đơn vị theo định dạng}
+    \label{tab:hetoado}
+\end{table}
+
+\begin{lstlisting}[numbers=none, caption={Phần \texttt{<asset>} của \texttt{cube\_with\_2UVs.DAE}}, label=lst:dae]
+<unit name="inch" meter="0.0254"/>
+<up_axis>Z_UP</up_axis>
+\end{lstlisting}
+
+Assimp có các bước hậu xử lý để đổi hệ tọa độ và đơn vị \cite{assimp}; khi không bật, phép đổi trục và đơn vị, nếu có, do từng bộ đọc tự quyết định.
+
+\subsection{Cấu trúc cảnh của Assimp}
+\label{sec:assimp}
+Assimp là thư viện mã nguồn mở đọc các định dạng ở bảng \ref{tab:dinhdang} vào một cấu trúc cảnh chung \cite{assimp}, nên chương trình dùng nó không phải viết bộ đọc riêng cho từng định dạng. Hình \ref{fig:aiscene} là các phần chính của cấu trúc này \cite{assimpdocs}.
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}[font=\scriptsize,
+        o/.style={draw, rounded corners=2pt, fill=blue!6, align=center, minimum height=0.95cm, text width=3.1cm},
+        own/.style={-{Stealth[length=2mm]}},
+        idx/.style={-{Stealth[length=2mm]}, dashed}]
+        \node[o, fill=blue!15] (sc) at (0,0) {\texttt{aiScene}\\toàn bộ nội dung tệp};
+        \node[o] (nd) at (-5.2,-2.2) {\texttt{aiNode}\\ma trận cục bộ, node con};
+        \node[o] (me) at (0,-2.2) {\texttt{aiMesh}\\vertex, normal, UV, mặt};
+        \node[o] (ma) at (5.2,-2.2) {\texttt{aiMaterial}\\các cặp khóa--giá trị};
+        \node[o] (li) at (-5.2,0) {\texttt{aiLight}\\gắn với node theo tên};
+        \node[o] (te) at (5.2,0) {\texttt{aiTexture}\\ảnh nhúng trong tệp};
+        \draw[own] (sc.south west) -- (nd.north east);
+        \draw[own] (sc) -- (me);
+        \draw[own] (sc.south east) -- (ma.north west);
+        \draw[own] (sc) -- (li);
+        \draw[own] (sc) -- (te);
+        \draw[idx] (nd) -- node[above] {chỉ số} (me);
+        \draw[idx] (me) -- node[above] {chỉ số} (ma);
+        \draw[own] (nd.south west) -- ++(0,-0.55) -| node[pos=0.25, below] {node con} (nd.south east);
+    \end{tikzpicture}
+    \caption{Cấu trúc cảnh của Assimp; nét liền là quan hệ chứa, nét đứt là tham chiếu bằng chỉ số}
+    \label{fig:aiscene}
+\end{figure}
+
+Ba đặc điểm của cấu trúc này quyết định cách đọc nó:
 \begin{itemize}
-    \item \textbf{GLM} \cite{glm}: toán vector, ma trận và quaternion cho đồ họa; cú pháp gần với GLSL.
-    \item \textbf{glad}: nạp các hàm OpenGL theo phiên bản đã chọn.
-    \item \textbf{Assimp} \cite{assimp}: đọc mô hình (glTF, GLB, FBX, OBJ, DAE, 3DS, STL, PLY) vào một cấu trúc cảnh chung.
-    \item \textbf{stb}: nạp ảnh texture và ảnh mặt cubemap.
-    \item \textbf{wxWidgets} \cite{wxwidgets}: dựng giao diện Editor (cửa sổ, bảng thuộc tính, cây node, viewport OpenGL).
-    \item \textbf{spdlog}: ghi nhật ký.
+    \item Mesh không nằm trong node mà nằm trong một mảng của cảnh; node chỉ giữ chỉ số. Nhiều node có thể dùng chung một mesh, mỗi node đặt mesh đó ở một chỗ khác nhau.
+    \item Mesh nằm trong không gian cục bộ của node chứa nó. Muốn có vị trí trong cảnh phải nhân các ma trận từ node đó lên tới gốc, đúng như (\ref{eq:world}).
+    \item Mỗi mesh chỉ có một vật liệu. Vật liệu là tập khóa--giá trị, nên thông số riêng của một định dạng (như \texttt{alphaMode} của glTF) chỉ có mặt khi tệp khai báo, và chương trình phải có giá trị thay thế khi thiếu khóa.
 \end{itemize}
+Sau khi đọc, Assimp chạy các bước hậu xử lý do chương trình chọn; mục \ref{sec:xulyluoi} trình bày các bước liên quan đến mesh.
+
+\subsection{Xử lý mesh}
+\label{sec:xulyluoi}
+GPU vẽ từ một mảng vertex và một mảng chỉ số, mỗi ba chỉ số là một tam giác \cite[Ch.~16]{rtr4}; vertex dùng chung giữa các tam giác chỉ lưu một lần. Dữ liệu trong tệp thường chưa ở dạng này, nên mesh phải qua bốn bước xử lý trước khi vẽ:
+\begin{enumerate}
+    \item \textbf{Chia tam giác (triangulation).} OBJ và PLY cho phép một mặt có nhiều hơn ba cạnh, trong khi GPU chỉ vẽ tam giác. Một đa giác lồi $n$ cạnh được chia thành $n - 2$ tam giác; một khối lập phương gồm sáu mặt tứ giác vì vậy thành 12 tam giác.
+    \item \textbf{Ghép thuộc tính thành vertex.} Một vertex của GPU là một tổ hợp đủ vị trí, normal và UV, trong khi OBJ đánh chỉ số riêng cho từng loại. Cùng một vị trí đi với hai UV khác nhau phải tách thành hai vertex; ngược lại, các góc trùng mọi thuộc tính có thể gộp làm một để tiết kiệm bộ nhớ. Chẳng hạn \code{spider.obj} có 1368 tam giác, tức 4104 góc, nhưng chỉ có 974 tổ hợp khác nhau.
+    \item \textbf{Sinh normal.} Khi tệp không có normal, normal của một tam giác được tính từ tích có hướng của hai cạnh, $(v_1 - v_0) \times (v_2 - v_0)$, rồi chuẩn hóa; chiều của nó phụ thuộc thứ tự ba vertex. Normal có sẵn trong tệp thường được giữ nguyên, nên nếu tệp ghi sai chiều thì mô hình bị chiếu sáng sai.
+    \item \textbf{Tính tangent.} Normal map lưu normal theo hệ trục gắn với bề mặt, nên mỗi vertex cần thêm vector tangent, tính từ vị trí và UV của tam giác.
+\end{enumerate}
 
 \subsection{Kết chương}
-Chương này đi từ vòng lặp và ECS của engine, qua cây cảnh, chuỗi biến đổi $P \cdot V \cdot M$ và pipeline OpenGL, đến chiếu sáng Phong, trong suốt và shadow map, rồi tới camera, chọn vật thể bằng tia và các định dạng tệp mô hình. Mỗi mục đều chỉ ra kiến thức được dùng ở đâu trong mã nguồn, nên chương sau có thể dựa vào mà không giải thích lại.
-
-Một số lựa chọn kỹ thuật mang theo giới hạn đã biết: Phong không bảo toàn năng lượng nên model PBR hiển thị khác bản gốc; chọn vật thể bằng hộp bao chỉ chính xác theo hộp; vật thể trong suốt được sắp theo từng mesh chứ không theo tam giác; hoạt ảnh, xương và các bản đồ ngoài khuếch tán và phản chiếu chưa được xử lý khi nhập. Các giới hạn này được tổng hợp ở mục \ref{sec:gioihan}. Các mẫu thiết kế và thư viện hỗ trợ giải thích vì sao mã nguồn được tổ chức như vậy: giao diện trừu tượng cho nền tảng, vòng đời script cố định, và một số bộ quản lý dùng chung với cái giá là phải dọn trạng thái khi kiểm thử. Chương \ref{ch:phantich} dùng nền tảng này để đặt yêu cầu cho hệ thống.
+Chương này đã trình bày các kiến thức nền của đề tài: ECS, scene graph và phép biến đổi, phép chiếu, chọn vật thể bằng tia, pipeline OpenGL, chiếu sáng, trong suốt, shadow map và texture. Chương cũng trình bày các định dạng tệp mô hình, những khác biệt về vật liệu và hệ tọa độ giữa chúng, cùng các bước xử lý mesh trước khi vẽ. Đây là cơ sở cho thiết kế ở chương \ref{ch:thietke} và cho việc giải thích kết quả ở chương \ref{ch:hienthuc}.
