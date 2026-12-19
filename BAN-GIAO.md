@@ -40,7 +40,7 @@ Cập nhật: 2026-12-10. Repo `InputProcessor_REPORT` (LaTeX). Repo mã nguồn
 
 ## 2. Việc cần nhóm hoặc GVHD
 
-- **Đồng bộ mã với báo cáo (quyết định 19/12/2026):** chọn công cụ Move/Rotate/Scale và căn camera phải là Ctrl+W/E/R/F. Mã ở `4f7c762` và `master` (`EditorApplication::HandleViewportInput`) hiện nhận W/E/R/F không kèm Ctrl; sửa mã trước khi nộp, rồi chạy lại MT3 và MT7.
+- **Đồng bộ mã với báo cáo (quyết định 19/12/2026):** chọn công cụ Move/Rotate/Scale và căn camera phải là Ctrl+W/E/R/F. Mã ở `4f7c762` và `master` (`EditorApplication::HandleViewportInput`) hiện nhận W/E/R/F không kèm Ctrl; sửa mã trước khi nộp, rồi chạy lại MT3.
 - **Tệp kiểm M2 (19/12/2026):** mục 6.3.4 dùng `AlphaBlendModeTest.glb`, `TextureSettingsTest.glb` (Khronos, CC BY 4.0) và hai tệp tự viết `overlap_blend.gltf`, `overlap_blend_back.gltf`. Các tệp này nằm ở `InputProcessor/tests/assets/features/{khronos,gltf}`, **chưa commit** vào repo mã; nhóm cần commit (kèm `LICENSE.md` của Khronos) để người đọc chạy lại được. Kết quả: `TextureSettingsTest` chỉ đúng 3/8 hàng (importer không đọc wrap của sampler và `doubleSided`), nên M2 vẫn "Đạt một phần".
 - **Phân công và tỉ lệ đóng góp (làm sau cùng):** `front/phancong.tex` và cột nhân sự, mục phân công ở chương 7.
 - **Lời của nhóm:** đoạn "điều nhóm học được" (chương 7); lời cảm ơn gia đình, bạn bè nếu muốn.

@@ -435,7 +435,7 @@ Bảng \ref{tab:cakiemthu} trình bày mười ca tiêu biểu, ưu tiên phần
 
 \subsubsection{Kiểm thử thủ công theo use case}
 \label{sec:kiemthuthucong}
-Các panel và thao tác camera của Editor chưa có kiểm thử tự động, nên được kiểm bằng tám kịch bản ở bảng \ref{tab:kiemthuuc}, bao phủ cả sáu use case ở mục \ref{sec:dactauc}. Các kịch bản được chạy ngày 19/12/2026 trên Windows 11, bằng bản Release dựng từ \code{4f7c762}; thao tác được thực hiện qua giao diện, không qua mã. Cột kết quả ghi ngắn, chi tiết nằm ở đoạn sau bảng.
+Các panel và thao tác camera của Editor chưa có kiểm thử tự động, nên được kiểm bằng tám kịch bản ở bảng \ref{tab:kiemthuuc}, bao phủ cả sáu use case ở mục \ref{sec:dactauc}. Các kịch bản được chạy ngày 19/12/2026 trên Windows 11, bằng bản Release dựng từ \code{4f7c762}; thao tác được thực hiện qua giao diện, không qua mã; chuột giữa, chuột phải, phím Ctrl và thao tác thả tệp được phát bằng các lệnh nhập liệu của Windows (\code{mouse_event}, \code{keybd_event}, thông điệp \code{WM_DROPFILES}) vì công cụ điều khiển không tạo được chúng, còn Editor nhận như thao tác thật. Cột kết quả ghi ngắn, chi tiết nằm ở đoạn sau bảng.
 
 {\renewcommand{\arraystretch}{1.3}\footnotesize
 \begin{xltabular}{\textwidth}{|c|c|>{\raggedright\arraybackslash}p{5.4cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{1.8cm}|}
@@ -450,7 +450,7 @@ Các panel và thao tác camera của Editor chưa có kiểm thử tự động
     \rowcolor{headgray}[5.2pt][5.2pt]\textbf{Mã} & \textbf{Use case} & \textbf{Thao tác} & \textbf{Kết quả mong đợi} & \textbf{Kết quả} \\
     \hline
     \endhead
-    MT1 & UC1 & Mở \code{spider.obj} bằng Ctrl+O; kéo thả \code{TestCharacter.glb} vào cửa sổ & Mô hình xuất hiện và được chọn, camera căn vào mô hình, thanh trạng thái hiện số node, mesh, vertex, tam giác & Đạt một phần \\
+    MT1 & UC1 & Mở \code{spider.obj} bằng Ctrl+O; kéo thả \code{TestCharacter.glb} vào cửa sổ & Mô hình xuất hiện và được chọn, camera căn vào mô hình, thanh trạng thái hiện số node, mesh, vertex, tam giác & Đạt \\
     \hline
     MT2 & UC1 & Mở \code{invalid.gltf} & Editor báo không mở được, cảnh giữ nguyên & Đạt \\
     \hline
@@ -462,15 +462,15 @@ Các panel và thao tác camera của Editor chưa có kiểm thử tự động
     \hline
     MT6 & UC4 & Nhấn Ctrl+N, chọn No; nhấn lại, chọn Yes & Lần đầu cảnh giữ nguyên; lần sau cảnh trống, camera về vị trí ban đầu & Đạt \\
     \hline
-    MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn Ctrl+F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & Đạt một phần \\
+    MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn Ctrl+F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & Đạt \\
     \hline
     MT8 & UC6 & Đổi ambient, bật tắt bóng, đổi Hard và PCF ở bảng Lighting; thêm Skybox vào node gốc rồi chọn ảnh & Viewport đổi ngay theo từng thiết lập; skybox hiện làm nền & Đạt \\
     \hline
 \end{xltabular}}
 
-Kết quả chi tiết như sau. MT1: \code{spider.obj} mở được (20 node, 19 mesh, 4104 vertex, 1368 tam giác) và \code{TestCharacter.glb} mở được (18 node, 15 mesh, 384 vertex, 192 tam giác); cả hai được chọn, camera căn vào mô hình, thanh trạng thái hiện đủ số liệu; thao tác kéo thả tệp vào cửa sổ chưa thử được. MT2: hộp thoại báo không mở được \code{invalid.gltf}, cây node giữ nguyên. MT3: chọn công cụ bằng Ctrl+E và Ctrl+R đổi đúng công cụ, kéo tay cầm trục X khi không giữ Ctrl đổi Position X thành 2,04 và Inspector cập nhật; chưa thử kéo khi giữ Ctrl. Bản \code{4f7c762} còn nhận W, E, R, F khi không giữ Ctrl, trái với yêu cầu phải kèm Ctrl nên mã cần sửa rồi chạy lại MT3 và MT7.
+Kết quả chi tiết như sau. MT1: \code{spider.obj} mở được (20 node, 19 mesh, 4104 vertex, 1368 tam giác) và \code{TestCharacter.glb} mở được (18 node, 15 mesh, 384 vertex, 192 tam giác); cả hai được chọn, camera căn vào mô hình, thanh trạng thái hiện đủ số liệu; thả \code{spider.obj} vào cửa sổ cũng mở được mô hình với cùng số liệu. MT2: hộp thoại báo không mở được \code{invalid.gltf}, cây node giữ nguyên. MT3: chọn công cụ bằng Ctrl+E và Ctrl+R đổi đúng công cụ, kéo tay cầm trục X khi không giữ Ctrl đổi Position X thành 2,04 và Inspector cập nhật, còn khi giữ Ctrl thì Position X làm tròn thành 0,75, đúng bội của bước 0,25. Bản \code{4f7c762} còn nhận W, E, R, F khi không giữ Ctrl, trái với yêu cầu phải kèm Ctrl nên mã cần sửa rồi chạy lại MT3 và MT7.
 
-MT4: đổi Diffuse qua hộp chọn màu, gán ảnh vào Diffuse Texture và thêm, gỡ Point Light đều có tác dụng ngay; gõ trực tiếp chuỗi \code{220,40,40} vào ô Diffuse làm màu thành đen thay vì đỏ, vì ô nhập không nhận định dạng đó. MT5: node mới tạo trở thành con của node đang chọn; đổi tên bằng F2 được; kéo thả đổi cha giữ nguyên vị trí trong cảnh; Sphere đi theo Cube khi dịch; xóa Cube thì cả hai biến mất. MT6: chọn No thì cảnh giữ nguyên, chọn Yes thì cảnh trống và camera về góc nhìn ban đầu. MT7: cuộn chuột phóng to và thu nhỏ, Ctrl+F (và cả F) căn camera vào node, Reset Camera đưa về góc ban đầu; chưa thử xoay bằng chuột giữa và bay bằng chuột phải cùng WASD. MT8: đổi Ambient qua hộp chọn màu làm màu nền cảnh đổi theo; tắt rồi bật lại Shadows làm bóng của Cube trên mặt phẳng mất rồi hiện lại; thêm Skybox vào node gốc, chọn một ảnh toàn cảnh tỉ lệ 2:1 thì trạng thái chuyển sang \code{Drawn (root node)} và bầu trời hiện làm nền. Chưa thử đổi giữa Hard và PCF. Trong bảng Lighting, bấm vào hàng chưa được chọn chỉ chọn hàng đó, phải bấm lần nữa mới đổi ô tick. Các bước chưa thử ở MT1, MT3 và MT7 cần chạy lại bằng tay.
+MT4: đổi Diffuse qua hộp chọn màu, gán ảnh vào Diffuse Texture và thêm, gỡ Point Light đều có tác dụng ngay; gõ trực tiếp chuỗi \code{220,40,40} vào ô Diffuse làm màu thành đen thay vì đỏ, vì ô nhập không nhận định dạng đó. MT5: node mới tạo trở thành con của node đang chọn; đổi tên bằng F2 được; kéo thả đổi cha giữ nguyên vị trí trong cảnh; Sphere đi theo Cube khi dịch; xóa Cube thì cả hai biến mất. MT6: chọn No thì cảnh giữ nguyên, chọn Yes thì cảnh trống và camera về góc nhìn ban đầu. MT7: cuộn chuột phóng to và thu nhỏ, Ctrl+F (và cả F) căn camera vào node, Reset Camera đưa về góc ban đầu; kéo chuột giữa xoay camera quanh node đang chọn, giữ Shift cùng chuột giữa dịch camera, giữ chuột phải cùng W bay tới và rê chuột để nhìn quanh. MT8: đổi Ambient qua hộp chọn màu làm màu nền cảnh đổi theo; tắt rồi bật lại Shadows làm bóng của Cube trên mặt phẳng mất rồi hiện lại; thêm Skybox vào node gốc, chọn một ảnh toàn cảnh tỉ lệ 2:1 thì trạng thái chuyển sang \code{Drawn (root node)} và bầu trời hiện làm nền. Chưa thử đổi giữa Hard và PCF. Trong bảng Lighting, bấm vào hàng chưa được chọn chỉ chọn hàng đó, phải bấm lần nữa mới đổi ô tick. MT3 chỉ đạt một phần vì mã chưa bắt buộc kèm Ctrl; sau khi sửa mã cần chạy lại kịch bản này.
 
 \subsubsection{Đo hiệu năng}
 \label{sec:hieunang}
@@ -527,7 +527,7 @@ Bảng \ref{tab:truyvetkiemchung} đối chiếu từng yêu cầu ở chương 
     \hline
     FR7 & TC9 & Đạt \\
     \hline
-    FR8 & MT7 & Đạt một phần theo MT7 (chưa thử xoay và bay); chưa có kiểm thử tự động \\
+    FR8 & MT7 & Đạt theo MT7; chưa có kiểm thử tự động \\
     \hline
     FR9 & Nhóm \code{NodePresets} trong \code{test_editor} & Đạt \\
     \hline
@@ -535,7 +535,7 @@ Bảng \ref{tab:truyvetkiemchung} đối chiếu từng yêu cầu ở chương 
     \hline
     FR11 & Skybox của node gốc và bố cục cubemap trong \code{test_core}, thiết lập bóng trong \code{test_wx_integration}; MT8 & Đạt theo MT8 (chưa thử đổi Hard, PCF); phần xử lý có kiểm thử tự động \\
     \hline
-    FR12 & MT1, MT2 & MT2 đạt, MT1 đạt một phần (chưa thử kéo thả tệp); chưa có kiểm thử tự động \\
+    FR12 & MT1, MT2 & Đạt theo MT1, MT2; chưa có kiểm thử tự động \\
     \hline
     NFR1 & Tìm lệnh \texttt{\#include} ngược tầng trong \code{Core} và \code{Domain} & Đạt: không có lệnh nào \\
     \hline

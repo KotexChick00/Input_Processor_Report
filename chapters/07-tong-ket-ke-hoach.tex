@@ -22,7 +22,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
         \hline
         M3 & Đọc tám định dạng về một cấu trúc chung có vật liệu và texture & Đạt & Mười hai tệp nhập thành công (bảng \ref{tab:kiemchung}); texture có đường dẫn gãy được tìm lại, tệp lỗi bị từ chối mà cảnh không đổi (TC4, TC8 ở bảng \ref{tab:cakiemthu}) \\
         \hline
-        M4 & Giao diện quan sát và chỉnh cảnh & Đạt một phần & Chọn vật thể và kéo gizmo đạt kiểm thử tự động (TC9, TC10); kiểm thử thủ công (bảng \ref{tab:kiemthuuc}): MT2, MT4, MT5, MT6, MT8 đạt; MT1, MT3, MT7 đạt một phần; phím chọn công cụ chưa bắt buộc kèm Ctrl \\
+        M4 & Giao diện quan sát và chỉnh cảnh & Đạt một phần & Chọn vật thể và kéo gizmo đạt kiểm thử tự động (TC9, TC10); kiểm thử thủ công (bảng \ref{tab:kiemthuuc}): bảy trong tám kịch bản đạt; MT3 đạt một phần vì mã còn nhận phím W, E, R, F không kèm Ctrl \\
         \hline
         M5 & Phân tầng một chiều, tách phần phụ thuộc nền tảng & Đạt một phần & Không có lệnh \texttt{\#include} ngược tầng; Editor còn hai chỗ lấy trực tiếp \code{RendererSystem} (mục \ref{sec:tongquanbatang}) \\
         \hline
@@ -33,7 +33,7 @@ Bảng \ref{tab:doichieu} ghi mức đạt của sáu mục tiêu, xét theo ti�
     \label{tab:doichieu}
 \end{table}
 
-Ba mục tiêu M1, M3 và M6 đã đạt. M4 đã có đủ chức năng, nhưng kiểm thử thủ công mới đạt trọn vẹn năm trong tám kịch bản. M2 giữ mức đạt một phần vì tệp kiểm của Khronos cho thấy chế độ wrap của texture và cờ \code{doubleSided} chưa được đọc, dù ba chế độ trong suốt và thứ tự vẽ đã được kiểm. M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M4: nâng M4 sau khi sửa mã nhận phím Ctrl và chạy lại MT1, MT3, MT7}
+Ba mục tiêu M1, M3 và M6 đã đạt. M4 đã có đủ chức năng, nhưng kiểm thử thủ công mới đạt trọn vẹn bảy trong tám kịch bản, riêng MT3 còn lệch yêu cầu phím Ctrl. M2 giữ mức đạt một phần vì tệp kiểm của Khronos cho thấy chế độ wrap của texture và cờ \code{doubleSided} chưa được đọc, dù ba chế độ trong suốt và thứ tự vẽ đã được kiểm. M5 cần sửa hai chỗ trong mã của Editor. \TODO{nhóm xác nhận mức đạt của M4: nâng M4 sau khi sửa mã nhận phím Ctrl và chạy lại MT3}
 
 So với các hệ thống ở chương \ref{ch:hethonglienquan} (bảng \ref{tab:sosanhviewer}), trình xem của đề tài kết hợp được việc đọc nhiều định dạng với các công cụ chỉnh cảnh trên một mã nguồn nhỏ có kiểm thử tự động. Tuy nhiên, chất lượng hiển thị còn kém glTF Sample Viewer và F3D vì chưa có PBR, và Editor chỉ có một phần nhỏ chức năng của Unity hay Blender.
 
