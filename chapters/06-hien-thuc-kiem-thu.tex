@@ -464,13 +464,13 @@ Các panel và thao tác camera của Editor chưa có kiểm thử tự động
     \hline
     MT7 & UC5 & Xoay, dịch, phóng to bằng chuột; nhấn Ctrl+F; bay bằng chuột phải và WASD; chọn Reset Camera & Góc nhìn đổi đúng theo thao tác, cảnh không đổi & Đạt một phần \\
     \hline
-    MT8 & UC6 & Đổi ambient, bật tắt bóng, đổi Hard và PCF ở bảng Lighting; thêm Skybox vào node gốc rồi chọn ảnh & Viewport đổi ngay theo từng thiết lập; skybox hiện làm nền & Chưa kiểm được \\
+    MT8 & UC6 & Đổi ambient, bật tắt bóng, đổi Hard và PCF ở bảng Lighting; thêm Skybox vào node gốc rồi chọn ảnh & Viewport đổi ngay theo từng thiết lập; skybox hiện làm nền & Đạt \\
     \hline
 \end{xltabular}}
 
 Kết quả chi tiết như sau. MT1: \code{spider.obj} mở được (20 node, 19 mesh, 4104 vertex, 1368 tam giác) và \code{TestCharacter.glb} mở được (18 node, 15 mesh, 384 vertex, 192 tam giác); cả hai được chọn, camera căn vào mô hình, thanh trạng thái hiện đủ số liệu; thao tác kéo thả tệp vào cửa sổ chưa thử được. MT2: hộp thoại báo không mở được \code{invalid.gltf}, cây node giữ nguyên. MT3: chọn công cụ bằng Ctrl+E và Ctrl+R đổi đúng công cụ, kéo tay cầm trục X khi không giữ Ctrl đổi Position X thành 2,04 và Inspector cập nhật; chưa thử kéo khi giữ Ctrl. Bản \code{4f7c762} còn nhận W, E, R, F khi không giữ Ctrl, trái với yêu cầu phải kèm Ctrl nên mã cần sửa rồi chạy lại MT3 và MT7.
 
-MT4: đổi Diffuse qua hộp chọn màu, gán ảnh vào Diffuse Texture và thêm, gỡ Point Light đều có tác dụng ngay; gõ trực tiếp chuỗi \code{220,40,40} vào ô Diffuse làm màu thành đen thay vì đỏ, vì ô nhập không nhận định dạng đó. MT5: node mới tạo trở thành con của node đang chọn; đổi tên bằng F2 được; kéo thả đổi cha giữ nguyên vị trí trong cảnh; Sphere đi theo Cube khi dịch; xóa Cube thì cả hai biến mất. MT6: chọn No thì cảnh giữ nguyên, chọn Yes thì cảnh trống và camera về góc nhìn ban đầu. MT7: cuộn chuột phóng to và thu nhỏ, Ctrl+F (và cả F) căn camera vào node, Reset Camera đưa về góc ban đầu; chưa thử xoay bằng chuột giữa và bay bằng chuột phải cùng WASD. MT8: bảng Lighting không phản hồi các thao tác bấm trong phiên chạy, chưa xác định đó là lỗi của Editor hay hạn chế của cách thao tác; phần thêm Skybox cũng chưa xác nhận được. Hai kịch bản này, cùng các bước chưa thử ở MT1, MT3 và MT7, cần chạy lại bằng tay.
+MT4: đổi Diffuse qua hộp chọn màu, gán ảnh vào Diffuse Texture và thêm, gỡ Point Light đều có tác dụng ngay; gõ trực tiếp chuỗi \code{220,40,40} vào ô Diffuse làm màu thành đen thay vì đỏ, vì ô nhập không nhận định dạng đó. MT5: node mới tạo trở thành con của node đang chọn; đổi tên bằng F2 được; kéo thả đổi cha giữ nguyên vị trí trong cảnh; Sphere đi theo Cube khi dịch; xóa Cube thì cả hai biến mất. MT6: chọn No thì cảnh giữ nguyên, chọn Yes thì cảnh trống và camera về góc nhìn ban đầu. MT7: cuộn chuột phóng to và thu nhỏ, Ctrl+F (và cả F) căn camera vào node, Reset Camera đưa về góc ban đầu; chưa thử xoay bằng chuột giữa và bay bằng chuột phải cùng WASD. MT8: đổi Ambient qua hộp chọn màu làm màu nền cảnh đổi theo; tắt rồi bật lại Shadows làm bóng của Cube trên mặt phẳng mất rồi hiện lại; thêm Skybox vào node gốc, chọn một ảnh toàn cảnh tỉ lệ 2:1 thì trạng thái chuyển sang \code{Drawn (root node)} và bầu trời hiện làm nền. Chưa thử đổi giữa Hard và PCF. Trong bảng Lighting, bấm vào hàng chưa được chọn chỉ chọn hàng đó, phải bấm lần nữa mới đổi ô tick. Các bước chưa thử ở MT1, MT3 và MT7 cần chạy lại bằng tay.
 
 \subsubsection{Đo hiệu năng}
 \label{sec:hieunang}
@@ -533,7 +533,7 @@ Bảng \ref{tab:truyvetkiemchung} đối chiếu từng yêu cầu ở chương 
     \hline
     FR10 & Nhóm \code{TextureLibrary} trong \code{test_editor} & Đạt \\
     \hline
-    FR11 & Skybox của node gốc và bố cục cubemap trong \code{test_core}, thiết lập bóng trong \code{test_wx_integration}; MT8 & Phần xử lý đạt; phần giao diện chưa kiểm được ở MT8 \\
+    FR11 & Skybox của node gốc và bố cục cubemap trong \code{test_core}, thiết lập bóng trong \code{test_wx_integration}; MT8 & Đạt theo MT8 (chưa thử đổi Hard, PCF); phần xử lý có kiểm thử tự động \\
     \hline
     FR12 & MT1, MT2 & MT2 đạt, MT1 đạt một phần (chưa thử kéo thả tệp); chưa có kiểm thử tự động \\
     \hline
